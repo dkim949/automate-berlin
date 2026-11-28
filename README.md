@@ -1,22 +1,24 @@
 # Automate Berlin
 
-Small tools for everyday life in Berlin. The goal is to turn public information into something residents can act on: what changed, where the information came from, and what to do next.
+A civic-tech monorepo for everyday life in Berlin.
+
+What changed in your neighborhood, where did that information come from, and what can you do next? Each project starts with a question a resident actually needs to answer.
 
 ## Project structure (proposed)
 
-Start with one small project. Give each project its own README, source notes, and instructions for running it locally. Add shared code only when two projects actually need it.
+Independent projects live in one repository. Each keeps its own README, data sources, and setup, and can be run or deployed separately. The grouping directory below is a placeholder; no project folders exist yet. Share code when more than one project needs it.
 
 ```text
 automate-berlin/
 ├── README.md
-└── projects/                 # Add folders as projects start
+└── projects/                 # Provisional grouping directory
     └── roadworks-tracker/    # Example: track changes to planned roadwork dates
         ├── README.md
         ├── sources.md
         └── src/
 ```
 
-A project README should explain the resident problem, what the tool does, and how to verify the result. Source notes should record where the data came from, when it was checked, and what it cannot tell us.
+A project README should explain the resident problem, what the project does, and how to verify the result. Source notes should record where the data came from, when it was checked, and what it cannot tell us.
 
 ## Status
 
