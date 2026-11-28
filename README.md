@@ -6,12 +6,12 @@ What changed in your neighborhood, where did that information come from, and wha
 
 ## Project structure (proposed)
 
-Independent projects live in one repository. Each keeps its own README, data sources, and setup, and can be run or deployed separately. The grouping directory below is a placeholder; no project folders exist yet. Share code when more than one project needs it.
+Independent projects live in one repository. Each keeps its own README, data sources, and setup, and can be run or deployed separately. Put each project under `projects/<name>/` as it starts. The tree below is an example; no project folders exist yet. Share code when more than one project needs it.
 
 ```text
 automate-berlin/
 ├── README.md
-└── projects/                 # Provisional grouping directory
+└── projects/
     └── roadworks-tracker/    # Example: track changes to planned roadwork dates
         ├── README.md
         ├── sources.md
