@@ -4,22 +4,10 @@ A civic-tech monorepo for everyday life in Berlin.
 
 What changed in your neighborhood, where did that information come from, and what can you do next? Each project starts with a question a resident actually needs to answer.
 
-## Project structure (proposed)
+## Projects
 
-Independent projects live in one repository. Each keeps its own README, data sources, and setup, and can be run or deployed separately. Put each project under `projects/<name>/` as it starts. The tree below is an example; no project folders exist yet. Share code when more than one project needs it.
+- [Berlin Crime Map](projects/crime-map/) — explore the former standalone map locally with synthetic records. Follow the [official publications](https://www.berlin.de/polizei/polizeimeldungen/) for actual reports. Counts on this map do not measure personal safety.
 
-```text
-automate-berlin/
-├── README.md
-└── projects/
-    └── roadworks-tracker/    # Example: track changes to planned roadwork dates
-        ├── README.md
-        ├── sources.md
-        └── src/
-```
+## Project structure
 
-A project README should explain the resident problem, what the project does, and how to verify the result. Source notes should record where the data came from, when it was checked, and what it cannot tell us.
-
-## Status
-
-Planning only. This repository does not yet contain any project code or offer a live service.
+Each project lives under `projects/<name>/` and keeps its own setup, data sources, limitations, and verification instructions. The Crime Map migration does not start a hosted service or a data collection schedule.
