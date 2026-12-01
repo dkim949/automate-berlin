@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baustellentermine in Berlin</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#182a32;
+font:1rem/1.5 system-ui,sans-serif}main{max-width:60rem;margin:auto;padding:2rem 1rem}
+h1,h2,p{margin:0 0 .45rem}h1{font-size:clamp(2rem,6vw,4rem);line-height:1.04;
+letter-spacing:-.045em}h2{font-size:1.35rem;line-height:1.25}a{color:#075377}
+aside{background:#ffdf89;padding:.65rem 1rem;border-left:4px solid #865500;margin-bottom:1.4rem}
+form{display:flex;flex-wrap:wrap;gap:1rem;margin:1.5rem 0 .5rem}
+[hidden]{display:none!important}label{flex:1 1 16rem;font-weight:650}input,select{width:100%;
+font:inherit;margin-top:.25rem;padding:.65rem;border:1px solid #6c797c;border-radius:.3rem;
+background:white;color:inherit}article{background:white;border:1px solid #ccd3d0;
+border-radius:.5rem;padding:clamp(.85rem,3vw,1.5rem);margin:.8rem 0;overflow-wrap:anywhere}
+article header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;
+gap:.15rem 1rem}small,dt,footer{color:#44565c}.status{background:#e8efeb;display:inline-block;
+padding:.15rem .55rem;border-radius:.25rem;margin:.5rem 0}.extension{background:#ffe5cb}
+.disappeared,.unknown{background:#f3e7ed}dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+gap:1rem;margin:.5rem 0 0}dl div{border-top:1px solid #c9d1cd}dt{font-size:.875rem;
+margin-top:.55rem}dd{margin:0}dd:first-of-type{font-weight:650}summary{cursor:pointer;
+font-weight:650;padding:.6rem 0}details,.note{margin-top:.8rem}ol{padding-left:1.5rem}
+li+li{margin-top:1.2rem}footer{margin-top:2rem;border-top:1px solid #aeb9b5;padding-top:1rem}
+:focus-visible{outline:3px solid #075377;outline-offset:3px}@media(max-width:32rem){
+dl{grid-template-columns:1fr;gap:.45rem}}
+</style></head>
+<body><main><aside><strong>Synthetische Beispieldaten</strong> · Alle gezeigten Einträge und Termine sind erfunden.</aside><h1>Baustellentermine in Berlin</h1>
+<p>Wie hat sich der gemeldete Endtermin auf Ihrem Straßenabschnitt verändert?</p>
+<p>Je Eintrag steht der jüngste Abruf zuerst. Alle Zeiten gelten für Berlin.</p>
+<p><a href="https://viz.berlin.de/verkehr-in-berlin/baustellen-sperrungen-und-sonstige-storungen/">Aktuelle Verkehrslage für Ihre Route bei der VIZ prüfen</a></p>
+<form role="search" hidden><label for="search">Straße, Abschnitt oder ID
+<input type="search" id="search"></label><label for="status">Status beim jüngsten Abruf
+<select id="status"><option value="">Alle Status</option><option value="first">Ohne direkten Vergleich erfasst</option><option value="extension">Endtermin verschoben · später</option><option value="shortening">Endtermin vorgezogen</option><option value="unknown">Endtermin jetzt unbekannt</option><option value="newly_known">Endtermin jetzt angegeben</option><option value="disappeared">Im Abruf nicht enthalten</option><option value="unchanged">Endtermin unverändert</option></select></label></form>
+<p id="count" role="status">8 Einträge</p><article data-search="Beispielstraße demo-1" data-status="extension">
+<header><h2>Beispielstraße</h2><small>ID demo-1</small></header>
+<strong class="status extension">Endtermin verschoben · später</strong>
+<dl><div><dt>Vorheriger Endtermin</dt><dd><time datetime="2026-04-10T18:00:00+02:00">10.04.2026, 18:00 CEST</time></dd>
+<dt>Vorheriger Abruf</dt><dd><time datetime="2026-04-01T10:00:00+02:00">01.04.2026, 10:00 CEST</time></dd></div>
+<div><dt>Endtermin laut diesem Abruf</dt><dd><time datetime="2026-04-14T18:00:00+02:00">14.04.2026, 18:00 CEST</time></dd>
+<dt>Dieser Abruf</dt><dd><time datetime="2026-04-02T10:00:00+02:00">02.04.2026, 10:00 CEST</time></dd></div></dl><details><summary>Frühere Beobachtungen (1)</summary><ol><li><b>Beispielstraße</b><br><strong class="status first">Ohne direkten Vergleich erfasst</strong>
+<dl><div><dt>Vorheriger Endtermin</dt><dd>Kein Vergleichswert</dd>
+<dt>Vorheriger Abruf</dt><dd>Kein Vergleichswert</dd></div>
+<div><dt>Endtermin laut diesem Abruf</dt><dd><time datetime="2026-04-10T18:00:00+02:00">10.04.2026, 18:00 CEST</time></dd>
+<dt>Dieser Abruf</dt><dd><time datetime="2026-04-01T10:00:00+02:00">01.04.2026, 10:00 CEST</time></dd></div></dl></li></ol></details></article><article data-search="Musterweg demo-2" data-status="shortening">
+<header><h2>Musterweg</h2><small>ID demo-2</small></header>
+<strong class="status shortening">Endtermin vorgezogen</strong>
+<dl><div><dt>Vorheriger Endtermin</dt><dd><time datetime="2026-04-10T18:00:00+02:00">10.04.2026, 18:00 CEST</time></dd>
+<dt>Vorheriger Abruf</dt><dd><time datetime="2026-04-01T10:00:00+02:00">01.04.2026, 10:00 CEST</time></dd></div>
+<div><dt>Endtermin laut diesem Abruf</dt><dd><time datetime="2026-04-08T18:00:00+02:00">08.04.2026, 18:00 CEST</time></dd>
+<dt>Dieser Abruf</dt><dd><time datetime="2026-04-02T10:00:00+02:00">02.04.2026, 10:00 CEST</time></dd></div></dl><details><summary>Frühere Beobachtungen (1)</summary><ol><li><b>Musterweg</b><br><strong class="status first">Ohne direkten Vergleich erfasst</strong>
+<dl><div><dt>Vorheriger Endtermin</dt><dd>Kein Vergleichswert</dd>
+<dt>Vorheriger Abruf</dt><dd>Kein Vergleichswert</dd></div>
+<div><dt>Endtermin laut diesem Abruf</dt><dd><time datetime="2026-04-10T18:00:00+02:00">10.04.2026, 18:00 CEST</time></dd>
+<dt>Dieser Abruf</dt><dd><time datetime="2026-04-01T10:00:00+02:00">01.04.2026, 10:00 CEST</time></dd></div></dl></li></ol></details></article><article data-search="Testgasse demo-3" data-status="unknown">
+<header><h2>Testgasse</h2><small>ID demo-3</small></header>
+<strong class="status unknown">Endtermin jetzt unbekannt</strong>
+<dl><div><dt>Vorheriger Endtermin</dt><dd><time datetime="2026-04-10T18:00:00+02:00">10.04.2026, 18:00 CEST</time></dd>
+<dt>Vorheriger Abruf</dt><dd><time datetime="2026-04-01T10:00:00+02:00">01.04.2026, 10:00 CEST</time></dd></div>
+<div><dt>Endtermin laut diesem Abruf</dt><dd>Unbekannt</dd>
+<dt>Dieser Abruf</dt><dd><time datetime="2026-04-02T10:00:00+02:00">02.04.2026, 10:00 CEST</time></dd></div></dl><details><summary>Frühere Beobachtungen (1)</summary><ol><li><b>Testgasse</b><br><strong class="status first">Ohne direkten Vergleich erfasst</strong>
+<dl><div><dt>Vorheriger Endtermin</dt><dd>Kein Vergleichswert</dd>
+<dt>Vorheriger Abruf</dt><dd>Kein Vergleichswert</dd></div>
+<div><dt>Endtermin laut diesem Abruf</dt><dd><time datetime="2026-04-10T18:00:00+02:00">10.04.2026, 18:00 CEST</time></dd>
+<dt>Dieser Abruf</dt><dd><time datetime="2026-04-01T10:00:00+02:00">01.04.2026, 10:00 CEST</time></dd></div></dl></li></ol></details></article><article data-search="Probebrücke demo-4" data-status="newly_known">
+<header><h2>Probebrücke</h2><small>ID demo-4</small></header>
+<strong class="status newly_known">Endtermin jetzt angegeben</strong>
+<dl><div><dt>Vorheriger Endtermin</dt><dd>Unbekannt</dd>
+<dt>Vorheriger Abruf</dt><dd><time datetime="2026-04-01T10:00:00+02:00">01.04.2026, 10:00 CEST</time></dd></div>
+<div><dt>Endtermin laut diesem Abruf</dt><dd><time datetime="2026-04-12T18:00:00+02:00">12.04.2026, 18:00 CEST</time></dd>
+<dt>Dieser Abruf</dt><dd><time datetime="2026-04-02T10:00:00+02:00">02.04.2026, 10:00 CEST</time></dd></div></dl><details><summary>Frühere Beobachtungen (1)</summary><ol><li><b>Probebrücke</b><br><strong class="status first">Ohne direkten Vergleich erfasst</strong>
+<dl><div><dt>Vorheriger Endtermin</dt><dd>Kein Vergleichswert</dd>
+<dt>Vorheriger Abruf</dt><dd>Kein Vergleichswert</dd></div>
+<div><dt>Endtermin laut diesem Abruf</dt><dd>Unbekannt</dd>
+<dt>Dieser Abruf</dt><dd><time datetime="2026-04-01T10:00:00+02:00">01.04.2026, 10:00 CEST</time></dd></div></dl></li></ol></details></article><article data-search="Beispielallee demo-5" data-status="disappeared">
+<header><h2>Beispielallee</h2><small>ID demo-5</small></header>
+<strong class="status disappeared">Im Abruf nicht enthalten</strong>
+<dl><div><dt>Vorheriger Endtermin</dt><dd><time datetime="2026-04-10T18:00:00+02:00">10.04.2026, 18:00 CEST</time></dd>
+<dt>Vorheriger Abruf</dt><dd><time datetime="2026-04-01T10:00:00+02:00">01.04.2026, 10:00 CEST</time></dd></div>
+<div><dt>Endtermin laut diesem Abruf</dt><dd>Kein Eintrag</dd>
+<dt>Dieser Abruf</dt><dd><time datetime="2026-04-02T10:00:00+02:00">02.04.2026, 10:00 CEST</time></dd></div></dl><p class="note">Der Eintrag fehlt in diesem Abruf. Ob die Baustelle beendet oder die Straße wieder frei ist, bleibt offen.</p><details><summary>Frühere Beobachtungen (1)</summary><ol><li><b>Beispielallee</b><br><strong class="status first">Ohne direkten Vergleich erfasst</strong>
+<dl><div><dt>Vorheriger Endtermin</dt><dd>Kein Vergleichswert</dd>
+<dt>Vorheriger Abruf</dt><dd>Kein Vergleichswert</dd></div>
+<div><dt>Endtermin laut diesem Abruf</dt><dd><time datetime="2026-04-10T18:00:00+02:00">10.04.2026, 18:00 CEST</time></dd>
+<dt>Dieser Abruf</dt><dd><time datetime="2026-04-01T10:00:00+02:00">01.04.2026, 10:00 CEST</time></dd></div></dl></li></ol></details></article><article data-search="Musterufer demo-6" data-status="unchanged">
+<header><h2>Musterufer</h2><small>ID demo-6</small></header>
+<strong class="status unchanged">Endtermin unverändert</strong>
+<dl><div><dt>Vorheriger Endtermin</dt><dd><time datetime="2026-04-10T18:00:00+02:00">10.04.2026, 18:00 CEST</time></dd>
+<dt>Vorheriger Abruf</dt><dd><time datetime="2026-04-01T10:00:00+02:00">01.04.2026, 10:00 CEST</time></dd></div>
+<div><dt>Endtermin laut diesem Abruf</dt><dd><time datetime="2026-04-10T18:00:00+02:00">10.04.2026, 18:00 CEST</time></dd>
+<dt>Dieser Abruf</dt><dd><time datetime="2026-04-02T10:00:00+02:00">02.04.2026, 10:00 CEST</time></dd></div></dl><details><summary>Frühere Beobachtungen (1)</summary><ol><li><b>Musterufer</b><br><strong class="status first">Ohne direkten Vergleich erfasst</strong>
+<dl><div><dt>Vorheriger Endtermin</dt><dd>Kein Vergleichswert</dd>
+<dt>Vorheriger Abruf</dt><dd>Kein Vergleichswert</dd></div>
+<div><dt>Endtermin laut diesem Abruf</dt><dd><time datetime="2026-04-10T18:00:00+02:00">10.04.2026, 18:00 CEST</time></dd>
+<dt>Dieser Abruf</dt><dd><time datetime="2026-04-01T10:00:00+02:00">01.04.2026, 10:00 CEST</time></dd></div></dl></li></ol></details></article><article data-search="Testplatz demo-7" data-status="unchanged">
+<header><h2>Testplatz</h2><small>ID demo-7</small></header>
+<strong class="status unchanged">Endtermin unverändert</strong>
+<dl><div><dt>Vorheriger Endtermin</dt><dd>Unbekannt</dd>
+<dt>Vorheriger Abruf</dt><dd><time datetime="2026-04-01T10:00:00+02:00">01.04.2026, 10:00 CEST</time></dd></div>
+<div><dt>Endtermin laut diesem Abruf</dt><dd>Unbekannt</dd>
+<dt>Dieser Abruf</dt><dd><time datetime="2026-04-02T10:00:00+02:00">02.04.2026, 10:00 CEST</time></dd></div></dl><details><summary>Frühere Beobachtungen (1)</summary><ol><li><b>Testplatz</b><br><strong class="status first">Ohne direkten Vergleich erfasst</strong>
+<dl><div><dt>Vorheriger Endtermin</dt><dd>Kein Vergleichswert</dd>
+<dt>Vorheriger Abruf</dt><dd>Kein Vergleichswert</dd></div>
+<div><dt>Endtermin laut diesem Abruf</dt><dd>Unbekannt</dd>
+<dt>Dieser Abruf</dt><dd><time datetime="2026-04-01T10:00:00+02:00">01.04.2026, 10:00 CEST</time></dd></div></dl></li></ol></details></article><article data-search="Probering demo-8" data-status="first">
+<header><h2>Probering</h2><small>ID demo-8</small></header>
+<strong class="status first">Ohne direkten Vergleich erfasst</strong>
+<dl><div><dt>Vorheriger Endtermin</dt><dd>Kein Vergleichswert</dd>
+<dt>Vorheriger Abruf</dt><dd>Kein Vergleichswert</dd></div>
+<div><dt>Endtermin laut diesem Abruf</dt><dd><time datetime="2026-04-10T18:00:00+02:00">10.04.2026, 18:00 CEST</time></dd>
+<dt>Dieser Abruf</dt><dd><time datetime="2026-04-02T10:00:00+02:00">02.04.2026, 10:00 CEST</time></dd></div></dl></article>
+<footer><p>Quelle: <a href="https://api.viz.berlin.de/tic3/baustellen_sperrungen_tic.json">Digitale Plattform Stadtverkehr Berlin / Baustellen, Sperrungen und sonstige Störungen von besonderem verkehrlichem Interesse</a>.</p>
+<p><a href="https://www.govdata.de/dl-de/by-2-0">Datenlizenz Deutschland – Namensnennung – Version 2.0</a>.
+Automate Berlin hat die Beobachtungen verglichen und für diese Ansicht aufbereitet.</p></footer>
+</main><script>
+const form = document.querySelector("form");
+const search = document.querySelector("#search");
+const statusFilter = document.querySelector("#status");
+const cards = [...document.querySelectorAll("article")];
+function filter() {
+  const term = search.value.toLocaleLowerCase("de").trim();
+  let count = 0;
+  for (const card of cards) {
+    card.hidden = !card.dataset.search.toLocaleLowerCase("de").includes(term)
+      || (statusFilter.value !== "" && statusFilter.value !== card.dataset.status);
+    if (!card.hidden) count++;
+  }
+  document.querySelector("#count").textContent = count + " von " + cards.length + " Einträgen";
+}
+form.addEventListener("input", filter);
+form.addEventListener("submit", event => event.preventDefault());
+form.hidden = false;
+</script></body></html>

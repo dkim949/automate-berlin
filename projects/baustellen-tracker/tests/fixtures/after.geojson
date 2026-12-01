@@ -1,0 +1,149 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "demo-1",
+        "street": "Beispielstraße",
+        "section": "Beispielstraße",
+        "validity": {
+          "to": "14.04.2026 18:00"
+        }
+      },
+      "geometry": {
+        "type": "GeometryCollection",
+        "geometries": [
+          {
+            "type": "Point",
+            "coordinates": [
+              13.4,
+              52.5
+            ]
+          },
+          {
+            "type": "LineString",
+            "coordinates": [
+              [
+                13.4,
+                52.5
+              ],
+              [
+                13.41,
+                52.51
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "demo-2",
+        "street": "Musterweg",
+        "section": "Musterweg",
+        "validity": {
+          "to": "08.04.2026 18:00"
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.4,
+          52.5
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "demo-3",
+        "street": "Testgasse",
+        "section": "Testgasse",
+        "validity": {
+          "to": ""
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.4,
+          52.5
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "demo-4",
+        "street": "Probebrücke",
+        "section": "Probebrücke",
+        "validity": {
+          "to": "12.04.2026 18:00"
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.4,
+          52.5
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "demo-6",
+        "street": "Musterufer",
+        "section": "Musterufer",
+        "validity": {
+          "to": "10.04.2026 18:00"
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.4,
+          52.5
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "demo-7",
+        "street": "Testplatz",
+        "section": "Testplatz",
+        "validity": {
+          "to": ""
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.4,
+          52.5
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "demo-8",
+        "street": "Probering",
+        "section": "Probering",
+        "validity": {
+          "to": "10.04.2026 18:00"
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.4,
+          52.5
+        ]
+      }
+    }
+  ]
+}
