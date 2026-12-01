@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #0a0a0f;
+  --bg-raised: #0f1117;
+  --bg-surface: #161a24;
+  --fg: #e4e4e7;
+  --fg-muted: #9ca3af;
+  --fg-dim: #6b7280;
+  --accent: #a78bfa;
+  --accent-muted: #7c3aed;
+  --accent-glow: rgba(167, 139, 250, 0.15);
+  --border: #1e293b;
+  --border-bright: #334155;
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-raised: var(--bg-raised);
+  --color-bg-surface: var(--bg-surface);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-dim: var(--fg-dim);
+  --color-accent: var(--accent);
+  --color-accent-muted: var(--accent-muted);
+  --color-border: var(--border);
+  --color-border-bright: var(--border-bright);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+/* Leaflet overrides — dark neon theme */
+.leaflet-container {
+  background: var(--bg) !important;
+}
+
+.leaflet-tile-pane {
+  filter: saturate(0.4) brightness(0.85);
+}
+
+.leaflet-control-zoom a {
+  background: var(--bg-raised) !important;
+  color: var(--fg) !important;
+  border-color: var(--border) !important;
+}
+
+.leaflet-popup-content-wrapper {
+  background: var(--bg-raised) !important;
+  color: var(--fg) !important;
+  border-radius: 2px !important;
+  border: 1px solid var(--accent) !important;
+  box-shadow: 0 0 20px rgba(167, 139, 250, 0.12), 0 4px 20px rgba(0, 0, 0, 0.6) !important;
+}
+
+.leaflet-popup-tip {
+  background: var(--bg-raised) !important;
+  border: 1px solid var(--accent) !important;
+}
+
+.leaflet-popup-close-button {
+  color: var(--fg-muted) !important;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-bright);
+  border-radius: 2px;
+}
+
+/* Report sheet slide-up animation */
+@keyframes slide-up {
+  from { transform: translateY(100%); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+.animate-slide-up {
+  animation: slide-up 0.22s ease-out both;
+}
+
+/* User report flag pulse */
+@keyframes flag-pulse {
+  0%, 100% { filter: drop-shadow(0 0 4px rgba(245,158,11,0.7)); transform: scale(1); }
+  50%       { filter: drop-shadow(0 0 10px rgba(245,158,11,1));  transform: scale(1.18); }
+}
+.flag-pulse {
+  animation: flag-pulse 2s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+/* Monospace numbers */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono), monospace;
+}
