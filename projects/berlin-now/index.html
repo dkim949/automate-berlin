@@ -10,6 +10,11 @@
 <body>
 <main id="city" aria-label="베를린 알렉산더플라츠의 날씨와 시간에 맞춰 변하는 픽셀 도시">
   <div id="loading" role="status">Berlin Now</div>
+  <div id="zoom-target" aria-hidden="true"><span>역 앞 광장</span></div>
+  <button id="overview" class="plate" hidden aria-label="역 앞 광장 확대 중, 전체 광장으로 돌아가기 (Z)" title="전체 광장으로 돌아가기 (Z)">
+    <span class="thumb" aria-hidden="true"><span id="viewbox"></span></span>
+    <span class="area">역 앞 광장<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 4 3 10l6 6M4 10h10q6 0 6 6v4"/></svg></span>
+  </button>
   <div id="hud">
     <button id="weather" class="plate" aria-label="현재 날씨와 시간, 장면 선택" aria-controls="picker" aria-expanded="false">
       <svg id="icon" viewBox="0 0 24 24" aria-hidden="true"></svg>
@@ -25,7 +30,7 @@
     </section>
   </div>
   <div id="tools" class="plate">
-    <button id="study" title="역 앞 구역 보기 (Z)" aria-label="역 앞 구역 보기" aria-pressed="false"></button>
+    <button id="study" title="역 앞 광장 확대 (Z)" aria-label="역 앞 광장 확대" aria-pressed="false"></button>
     <button id="pause" title="움직임 멈춤 (Space)" aria-label="움직임 멈춤" aria-pressed="false"></button>
     <button id="full" title="전체 화면 (F)" aria-label="전체 화면" aria-pressed="false"></button>
   </div>

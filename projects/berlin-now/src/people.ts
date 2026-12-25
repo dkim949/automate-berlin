@@ -275,11 +275,11 @@ export function createPeople(parent:Container) {
   })
   const ordered=actors.slice()
   return function drawPeople(seconds:number,hour:number,rain:number,night:number,
-    snow:number,study:boolean) {
-    const count=study ? 3 : amount(hour)
+    snow:number,zoom:number) {
+    const count=amount(hour)
     shadows.alpha=.26-.12*night-.04*rain-.035*snow
     for (const {w,index,body,shadow,poses,scaleX} of actors) {
-      const alpha=Math.min(1,Math.max(0,(count-index-.45)*10))
+      const alpha=Math.min(1,Math.max(0,(count-index-.45)*10))*(index<3?1:1-zoom)
       body.visible=shadow.visible=alpha>0
       if (!alpha) continue
       body.alpha=shadow.alpha=alpha

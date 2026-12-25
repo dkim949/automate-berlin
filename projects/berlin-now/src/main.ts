@@ -7,6 +7,7 @@ const modes:Record<Mode,string>={live:'현재',day:'맑음',cloudy:'흐림',nigh
 const examples:Record<Exclude<Mode,'live'>,number>={day:18,night:12,cloudy:14,rain:10,snow:-2}
 const path=(d:string,c='currentColor')=>'<path fill="'+c+'" d="'+d+'"/>'
 const cloud=path('M2 10h3V7h3V5h7v2h3v2h3v2h2v5H2z','#b0c7df')+path('M5 10h3V7h6v2h-4v3H5z','#fcfaf2')
+const magnifier='<g fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10" cy="10" r="7.5"/><path d="m15.5 15.5 6 6M6 10h8"/></g>'
 const icons={
  live:path('M10 1h4v3h5v2h2v4h3v4h-3v4h-2v2h-5v3h-4v-3H5v-2H3v-4H0v-4h3V6h2V4h5z','currentColor')+path('M7 6h10v2h2v8h-2v2H7v-2H5V8h2z','#24314a')+path('M9 10h6v4H9z'),
  day:path('M11 0h2v4h-2zM11 20h2v4h-2zM0 11h4v2H0zM20 11h4v2h-4zM3 3h3v3H3zM18 3h3v3h-3zM3 18h3v3H3zM18 18h3v3h-3zM9 5h6v2h2v2h2v6h-2v2h-2v2H9v-2H7v-2H5V9h2V7h2z','#ffc72e')+path('M9 7h5v2h-4v3H7V9h2z','#fff195'),
@@ -15,7 +16,8 @@ const icons={
  rain:cloud+path('M4 17h3v3H5v3H2v-3h2zM11 17h3v3h-2v3H9v-3h2zM18 17h3v3h-2v3h-3v-3h2z','#56cfff'),
  snow:path('M11 1h2v5l3-3 2 2-5 5v1h2l5-5 2 2-3 3h5v2h-5l3 3-2 2-5-5h-2v1l5 5-2 2-3-3v5h-2v-5l-3 3-2-2 5-5v-1H9l-5 5-2-2 3-3H0v-2h5L2 8l2-2 5 5h2v-1L6 5l2-2 3 3z','#ecfaff'),
  unknown:path('M5 3h14v2h2v7h-3v2h-4v2h-4v-5h7V7H7v2H3V5h2zM10 18h4v4h-4z'),
- study:path('M1 1h9v3H4v6H1zM14 1h9v9h-3V4h-6zM1 14h3v6h6v3H1zM20 14h3v9h-9v-3h6zM7 7h10v10H7z'),
+ study:magnifier+path('M9 6h2v8H9z'),
+ overview:magnifier,
  pause:path('M5 3h5v18H5zM14 3h5v18h-5z'),
  play:path('M5 2v20l16-10z'),
  full:path('M1 1h9v3H4v6H1zM14 1h9v9h-3V4h-6zM1 14h3v6h6v3H1zM20 14h3v9h-9v-3h6z'),
@@ -54,7 +56,7 @@ function update(){
   const statusText=demo?'미리보기  '+modes[demo]:current?'':sample?
     '날씨 갱신 지연  '+berlinDay(sample.observed)+' '+stamp+' 자료':
     status==='offline'?'날씨 연결 대기':'날씨 불러오는 중'
-  const line=[study?'역 앞 시험 구역':'',statusText,paused?'움직임 멈춤':''].filter(Boolean).join('   /   ')
+  const line=[statusText,paused?'움직임 멈춤':''].filter(Boolean).join('   /   ')
   if(state.textContent!==line) state.textContent=line
   state.hidden=!line
   byId('info').textContent=demo?'예시 날씨와 시간입니다. 현재를 누르면 현재 모드로 돌아갑니다.':
@@ -91,12 +93,18 @@ function setTool(id:string,on:boolean,d:string,title:string){
   element.title=title
 }
 function refreshTools(){
-  setTool('study',study,icons.study,study?'전체 광장 (Z)':'역 앞 시험 구역 (Z)')
+  setTool('study',study,study?icons.overview:icons.study,study?'전체 광장으로 돌아가기 (Z)':'역 앞 광장 확대 (Z)')
   setTool('pause',paused,paused?icons.play:icons.pause,paused?'움직임 재생 (Space)':'움직임 멈춤 (Space)')
   setTool('full',!!document.fullscreenElement,document.fullscreenElement?icons.exit:icons.full,document.fullscreenElement?'전체 화면 종료 (F)':'전체 화면 (F)')
   update()
 }
 byId('study').onclick=()=>{study=!study;refreshTools()}
+byId('overview').onclick=()=>{
+  const keyboard=byId('overview').matches(':focus-visible')
+  study=false
+  refreshTools()
+  if(keyboard)byId('study').focus()
+}
 byId('pause').onclick=()=>{paused=!paused;refreshTools()}
 byId('full').hidden=!document.fullscreenEnabled
 byId('full').onclick=async()=>{

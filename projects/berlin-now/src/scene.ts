@@ -4,6 +4,7 @@ import { createPeople } from './people'
 import { createTransit } from './transit'
 import type { Sky } from './weather'
 import dayURL from './day.png'
+import { makeCamera } from './camera'
 
 export type Frame={sky:Sky|'unknown'; night:number; hour:number; time:string; temperature:string; study:boolean}
 
@@ -83,21 +84,7 @@ export async function makeScene(root:HTMLElement){
   const sparkle=surface(1080,620),lights=layer(sparkle.canvas)
   lights.position.set(243,0)
   const weather=makeWeather(world.addChild(new Container()))
-  let prevStudy=false,dirty=true
-  function resize(study:boolean){
-    const sw=root.clientWidth,sh=root.clientHeight
-    const res=Math.min(devicePixelRatio||1, 2200/sw,1600/sh)
-    const w=Math.max(1,Math.round(sw*res)),h=Math.max(1,Math.round(sh*res))
-    app.renderer.resize(w,h)
-    const scale=Math.max(w/(study?768:W),h/(study?432:H))
-    world.scale.set(scale)
-    const sx=study?1024:Math.max(W/2,Math.min(1100,W-w/(scale*2)))
-    const sy=study?696:H/2
-    world.position.set(Math.round(w/2-sx*scale),Math.round(h/2-sy*scale))
-    dirty=false;prevStudy=study
-  }
-  const observer=new ResizeObserver(()=>{dirty=true})
-  observer.observe(root)
+  const camera=makeCamera(root,app,world,img)
   let darkness=0,rain=0,snow=0,gray=0,life=0,lastText='',t=0
   let first=true
   app.ticker.maxFPS=30
@@ -110,14 +97,12 @@ export async function makeScene(root:HTMLElement){
       const state=get()
       const key=[state.sky,state.night,state.time,state.temperature,state.study].join('/')
       const still=paused()
-      const changed=dirty||prevStudy!==state.study
+      const changed=camera.update(state.study)
       if(still&&wasPaused&&!changed&&key===lastKey)return
-      if(changed)resize(state.study)
       const dt=still?0:Math.min(.15,ticker.deltaMS/1000)
       t+=dt
       const f=first||still?1:1-Math.exp(-dt*3)
       first=false
-      if(state.study!==lastKey.endsWith('/true')) t=0
       darkness+=(state.night-darkness)*f
       const precipFade=state.sky==='unknown'?1:f
       rain+=((state.sky==='rain'?1:0)-rain)*precipFade
@@ -128,10 +113,10 @@ export async function makeScene(root:HTMLElement){
       night.tint=nightForeground.tint=tint(255-44*gray,255-31*gray,255-17*gray)
       night.alpha=nightForeground.alpha=darkness
       wet.alpha=rain*.92
-      walking(t,state.hour,rain,darkness,snow,state.study)
+      walking(t,state.hour,rain,darkness,snow,camera.progress)
       rolling.setTransform(1,0,0,1,0,-360)
       rolling.clearRect(0,360,W,H-360)
-      transit(rolling,t,state.hour,darkness,state.study)
+      transit(rolling,t,state.hour,darkness,camera.progress===1)
       vehicles.texture.source.update()
       const message=state.time+state.temperature+(darkness>.2)
       if(message!==lastText){
@@ -151,7 +136,7 @@ export async function makeScene(root:HTMLElement){
     })
     function visible(){
       if(document.hidden)app.stop()
-      else {dirty=true;app.start()}
+      else app.start()
     }
     document.addEventListener('visibilitychange',visible)
     visible()

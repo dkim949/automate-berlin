@@ -230,7 +230,7 @@ export function createTransit() {
     ctx.save()
     ctx.imageSmoothingEnabled = false
     const lowTraffic = hour<5 || hour>=23
-    const x = tramX(seconds, lowTraffic && !study)
+    const x = tramX(seconds, lowTraffic)
     const y = 1105 - x*tramSlope
     if (x > -480 && x < 1730) {
       tram(ctx,x,y)

@@ -1,4 +1,4 @@
-# Berlin Now 0.1.1
+# Berlin Now 0.1.2
 
 Check Berlin time and model weather at Alexanderplatz before heading out. This single-scene desktop pilot shows when the weather was last updated. It uses a stylized illustration with simulated people and traffic. Check a transit operator for departures.
 
@@ -23,12 +23,12 @@ Open the loopback address Vite prints. To create another standalone build, run `
 | Return to Berlin time and model weather | 0 or 현재 |
 | Preview sunny, cloudy, night, rain or snow | 1 through 5, respectively |
 | Open weather and time presets | Weather badge at the upper left |
-| Toggle the station study | Z or the square icon |
+| Toggle the station study | Z or the magnifier |
 | Pause or resume scene motion, leaving the clock running | Space with the scene focused, or pause button |
 | Enter or leave fullscreen where supported | F or fullscreen button |
 | Close the weather menu | Escape |
 
-The first view is the complete plaza. Append `#study` to the page URL to start with the 768 by 432 station crop at (640, 480). It uses the same scene with three walkers and one tram. This shortcut is for evaluating the pilot. Free camera navigation is outside the scope.
+Hover or focus the magnifier to preview the station area. Activate it to zoom. The gold frame in the overview shows the visible portion. Select the overview to return to the plaza. Reduced motion skips the transition. Append `#study` to the page URL to start with the 768 by 432 station crop at (640, 480). It uses the same scene with three walkers and one tram. This shortcut is for evaluating the pilot. Free camera navigation is outside the scope.
 
 ## Data
 
@@ -46,6 +46,7 @@ Source and terms checked 2026-12-25. The project maintainer should repeat the li
 
 - `src/day.png` is the generated static background derived from the approved artwork. Its layout is approximate.
 - `src/main.ts` controls the clock, presets, local weather presentation and keyboard shortcuts.
+- `src/camera.ts` projects one station viewport onto the main scene and locator.
 - `src/scene.ts` assembles the PixiJS stage, render layers, textures, rain and snow.
 - `src/people.ts` builds an in-memory pixel atlas and walks the characters on plaza paths.
 - `src/transit.ts` draws a yellow tram, an elevated train and passing cars. The routes use local pixels.
@@ -67,10 +68,11 @@ node tools/check/pilot.cjs --mock
 node tools/check/pilot.cjs --scenarios
 node tools/check/pilot.cjs --no-filter
 node tools/check/pilot.cjs --weather
+node tools/check/zoom.cjs
 ```
 
-The four checks cover controls and presets, weather failure and recovery with a simulated clock, rain without Canvas blur support, and a live network reading. Only the live check requires internet access. It checks model age, temperature, the weather icon, text drawn on the sign and visible motion. Append `--release` to a test command to use a standalone `Berlin-Now.html` in the project root. The browser tests write screenshots to the check directory.
+The five checks cover controls and presets, weather failure and recovery with a simulated clock, rain without Canvas blur support, a live network reading and viewport alignment. Only the live check requires internet access. It checks model age, temperature, the weather icon, text drawn on the sign and visible motion. Append `--release` to a test command to use a standalone `Berlin-Now.html` in the project root. The browser tests write screenshots to the check directory.
 
 ## Verification and next milestone
 
-On 2026-12-25, the TypeScript build and 15 offline tests passed. Chromium opened the local single-file release. The live test matched a 7.2°C model reading to 7°C in the badge and on the sign. Browser tests also covered a failed update and recovery, a three-day cache, simulated clock jumps, cloudy nights, the rain fallback, the paused state and a narrow layout. Actual Mac sleep, Safari and an eight-hour energy and memory run remain unverified. The traffic schedule can change abruptly at 23:00.
+On 2026-12-25, the TypeScript build and 15 offline tests passed. Chromium opened the local single-file release. All five browser checks also passed against the local build in headless Chrome on macOS with Node.js 26. The live test matched a 7.2°C model reading to 7°C in the badge and on the sign. Browser tests also covered a failed update and recovery, a three-day cache, simulated clock jumps, cloudy nights, the rain fallback, preview alignment, the paused state and the 390 × 844 locator. Actual Mac sleep, Safari and an eight-hour energy and memory run remain unverified. The traffic schedule can change abruptly at 23:00.
