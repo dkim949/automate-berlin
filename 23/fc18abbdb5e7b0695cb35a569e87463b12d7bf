@@ -1,0 +1,48 @@
+README.md
+  h_2fc2ee53d3b5de 9
+projects/berlin-now/.gitignore
+  h_2fc2ee53d3b5de 1-11
+projects/berlin-now/PLAN.md
+  h_2fc2ee53d3b5de 1-23
+projects/berlin-now/README.md
+  h_2fc2ee53d3b5de 1-61
+projects/berlin-now/THIRD-PARTY.txt
+  h_2fc2ee53d3b5de 1-230
+projects/berlin-now/index.html
+  h_2fc2ee53d3b5de 1-35
+projects/berlin-now/package-lock.json
+  h_2fc2ee53d3b5de 1-1338
+projects/berlin-now/package.json
+  h_2fc2ee53d3b5de 1
+projects/berlin-now/src/lighting.ts
+  h_2fc2ee53d3b5de 1-173
+projects/berlin-now/src/main.ts
+  h_2fc2ee53d3b5de 1-131
+projects/berlin-now/src/people.ts
+  h_2fc2ee53d3b5de 1-307
+projects/berlin-now/src/scene.ts
+  h_2fc2ee53d3b5de 1-160
+projects/berlin-now/src/style.css
+  h_2fc2ee53d3b5de 1-35
+projects/berlin-now/src/transit.ts
+  h_2fc2ee53d3b5de 1-291
+projects/berlin-now/src/weather.ts
+  h_2fc2ee53d3b5de 1-212
+projects/berlin-now/tests/weather.test.ts
+  h_2fc2ee53d3b5de 1-316
+projects/berlin-now/tsconfig.json
+  h_2fc2ee53d3b5de 1-8
+projects/berlin-now/vite.config.ts
+  h_2fc2ee53d3b5de 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "23fc18abbdb5e7b0695cb35a569e87463b12d7bf",
+  "prompts": {},
+  "humans": {
+    "h_2fc2ee53d3b5de": {
+      "author": "Dongin Kim <149898045+dkim949@users.noreply.github.com>"
+    }
+  }
+}
