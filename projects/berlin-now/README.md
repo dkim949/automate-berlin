@@ -76,3 +76,5 @@ The five checks cover controls and presets, weather failure and recovery with a 
 ## Verification and next milestone
 
 On 2026-12-25, the TypeScript build and 15 offline tests passed. Chromium opened the local single-file release. All five browser checks also passed against the local build in headless Chrome on macOS with Node.js 26. The live test matched a 7.2°C model reading to 7°C in the badge and on the sign. Browser tests also covered a failed update and recovery, a three-day cache, simulated clock jumps, cloudy nights, the rain fallback, preview alignment, the paused state and the 390 × 844 locator. Actual Mac sleep, Safari and an eight-hour energy and memory run remain unverified. The traffic schedule can change abruptly at 23:00.
+
+[Phase 2](PHASE-2.md) proposes a static Berlin overview with two destinations. It is not part of this build.
