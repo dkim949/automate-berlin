@@ -1,0 +1,212 @@
+export type Sky = 'clear' | 'cloudy' | 'rain' | 'snow'
+export type Status = 'loading' | 'fresh' | 'stale' | 'offline'
+
+// All times here are UTC epoch milliseconds. 'observed' is the model's valid
+// time, not the download time and not a weather station measurement.
+export type Reading = {
+  temp: number
+  code: number
+  sky: Sky
+  sunrise: number
+  sunset: number
+  observed: number
+  fetched: number
+}
+
+const clock = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/Berlin',
+  hourCycle: 'h23',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+})
+
+export function berlin(d: Date) {
+  const stamp = clock.format(d)
+  return {
+    hour: Number(stamp.slice(0, 2)),
+    minute: Number(stamp.slice(3, 5)),
+    second: Number(stamp.slice(6, 8)),
+    time: stamp.slice(0, 5),
+  }
+}
+
+const MINUTE = 60_000
+const REFRESH = 15 * MINUTE
+const STALE = 30 * MINUTE
+const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' })
+export function berlinDay(ms: number) {
+  return calendar.format(ms)
+}
+
+// Check the model timestamp on every clock tick too. After sleep the browser's
+// scheduled network timer may still have time left even though the data expired.
+export function isCurrent(reading: Reading, now: number) {
+  return now >= reading.fetched && now - reading.observed < STALE
+}
+
+const KEY = 'berlin-now:alexanderplatz:dwd-icon:v1'
+const ENDPOINT = 'https://api.open-meteo.com/v1/dwd-icon?' + new URLSearchParams({
+  latitude: '52.5219',
+  longitude: '13.4132',
+  current: 'temperature_2m,weather_code',
+  daily: 'sunrise,sunset',
+  timezone: 'Europe/Berlin',
+  forecast_days: '1',
+  timeformat: 'unixtime',
+})
+
+function skyFor(code: number): Sky | undefined {
+  if (code === 0 || code === 1) return 'clear'
+  if ([2, 3, 45, 48].includes(code)) return 'cloudy'
+  if ([71, 73, 75, 77, 85, 86].includes(code)) return 'snow'
+  if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99].includes(code)) return 'rain'
+}
+
+// Reject malformed model responses and corrupted or future-dated cache entries.
+function valid(data: Reading, now: number): boolean {
+  return Number.isFinite(data?.temp) && Math.abs(data.temp) < 70
+    && Number.isInteger(data.code) && !!data.sky && data.sky === skyFor(data.code)
+    && [data.fetched, data.observed, data.sunrise, data.sunset].every(Number.isSafeInteger)
+    && data.fetched <= now && data.fetched > 0
+    && data.observed > 0 && data.observed <= data.fetched + REFRESH
+    && data.sunrise < data.sunset
+    && Math.abs(data.sunrise - data.observed) < 24 * 60 * MINUTE
+    && Math.abs(data.sunset - data.observed) < 24 * 60 * MINUTE
+}
+
+function cached(): Reading | null {
+  try {
+    const data = JSON.parse(localStorage.getItem(KEY) ?? 'null')
+    return valid(data, Date.now()) ? data : null
+  } catch {
+    return null // Storage can be disabled or unavailable.
+  }
+}
+
+async function download(signal: AbortSignal): Promise<Reading> {
+  const response = await fetch(ENDPOINT, { signal, cache: 'no-store', referrerPolicy: 'no-referrer' })
+  if (!response.ok) throw new Error('DWD ICON HTTP ' + response.status)
+  const { current, daily } = await response.json()
+  const sky = skyFor(current.weather_code)
+  if (!sky) throw new Error('Unknown weather code')
+  const ms = (value: number) => Number.isFinite(value) ? value * 1000 : NaN
+  const data = {
+    temp: current.temperature_2m, code: current.weather_code, sky,
+    observed: ms(current.time), fetched: Date.now(),
+    sunrise: ms(daily.sunrise[0]), sunset: ms(daily.sunset[0]),
+  }
+  if (!valid(data, data.fetched)) throw new Error('Invalid DWD ICON response')
+  return data
+}
+
+export function watchWeather(cb: (reading: Reading | null, status: Status) => void): () => void {
+  let latest = cached()
+  let stopped = false
+  let pending: AbortController | null = null
+  let timer: number | undefined
+  let retry = MINUTE
+  // A reload cannot tell whether an overdue refresh previously failed.
+  // Validate that cache before showing its weather again.
+  const started = Date.now()
+  let retryAt = latest && started - latest.fetched >= REFRESH ? started : 0
+
+  // A retry remains a failure until a replacement has passed validation.
+  function emit() {
+    if (!latest) return cb(null, retryAt ? 'offline' : 'loading')
+    cb(latest, !retryAt && isCurrent(latest, Date.now()) ? 'fresh' : 'stale')
+  }
+
+  function schedule() {
+    window.clearTimeout(timer)
+    if (stopped || document.hidden) return
+    const now = Date.now()
+    const expiry = latest && !retryAt ? latest.observed + STALE : 0
+    if (pending) {
+      // The request has its own timeout. Expiration must not wait for either.
+      if (expiry > now) timer = window.setTimeout(emit, expiry - now)
+      return
+    }
+    const due = retryAt || (latest ? latest.fetched + REFRESH : now)
+    // Reconcile wall time after silent sleep without increasing the fetch rate.
+    const next = Math.min(due, now + MINUTE, expiry > now ? expiry : Infinity)
+    timer = window.setTimeout(sync, Math.max(0, next - now))
+  }
+
+  async function sync() {
+    if (stopped || document.hidden || pending) return
+    window.clearTimeout(timer)
+    const saved = cached()
+    if (saved && (!latest || (saved.fetched > latest.fetched && saved.observed >= latest.observed))) {
+      latest = saved
+      retryAt = 0
+      retry = MINUTE
+    }
+    const now = Date.now()
+    // A wall-clock correction must not turn a bounded delay into hours.
+    if (retryAt - now > REFRESH) retryAt = now
+    if (retryAt > now || (!retryAt && latest && now >= latest.fetched && now - latest.fetched < REFRESH)) {
+      emit()
+      schedule()
+      return
+    }
+    if (latest) emit()
+    const request = new AbortController()
+    pending = request
+    schedule()
+    const timeout = window.setTimeout(() => request.abort(), 12_000)
+    try {
+      const reading = await download(request.signal)
+      if (request !== pending) return
+      if (latest && latest.observed > reading.observed) throw new Error('Regressive weather sample')
+      latest = reading
+      retryAt = 0
+      retry = MINUTE
+      try { localStorage.setItem(KEY, JSON.stringify(latest)) } catch { /* use memory only */ }
+    } catch {
+      if (request !== pending) return
+      retryAt = Date.now() + retry
+      retry = Math.min(REFRESH, retry * 2)
+    } finally {
+      window.clearTimeout(timeout)
+      if (request === pending) {
+        pending = null
+        schedule()
+        emit()
+      }
+    }
+  }
+
+  function pause() {
+    window.clearTimeout(timer)
+    pending?.abort()
+    pending = null
+  }
+  function visibility() {
+    if (document.hidden) pause()
+    else void sync()
+  }
+  function online() {
+    // Supersede any stalled request. Its result cannot update the new one.
+    pause()
+    retry = MINUTE
+    if (retryAt) retryAt = Date.now()
+    void sync()
+  }
+
+  document.addEventListener('visibilitychange', visibility)
+  window.addEventListener('pageshow', visibility)
+  window.addEventListener('focus', visibility)
+  window.addEventListener('online', online)
+  if (!latest || document.hidden) emit()
+  void sync()
+
+  return () => {
+    stopped = true
+    pause()
+    document.removeEventListener('visibilitychange', visibility)
+    window.removeEventListener('pageshow', visibility)
+    window.removeEventListener('focus', visibility)
+    window.removeEventListener('online', online)
+  }
+}

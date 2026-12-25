@@ -1,0 +1,61 @@
+# Berlin Now 0.1.1
+
+Check Berlin time and model weather at Alexanderplatz before heading out. This single-scene desktop pilot shows when the weather was last updated. It uses a stylized illustration with simulated people and traffic. Check a transit operator for departures.
+
+## Run
+
+If you have the prebuilt **Berlin-Now.html**, open it in a current desktop browser. A source checkout contains the build inputs only. The release includes the JavaScript, CSS, artwork and renderer. There is no account, deployment or installation step. For a stable browser storage origin, use the local development server below. Some file viewers and embedded mail previews block JavaScript or network requests. Download the file and open it directly in a browser.
+
+With Node.js 24 and npm installed, run the following in the project directory (`projects/berlin-now` in the monorepo).
+
+```sh
+npm ci
+npm test
+npm run dev
+```
+
+Open the loopback address Vite prints. To create another standalone build, run `npm run build` and open `dist/index.html`. The app requests the public weather API directly. It does not send the device's location or include analytics. There is no backend or database.
+
+## Controls
+
+| Action | Key or control |
+|---|---|
+| Return to Berlin time and model weather | 0 or 현재 |
+| Preview sunny, cloudy, night, rain or snow | 1 through 5, respectively |
+| Open weather and time presets | Weather badge at the upper left |
+| Toggle the station study | Z or the square icon |
+| Pause or resume scene motion, leaving the clock running | Space with the scene focused, or pause button |
+| Enter or leave fullscreen where supported | F or fullscreen button |
+| Close the weather menu | Escape |
+
+The first view is the complete plaza. Append `#study` to the page URL to start with the 768 by 432 station crop at (640, 480). It uses the same scene with three walkers and one tram. This shortcut is for evaluating the pilot. Free camera navigation is outside the scope.
+
+## Data
+
+[Open-Meteo DWD ICON](https://open-meteo.com/en/docs/dwd-api) supplies model data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The pilot uses Alexanderplatz at 52.5219 N, 13.4132 E as a fixed representative point. It rounds temperatures, groups weather codes into four scenes and computes a light transition around sunrise and sunset. It never presents model values as station observations. The free endpoint is intended for non-commercial use. Check [service terms](https://open-meteo.com/en/pricing) before public use.
+
+The client requests weather every 15 minutes while visible. It keeps only the latest valid response in localStorage. If storage is blocked it works in memory. Hiding the tab stops rendering and cancels pending requests.
+
+Reloading a cache due for refresh keeps the weather hidden until revalidated. The clock checks model age every second. If a refresh fails or the model time is at least 30 minutes old, the badge shows a question mark and the last model date and time in Berlin. The badge and building sign both hide the temperature. Rain and snow stop and the scene uses neutral lighting until a current reading arrives. The clock keeps running. If today's solar times are missing or over 12 hours old, daylight defaults to 07:00 to 19:00 local time.
+
+Returning to a tab, focusing the window or reconnecting checks whether a refresh is due. A local timer also checks once per minute in case the machine wakes without a browser event. These checks do not increase the normal network request rate. Consecutive failures retry after 1, 2, 4, 8 and then 15 minutes. Reconnecting retries a failed or stalled request immediately while visible, with a one-minute wait if that fails.
+
+Source and terms checked 2026-12-25. The project maintainer should repeat the live smoke check when the forecast schema changes, review the [terms](https://open-meteo.com/en/terms) before distribution changes and run the offline suite on each change. The normal visible-tab cadence is four requests per hour before any failure retries.
+
+## Project map
+
+- `src/day.png` is the generated static background derived from the approved artwork. Its layout is approximate.
+- `src/main.ts` controls the clock, presets, local weather presentation and keyboard shortcuts.
+- `src/scene.ts` assembles the PixiJS stage, render layers, textures, rain and snow.
+- `src/people.ts` builds an in-memory pixel atlas and walks the characters on plaza paths.
+- `src/transit.ts` draws a yellow tram, an elevated train and passing cars. The routes use local pixels.
+- `src/lighting.ts` controls lit windows, the fountain, lamps, foreground occlusion and clock band.
+- `src/weather.ts` handles model validation, scheduling, daylight inputs, error recovery and storage.
+- `tests/weather.test.ts` runs offline with mocked dates and HTTP results.
+- `PLAN.md` records scope, delivery sequence and acceptance checks.
+
+PixiJS uses WebGL with Canvas fallback. Development dependencies and exact versions are pinned in the lockfile. See THIRD-PARTY.txt for bundled dependency notices.
+
+## Verification
+
+The TypeScript build and 15 offline tests passed on 2026-12-25. Real Mac sleep, Safari and an eight-hour energy and memory run still need verification.

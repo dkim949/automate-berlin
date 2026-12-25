@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#131f36">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23122036'/%3E%3Cpath d='M7 1h2v3h2v4H9l1 7H6l1-7H5V4h2z' fill='%23ffcb4b'/%3E%3C/svg%3E">
+<title>Berlin Now — Alexanderplatz</title>
+</head>
+<body>
+<main id="city" aria-label="베를린 알렉산더플라츠의 날씨와 시간에 맞춰 변하는 픽셀 도시">
+  <div id="loading" role="status">Berlin Now</div>
+  <div id="hud">
+    <button id="weather" class="plate" aria-label="현재 날씨와 시간, 장면 선택" aria-controls="picker" aria-expanded="false">
+      <svg id="icon" viewBox="0 0 24 24" aria-hidden="true"></svg>
+      <span id="temperature">–°C</span><i></i><time id="clock">00:00</time><svg class="arrow" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1h2v2h2v2h2V3h2V1h2v3H9v2H7v2H5V6H3V4H1z" fill="currentColor"/></svg>
+    </button>
+    <div id="state" role="status" hidden></div>
+    <section id="picker" class="plate" aria-label="장면 선택" hidden>
+      <header><span>BERLIN NOW</span><span>Alexanderplatz</span></header>
+      <div id="modes"></div>
+      <p id="info"></p>
+      <p>보행자와 교통은 시간대별 연출입니다.</p>
+      <footer><a href="https://open-meteo.com/en/docs/dwd-api" target="_blank" rel="noopener noreferrer">Open-Meteo DWD ICON ↗</a><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></footer>
+    </section>
+  </div>
+  <div id="tools" class="plate">
+    <button id="study" title="역 앞 구역 보기 (Z)" aria-label="역 앞 구역 보기" aria-pressed="false"></button>
+    <button id="pause" title="움직임 멈춤 (Space)" aria-label="움직임 멈춤" aria-pressed="false"></button>
+    <button id="full" title="전체 화면 (F)" aria-label="전체 화면" aria-pressed="false"></button>
+  </div>
+  <small id="credit"><a href="https://open-meteo.com/en/docs/dwd-api" target="_blank" rel="noopener noreferrer">Open-Meteo DWD ICON</a></small>
+</main>
+<script type="module" src="/src/main.ts"></script>
+</body></html>
