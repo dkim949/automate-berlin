@@ -1,0 +1,18 @@
+projects/berlin-now/src/explore/berlin.json
+  h_2fc2ee53d3b5de 1-890
+projects/berlin-now/tools/map/README.md
+  h_2fc2ee53d3b5de 1-24
+projects/berlin-now/tools/map/import_berlin.py
+  h_2fc2ee53d3b5de 1-127
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "e786c68d51d0ebb42ff16faeba96aa7b5a8bee92",
+  "prompts": {},
+  "humans": {
+    "h_2fc2ee53d3b5de": {
+      "author": "Dongin Kim <149898045+dkim949@users.noreply.github.com>"
+    }
+  }
+}
