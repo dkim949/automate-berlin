@@ -6,7 +6,7 @@ Check Berlin time and model weather at Alexanderplatz before heading out. This s
 
 If you have the prebuilt **Berlin-Now.html**, open it in a current desktop browser. A source checkout contains the build inputs only. The release includes the JavaScript, CSS, artwork and renderer. There is no account, deployment or installation step. For a stable browser storage origin, use the local development server below. Some file viewers and embedded mail previews block JavaScript or network requests. Download the file and open it directly in a browser.
 
-With Node.js 24 and npm installed, run the following in the project directory (`projects/berlin-now` in the monorepo).
+With Node.js 24 or 26 and npm installed, run the following in the project directory (`projects/berlin-now` in the monorepo).
 
 ```sh
 npm ci
@@ -56,6 +56,21 @@ Source and terms checked 2026-12-25. The project maintainer should repeat the li
 
 PixiJS uses WebGL with Canvas fallback. Development dependencies and exact versions are pinned in the lockfile. See THIRD-PARTY.txt for bundled dependency notices.
 
-## Verification
+## Optional browser smoke checks
 
-The TypeScript build and 15 offline tests passed on 2026-12-25. Real Mac sleep, Safari and an eight-hour energy and memory run still need verification.
+The `tools/check` directory is independent of the app. It uses Playwright Core with a Linux test browser. On macOS, run `export CHROMIUM_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'` if Chrome is installed at that path. The regular app does not require the test dependencies.
+
+```sh
+npm run build
+npm ci --prefix tools/check
+node tools/check/pilot.cjs --mock
+node tools/check/pilot.cjs --scenarios
+node tools/check/pilot.cjs --no-filter
+node tools/check/pilot.cjs --weather
+```
+
+The four checks cover controls and presets, weather failure and recovery with a simulated clock, rain without Canvas blur support, and a live network reading. Only the live check requires internet access. It checks model age, temperature, the weather icon, text drawn on the sign and visible motion. Append `--release` to a test command to use a standalone `Berlin-Now.html` in the project root. The browser tests write screenshots to the check directory.
+
+## Verification and next milestone
+
+On 2026-12-25, the TypeScript build and 15 offline tests passed. Chromium opened the local single-file release. The live test matched a 7.2°C model reading to 7°C in the badge and on the sign. Browser tests also covered a failed update and recovery, a three-day cache, simulated clock jumps, cloudy nights, the rain fallback, the paused state and a narrow layout. Actual Mac sleep, Safari and an eight-hour energy and memory run remain unverified. The traffic schedule can change abruptly at 23:00.
