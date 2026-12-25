@@ -1,8 +1,22 @@
-# Berlin Now 0.1.2
+# Berlin Now 0.2.0
 
-Check Berlin time and model weather at Alexanderplatz before heading out. This single-scene desktop pilot shows when the weather was last updated. It uses a stylized illustration with simulated people and traffic. Check a transit operator for departures.
+Explore two Berlin landmarks offline or check the time and model weather at Alexanderplatz. These are separate web pages. Neither needs an account or a backend.
 
-## Run
+## Explore Berlin
+
+Open **Berlin-Now-Map.html** from the release. In a source checkout, run `npm ci` once and then `npm run build:map`. Open `dist/map/explore.html` in a browser. During development, visit `/explore.html` on the local Vite server.
+
+The gray map shows places without a scene. Select either gold marker or its illustrated card to open a still. Alexanderplatz reuses the pilot illustration. Tegel shows a proposed view of the Greenwichpromenade on Tegeler See. Both images interpret the landmarks artistically. Use a transit operator for departures.
+
+- Zoom using the wheel, two fingers, the controls or the plus and minus keys. Drag or use arrow keys to pan. Press 0 to reset.
+- In a scene, the lower right button frames the station forecourt or the pier. Select the location inset, use Back or press Escape to return to the same map view. The hash links `#alexanderplatz` and `#tegel` open the scenes directly.
+- The standalone map makes no external requests. No weather updates, device location, event feeds or traffic simulations start here. See the [map snapshot](tools/map/README.md) for official data, license, checks and maintenance.
+
+## Alexanderplatz weather pilot
+
+This single-scene desktop pilot shows when model weather was last updated. It uses a stylized illustration with simulated people and traffic.
+
+### Run
 
 If you have the prebuilt **Berlin-Now.html**, open it in a current desktop browser. A source checkout contains the build inputs only. The release includes the JavaScript, CSS, artwork and renderer. There is no account, deployment or installation step. For a stable browser storage origin, use the local development server below. Some file viewers and embedded mail previews block JavaScript or network requests. Download the file and open it directly in a browser.
 
@@ -16,7 +30,7 @@ npm run dev
 
 Open the loopback address Vite prints. To create another standalone build, run `npm run build` and open `dist/index.html`. The app requests the public weather API directly. It does not send the device's location or include analytics. There is no backend or database.
 
-## Controls
+### Controls
 
 | Action | Key or control |
 |---|---|
@@ -30,7 +44,7 @@ Open the loopback address Vite prints. To create another standalone build, run `
 
 Hover or focus the magnifier to preview the station area. Activate it to zoom. The gold frame in the overview shows the visible portion. Select the overview to return to the plaza. Reduced motion skips the transition. Append `#study` to the page URL to start with the 768 by 432 station crop at (640, 480). It uses the same scene with three walkers and one tram. This shortcut is for evaluating the pilot. Free camera navigation is outside the scope.
 
-## Data
+### Data
 
 [Open-Meteo DWD ICON](https://open-meteo.com/en/docs/dwd-api) supplies model data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The pilot uses Alexanderplatz at 52.5219 N, 13.4132 E as a fixed representative point. It rounds temperatures, groups weather codes into four scenes and computes a light transition around sunrise and sunset. It never presents model values as station observations. The free endpoint is intended for non-commercial use. Check [service terms](https://open-meteo.com/en/pricing) before public use.
 
@@ -69,12 +83,13 @@ node tools/check/pilot.cjs --scenarios
 node tools/check/pilot.cjs --no-filter
 node tools/check/pilot.cjs --weather
 node tools/check/zoom.cjs
+node tools/check/explore.cjs
 ```
 
-The five checks cover controls and presets, weather failure and recovery with a simulated clock, rain without Canvas blur support, a live network reading and viewport alignment. Only the live check requires internet access. It checks model age, temperature, the weather icon, text drawn on the sign and visible motion. Append `--release` to a test command to use a standalone `Berlin-Now.html` in the project root. The browser tests write screenshots to the check directory.
+The five pilot checks cover controls and presets, weather failure and recovery with a simulated clock, rain without Canvas blur support, a live network reading and viewport alignment. Only the live check requires internet access. It checks model age, temperature, the weather icon, text drawn on the sign and visible motion. The sixth check exercises the offline map. Append `--release` to use `Berlin-Now.html` or `Berlin-Now-Map.html` in the project root. The browser tests write screenshots to the check directory.
 
 ## Verification and next milestone
 
-On 2026-12-25, the TypeScript build and 15 offline tests passed. Chromium opened the local single-file release. All five browser checks also passed against the local build in headless Chrome on macOS with Node.js 26. The live test matched a 7.2°C model reading to 7°C in the badge and on the sign. Browser tests also covered a failed update and recovery, a three-day cache, simulated clock jumps, cloudy nights, the rain fallback, preview alignment, the paused state and the 390 × 844 locator. Actual Mac sleep, Safari and an eight-hour energy and memory run remain unverified. The traffic schedule can change abruptly at 23:00.
+On 2026-12-25, the TypeScript build and 15 offline tests passed. Chromium opened the local single-file release. All five pilot browser checks also passed against the local build in headless Chrome on macOS with Node.js 26. The live test matched a 7.2°C model reading to 7°C in the badge and on the sign. Browser tests also covered a failed update and recovery, a three-day cache, simulated clock jumps, cloudy nights, the rain fallback, preview alignment, the paused state and the 390 × 844 locator. Actual Mac sleep, Safari and an eight-hour energy and memory run remain unverified. The traffic schedule can change abruptly at 23:00.
 
-[Phase 2](PHASE-2.md) proposes a static Berlin overview with two destinations. It is not part of this build.
+The [Phase 2 prototype](PHASE-2.md) passed headless Chrome checks at 1440 × 900 and 390 × 844 with networking disabled. Both views opened and returned to the previous map position, including browser Back, keyboard and touch input. The test recorded zero external HTTP requests. Phone and touch checks used browser emulation. The Tegel composition still needs visual approval before final artwork.

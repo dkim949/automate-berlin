@@ -1,6 +1,8 @@
 # Phase 2 | Explore Berlin
 
-**Status** Proposed implementation plan. The 0.1.2 build still opens Alexanderplatz.
+**Status** The 0.2.0 local prototype is implemented in `explore.html`. The original weather pilot remains in `index.html`. This document preserves the design decisions and acceptance plan.
+
+The [map importer](tools/map/README.md) validates all 97 localities and both anchors. The interactive atlas uses the verified, simplified data. Tegel has a provisional, hand-composed pixel scene of the lake landing. The waterfront composition is ready for review before final illustration. Desktop and emulated mobile Chrome checks passed with the network disabled. No public deployment has been made.
 
 ## What should a resident be able to do?
 
@@ -37,7 +39,7 @@ A small registry within this project stores a stable scene ID, display name, geo
 | 4. Tegel art and polish | Review one proposed waterfront composition at the same projection, scale and palette as the square. Replace the placeholder after approval. | Both places are recognizable without labels. Their highlighted extents and actual content agree. |
 | 5. Release check | Package locally, run offline and check the existing pilot separately. | Network tracing shows zero external requests on the new static route. Screenshots cover both aspect ratios, both scenes, reduced motion and return navigation. Existing pilot tests still pass. |
 
-Stop after the first two increments for a map readability review. The only open location decision is which small part of Tegel should get detailed artwork first. Add further scenes after the two-place flow is validated.
+The first readability pass aligned the card and marker highlights and corrected the lettering. Review the two-place flow and the proposed Tegel waterfront before investing in more scenes.
 
 ## Source checks
 

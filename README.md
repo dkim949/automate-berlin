@@ -6,7 +6,7 @@ What changed in your neighborhood, where did that information come from, and wha
 
 ## Projects
 
-- [Berlin Now](projects/berlin-now/) lets you check Berlin time and model weather at Alexanderplatz in a local pixel-art scene. Movement is simulated.
+- [Berlin Now](projects/berlin-now/) offers an offline pixel-art map of Alexanderplatz and Tegel, plus a separate Alexanderplatz time and weather pilot. Movement in the pilot is simulated.
 - [Berlin Crime Map](projects/crime-map/) — explore the former standalone map locally with synthetic records. Follow the [official publications](https://www.berlin.de/polizei/polizeimeldungen/) for actual reports. Counts on this map do not measure personal safety.
 
 ## Project structure
