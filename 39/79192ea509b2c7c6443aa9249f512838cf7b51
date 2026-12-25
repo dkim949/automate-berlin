@@ -1,0 +1,34 @@
+projects/berlin-now/README.md
+  h_2fc2ee53d3b5de 1,26,31,49,71,74,78
+projects/berlin-now/index.html
+  h_2fc2ee53d3b5de 13-17,33
+projects/berlin-now/package-lock.json
+  h_2fc2ee53d3b5de 3,9
+projects/berlin-now/package.json
+  h_2fc2ee53d3b5de 1
+projects/berlin-now/src/camera.ts
+  h_2fc2ee53d3b5de 1-64
+projects/berlin-now/src/main.ts
+  h_2fc2ee53d3b5de 10,19-20,59,96,102-107
+projects/berlin-now/src/people.ts
+  h_2fc2ee53d3b5de 278-279,282
+projects/berlin-now/src/scene.ts
+  h_2fc2ee53d3b5de 7,87,100,116,119,139
+projects/berlin-now/src/style.css
+  h_2fc2ee53d3b5de 36-56
+projects/berlin-now/src/transit.ts
+  h_2fc2ee53d3b5de 233
+projects/berlin-now/tools/check/zoom.cjs
+  h_2fc2ee53d3b5de 1-146
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "3979192ea509b2c7c6443aa9249f512838cf7b51",
+  "prompts": {},
+  "humans": {
+    "h_2fc2ee53d3b5de": {
+      "author": "Dongin Kim <149898045+dkim949@users.noreply.github.com>"
+    }
+  }
+}
