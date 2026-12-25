@@ -1,0 +1,22 @@
+projects/berlin-now/README.md
+  h_2fc2ee53d3b5de 9,59,61-76
+projects/berlin-now/tools/check/package-lock.json
+  h_2fc2ee53d3b5de 1-265
+projects/berlin-now/tools/check/package.json
+  h_2fc2ee53d3b5de 1-6
+projects/berlin-now/tools/check/pilot.cjs
+  h_2fc2ee53d3b5de 1-177
+projects/berlin-now/tools/check/weather.cjs
+  h_2fc2ee53d3b5de 1-135
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "23844690f95802971a434c2192be488084317bfd",
+  "prompts": {},
+  "humans": {
+    "h_2fc2ee53d3b5de": {
+      "author": "Dongin Kim <149898045+dkim949@users.noreply.github.com>"
+    }
+  }
+}
