@@ -4,5 +4,5 @@
     "skipLibCheck":true, "noEmit":true, "types":["vite/client","node"],
     "lib":["ES2022","DOM","DOM.Iterable"], "allowImportingTsExtensions":true
   },
-  "include":["src","tests","vite.config.ts"]
+  "include":["src","tests","vite.config.ts","vite.map.config.ts"]
 }

@@ -1,6 +1,7 @@
 node_modules/
 dist/
 Berlin-Now.html
+Berlin-Now-Map.html
 tools/check/*.png
 tools/check/browser.*/
 tools/check/unpacked.*/
