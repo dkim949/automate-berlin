@@ -1,0 +1,16 @@
+projects/berlin-now/PHASE-2.md
+  h_2fc2ee53d3b5de 1-49
+projects/berlin-now/README.md
+  h_2fc2ee53d3b5de 79-80
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "8099e76cf304d3f09525dadbcdea308939348408",
+  "prompts": {},
+  "humans": {
+    "h_2fc2ee53d3b5de": {
+      "author": "Dongin Kim <149898045+dkim949@users.noreply.github.com>"
+    }
+  }
+}
