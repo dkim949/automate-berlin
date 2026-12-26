@@ -1,16 +1,23 @@
-# Berlin Now 0.2.0
+# Berlin Now 0.4.0
 
-Explore two Berlin landmarks offline or check the time and model weather at Alexanderplatz. These are separate web pages. Neither needs an account or a backend.
+Explore four illustrated Berlin landmarks on one offline map. Turn on local model weather or preview a scene without a network connection. The original Alexanderplatz desktop pilot is also available. Neither page needs an account or a backend.
 
 ## Explore Berlin
 
 Open **Berlin-Now-Map.html** from the release. In a source checkout, run `npm ci` once and then `npm run build:map`. Open `dist/map/explore.html` in a browser. During development, visit `/explore.html` on the local Vite server.
 
-The gray map shows places without a scene. Select either gold marker or its illustrated card to open a still. Alexanderplatz reuses the pilot illustration. Tegel shows a proposed view of the Greenwichpromenade on Tegeler See. Both images interpret the landmarks artistically. Use a transit operator for departures.
+Start at Alexanderplatz. Drag from the TV tower across the station toward the world clock. Zoom out until the streets are visible, move northwest toward Tegel, then zoom into the landing. The camera stays on the same map. Visit the palace garden west of the station or the former airfield to the south. The four gold markers and illustrated cards are shortcuts.
 
-- Zoom using the wheel, two fingers, the controls or the plus and minus keys. Drag or use arrow keys to pan. Press 0 to reset.
-- In a scene, the lower right button frames the station forecourt or the pier. Select the location inset, use Back or press Escape to return to the same map view. The hash links `#alexanderplatz` and `#tegel` open the scenes directly.
-- The standalone map makes no external requests. No weather updates, device location, event feeds or traffic simulations start here. See the [map snapshot](tools/map/README.md) for official data, license, checks and maintenance.
+- Use the wheel or pinch to zoom. Drag or use arrow keys to pan. Plus and minus ease around the center ring over 210 ms. Drag to interrupt, or enable reduced motion for immediate changes. Press 0 or use the locator to fit Berlin.
+- The gold detail button alternates between a close view and the scene. After a shortcut, Back or Escape restores the previous view. Direct links use `#alexanderplatz`, `#tegel`, `#charlottenburg` and `#tempelhof`.
+- Gray areas show the base map. The street scale disappears inside an illustration because the landmarks, perspective and details are stylized. Use a navigation service for directions.
+- See [the current milestone](PHASE-4.md), [camera design](PHASE-3.md), [city boundary](tools/map/README.md) and [street and water data](tools/map/CONTEXT.md).
+
+### Map weather
+
+The map opens with weather off. **날씨** opens a menu. Choose **현재 날씨 반영** and visit a landmark for its temperature, conditions and lighting. Reopen the menu to see the model time in Berlin. Choose **끄기** to stop. Escape closes the menu before it leaves the scene. **오프라인 미리보기** shows illustrative clear, cloudy, rain, snow or night effects without fetching data.
+
+Only the current weather option requests data. It sends a fixed landmark coordinate to [Open-Meteo DWD ICON](https://open-meteo.com/en/docs/dwd-api) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The map never asks for device location. These are modeled conditions. Each place keeps one latest reading. Changing landmarks cancels pending work. A failed refresh or a model time at least 30 minutes old hides the temperature and removes weather effects until a successful update. The map stays usable. See the pilot data section for shared service terms and retry timing.
 
 ## Alexanderplatz weather pilot
 
@@ -84,12 +91,28 @@ node tools/check/pilot.cjs --no-filter
 node tools/check/pilot.cjs --weather
 node tools/check/zoom.cjs
 node tools/check/explore.cjs
+node tools/check/continuous.cjs --stress
+node tools/check/motion.cjs
+node tools/check/shore.cjs
+node tools/check/seams.cjs
+node tools/check/tegel.cjs
+node tools/check/map-weather.cjs
+node tools/check/map-weather.cjs --live
 ```
 
-The five pilot checks cover controls and presets, weather failure and recovery with a simulated clock, rain without Canvas blur support, a live network reading and viewport alignment. Only the live check requires internet access. It checks model age, temperature, the weather icon, text drawn on the sign and visible motion. The sixth check exercises the offline map. Append `--release` to use `Berlin-Now.html` or `Berlin-Now-Map.html` in the project root. The browser tests write screenshots to the check directory.
+The five pilot checks cover controls and presets, weather failure and recovery with a simulated clock, rain without Canvas blur support, a live network reading and viewport alignment. Only the pilot weather check and the map check with the live flag require internet access. It checks model age, temperature, the weather icon, text drawn on the sign and visible motion. The sixth check exercises the offline map controls and history. The seventh performs the plaza to lake round trip in three input modes. Its stress option repeats 50 drags and 50 pinches on a marker. Append `--release` to use `Berlin-Now.html` or `Berlin-Now-Map.html` in the project root. The map check prints its temporary screenshot directory. Pilot checks write screenshots under tools/check.
 
 ## Verification and next milestone
 
-On 2026-12-25, the TypeScript build and 15 offline tests passed. Chromium opened the local single-file release. All five pilot browser checks also passed against the local build in headless Chrome on macOS with Node.js 26. The live test matched a 7.2°C model reading to 7°C in the badge and on the sign. Browser tests also covered a failed update and recovery, a three-day cache, simulated clock jumps, cloudy nights, the rain fallback, preview alignment, the paused state and the 390 × 844 locator. Actual Mac sleep, Safari and an eight-hour energy and memory run remain unverified. The traffic schedule can change abruptly at 23:00.
+For the separate weather pilot on 2026-12-25, the TypeScript build and 15 offline weather tests passed. Chromium opened the local single-file release. All five pilot browser checks also passed against the local build in headless Chrome on macOS with Node.js 26. The live test matched a 7.2°C model reading to 7°C in the badge and on the sign. Browser tests also covered a failed update and recovery, a three-day cache, simulated clock jumps, cloudy nights, the rain fallback, preview alignment, the paused state and the 390 × 844 locator. Actual Mac sleep, Safari and an eight-hour energy and memory run remain unverified. The traffic schedule can change abruptly at 23:00.
 
 The [Phase 2 prototype](PHASE-2.md) passed headless Chrome checks at 1440 × 900 and 390 × 844 with networking disabled. Both views opened and returned to the previous map position, including browser Back, keyboard and touch input. The test recorded zero external HTTP requests. Phone and touch checks used browser emulation. The Tegel composition still needs visual approval before final artwork.
+
+The [Phase 3 local build](PHASE-3.md) passed 20 tests including five camera checks. The map passed offline desktop, emulated touch and keyboard round trips. Physical phone and Safari verification remain open.
+
+
+## Phase 3.1
+
+The approved C illustration is embedded at its native 1672 by 941 resolution in the offline map. The scene uses the same camera as the lake and street layer. It covers the illustrated core of the square, with a tighter footprint than the procedural study in blocks.ts. Its edges and landmark positions are approximate. This historical build predates the optional map weather in Phase 4.
+
+Wheel zoom starting on a marker retains the ground anchor across pauses and direction reversals. Moving at least eight CSS pixels from the initial pointer location or changing navigation mode releases it. Run node tools/check/tegel.cjs after building to exercise two viewport sizes, five pause durations and intentional pointer movement.

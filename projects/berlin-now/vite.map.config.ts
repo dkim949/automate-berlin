@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 
-// Keep the atlas independent of the pilot and its live weather client.
+// Keep the atlas standalone with optional weather.
 export default defineConfig({
   base: './',
   publicDir: false,

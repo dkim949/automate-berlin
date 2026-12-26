@@ -45,16 +45,27 @@ export function isCurrent(reading: Reading, now: number) {
   return now >= reading.fetched && now - reading.observed < STALE
 }
 
-const KEY = 'berlin-now:alexanderplatz:dwd-icon:v1'
-const ENDPOINT = 'https://api.open-meteo.com/v1/dwd-icon?' + new URLSearchParams({
-  latitude: '52.5219',
-  longitude: '13.4132',
-  current: 'temperature_2m,weather_code',
-  daily: 'sunrise,sunset',
-  timezone: 'Europe/Berlin',
-  forecast_days: '1',
-  timeformat: 'unixtime',
-})
+// Fixed landmarks only. Keep the existing pilot cache for Alexanderplatz.
+const stations = {
+  alexanderplatz: [52.5219, 13.4132],
+  tegel: [52.5864839, 13.2733066],
+  charlottenburg: [52.5209, 13.2957],
+  tempelhof: [52.473306, 13.401389],
+} as const
+export type WeatherPlace = keyof typeof stations
+
+function endpoint(place: WeatherPlace) {
+  const [latitude, longitude] = stations[place]
+  return 'https://api.open-meteo.com/v1/dwd-icon?' + new URLSearchParams({
+    latitude: String(latitude),
+    longitude: String(longitude),
+    current: 'temperature_2m,weather_code',
+    daily: 'sunrise,sunset',
+    timezone: 'Europe/Berlin',
+    forecast_days: '1',
+    timeformat: 'unixtime',
+  })
+}
 
 function skyFor(code: number): Sky | undefined {
   if (code === 0 || code === 1) return 'clear'
@@ -75,17 +86,17 @@ function valid(data: Reading, now: number): boolean {
     && Math.abs(data.sunset - data.observed) < 24 * 60 * MINUTE
 }
 
-function cached(): Reading | null {
+function cached(key: string): Reading | null {
   try {
-    const data = JSON.parse(localStorage.getItem(KEY) ?? 'null')
+    const data = JSON.parse(localStorage.getItem(key) ?? 'null')
     return valid(data, Date.now()) ? data : null
   } catch {
     return null // Storage can be disabled or unavailable.
   }
 }
 
-async function download(signal: AbortSignal): Promise<Reading> {
-  const response = await fetch(ENDPOINT, { signal, cache: 'no-store', referrerPolicy: 'no-referrer' })
+async function download(place: WeatherPlace, signal: AbortSignal): Promise<Reading> {
+  const response = await fetch(endpoint(place), { signal, cache: 'no-store', referrerPolicy: 'no-referrer' })
   if (!response.ok) throw new Error('DWD ICON HTTP ' + response.status)
   const { current, daily } = await response.json()
   const sky = skyFor(current.weather_code)
@@ -100,8 +111,10 @@ async function download(signal: AbortSignal): Promise<Reading> {
   return data
 }
 
-export function watchWeather(cb: (reading: Reading | null, status: Status) => void): () => void {
-  let latest = cached()
+export function watchWeather(cb: (reading: Reading | null, status: Status) => void,
+  place: WeatherPlace = 'alexanderplatz'): () => void {
+  const key = `berlin-now:${place}:dwd-icon:v1`
+  let latest = cached(key)
   let stopped = false
   let pending: AbortController | null = null
   let timer: number | undefined
@@ -136,7 +149,7 @@ export function watchWeather(cb: (reading: Reading | null, status: Status) => vo
   async function sync() {
     if (stopped || document.hidden || pending) return
     window.clearTimeout(timer)
-    const saved = cached()
+    const saved = cached(key)
     if (saved && (!latest || (saved.fetched > latest.fetched && saved.observed >= latest.observed))) {
       latest = saved
       retryAt = 0
@@ -156,13 +169,13 @@ export function watchWeather(cb: (reading: Reading | null, status: Status) => vo
     schedule()
     const timeout = window.setTimeout(() => request.abort(), 12_000)
     try {
-      const reading = await download(request.signal)
+      const reading = await download(place, request.signal)
       if (request !== pending) return
       if (latest && latest.observed > reading.observed) throw new Error('Regressive weather sample')
       latest = reading
       retryAt = 0
       retry = MINUTE
-      try { localStorage.setItem(KEY, JSON.stringify(latest)) } catch { /* use memory only */ }
+      try { localStorage.setItem(key, JSON.stringify(latest)) } catch { /* use memory only */ }
     } catch {
       if (request !== pending) return
       retryAt = Date.now() + retry

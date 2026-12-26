@@ -1,5 +1,6 @@
 // A hand-composed illustration of the Tegeler See landing, not a navigational chart.
-// Distances along the quay (u), inland (v) and above the lake (z) share one projection.
+// Projected north-up map coordinates for the ground, oblique local coordinates
+// for the boat and street furniture. Heights and object sizes are illustrative.
 type Point = [number, number]
 type Paint = string
 
@@ -14,7 +15,22 @@ export function drawTegel(canvas: HTMLCanvasElement): void {
   let seed = 1935
   const rand = () => ((seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 4294967296)
   const pick = (palette: string[]) => palette[floor(rand() * palette.length)]
-  const at = (u: number, v: number, z = 0): Point => [440 + u + v, 279 + (v - u) * .4 - z]
+  const at = (u: number, v: number, z = 0): Point =>
+    [382 + (u+v)*.8, 309 + (v-u)*.32 - z]
+
+  // Vertices of context.json water and the path immediately behind the quay,
+  // relative to the pier anchor (432, 280.8) at 60 px per projected unit.
+  // Refresh these together with the local map snapshot. The lower bank turns
+  // back to the west just before the bottom of the illustrated area.
+  const coast: Point[] = [[397.8,-15],[438,50.4],[473.4,127.8],[618.6,493.8],[539.4,601.8]]
+  const path: Point[] = [[527,38],[516,55],[537,106],[582,235],[640,362],[685,473],[702,537]]
+  function xAt(points: Point[], y: number) {
+    const i = points.findIndex(([,py]) => py >= y)
+    if(i < 0) return points[points.length-1][0]
+    if(i === 0) return points[0][0]
+    const [x0,y0]=points[i-1], [x1,y1]=points[i]
+    return x0+(y-y0)*(x1-x0)/(y1-y0)
+  }
 
   function block(c: Paint, x: number, y: number, w = 1, h = 1) {
     g.fillStyle = c
@@ -107,23 +123,6 @@ export function drawTegel(canvas: HTMLCanvasElement): void {
       const glint=Math.abs(x-y*.74-546)<rand()*90
       block(glint ? '#cbfff4' : pick(['#74d9da','#85e2dc','#2c95a6','#2598aa']),x,y,1+rand()*10)
       if (glint && rand()<.1) block(sun,x,y-2,1,5)
-    }
-    // Wooded bank and reflected treetops beyond the channel.
-    const bank = (x: number) => 172 - x*.52 + 14*sin(x/62) + 6*sin(x/24)
-    for (let x=0;x<440;x++) {
-      const y=bank(x)
-      block('#24767c',x,0,1,y+30+sin(x*.6)*5+rand()*7)
-      block('#1d4d55',x,0,1,y+rand()*17)
-      block('#53633a',x,0,1,y)
-      block('#d3b16c',x,y-2,2,2)
-    }
-    for (let i=0;i<2100;i++) {
-      const x=rand()*440
-      block(pick(['#479889','#489a9d','#65c5bd','#185266']),x,bank(x)+rand()*48,rand()*12)
-    }
-    for (let j=4;j>=0;j--) for (let x=425;x>=-35;x-=16+rand()*14) {
-      const y=bank(x)-j*29
-      if(y>0) tree(x,y,round(13+rand()*14))
     }
   }
 
@@ -253,9 +252,8 @@ export function drawTegel(canvas: HTMLCanvasElement): void {
   }
 
   function jetty() {
-    // Landing and link bridge. The small gap under the planks stays visible.
+    // The pier meets the new bank directly. Leave the landward end open.
     deck('#1a6775',-150,46,0,294,42)
-    deck('#196771',-29,73,0,61,83)
     for (let u=-150;u<=138;u+=24) pole(u,76,0,14,5)
     box(-152,40,9,294,38,7,oak,wood,'#603e37')
     for(let i=0;i<98;i++) deck(pick([oak,'#eaa563','#edae6c','#e4a46b']),-152+i*3,40,16,2.4,38)
@@ -269,21 +267,12 @@ export function drawTegel(canvas: HTMLCanvasElement): void {
     line(wood,at(121,23,25),at(134,40,29))
     box(-38,30,17,26,13,5,china,white,dark)
     for (const u of [-38,-12]) railing(u,30,22,14,8,7,china,true)
-    for (const u of [-152,138]) railing(u,41,16,36,13,9,dark,true)
-    railing(-151,76,16,126,13,9,dark)
-    railing(25,76,16,114,13,9,dark)
-    for (const [a,b] of [[-151,-25],[25,139]]) {
-      line(white,at(a,76,30),at(b,76,30),2)
-      for (let i=a;i<=b;i+=18) {
-        pole(i,76,0,31,4,dark)
-        block(white,...at(i-2,76,31),4,2)
-      }
-    }
-    box(-25,78,10,50,78,6,pine,wood,wood)
-    for(let i=78;i<=153;i+=3) deck(pick([oak,'#e3a165','#d39964']),-25,i,16,50,2)
-    for (const u of [-25,25]) {
-      railing(u,78,16,78,14,6,dark,true)
-      line(white,at(u,78,31),at(u,156,31),2)
+    railing(-152,41,16,36,13,9,dark,true)
+    railing(-151,76,16,290,13,9,dark)
+    line(white,at(-151,76,30),at(139,76,30),2)
+    for (let i=-151;i<=139;i+=18) {
+      pole(i,76,0,31,4,dark)
+      block(white,...at(i-2,76,31),4,2)
     }
     for (const u of [-121,72]) {
       const [x,y]=at(u,77,21)
@@ -326,45 +315,68 @@ export function drawTegel(canvas: HTMLCanvasElement): void {
     }
   }
 
+  // Use the projected street geometry to keep the promenade continuous, then
+  // fade its paving into the street. Paint foliage afterwards for crisp crowns.
   function promenade() {
-    // Granite quay, gently stepped terraces and alternating rows of paving.
-    box(-640,155,0,1150,480,16,'#e6bb99','#af7362','#99614e')
-    for(let v=155;v<410;v+=10) for(let u=-640;u<505;u+=16) {
-      const x=u+v
-      if (x < -485 || x > 540 || 279+(v-u)*.4>580) continue
-      deck(pick(['#ffdfb6','#fbd5ac','#f6d2b0','#ffdfbf']),u+((v-155)%20?8:0),v,16,15,9)
-    }
-    for(const v of [155,220,224,228,232]) {
-      deck(v===155?white:'#af8178',-640,v,16,1150,3)
-      line(white,at(-640,v,17),at(510,v,17))
-    }
-    for (const [a,b] of [[-500,-26],[26,460]]) {
-      railing(a,157,16,b-a,12,8,dark)
-      for(let u=a;u<=b;u+=32) {
-        box(u-2,155,16,4,4,13,white,'#ad8472','#986859')
-        deck('#58496344',u,157,16,2,10)
+    for(let y=0;y<540;y++) {
+      const bank=round(xAt(coast,y)), walk=round(xAt(path,y))
+      block('#258490',bank-12-rand()*12,y,19)
+      block('#145665',bank-4-rand()*6,y,10)
+      block('#99614e',bank,y,5)
+      block('#e8b88b',bank+4,y,walk-bank+18)
+      for(let x=bank+6;x<walk+11;x+=10) {
+        const shift=(y%12<6?5:0)
+        if(y%6!==0) block(pick(['#ffdfb6','#fbd5ac','#f6d2b0','#ffdfbf']),x+shift,y,9)
+      }
+      block(white,bank+4,y,3)
+      block('#95ac42',walk+11,y,960-walk)
+      for(let x=walk+13;x<walk+145;x+=2+rand()*7)
+        block(pick(['#adc343','#5f7c28','#9cac40','#a1b541']),x,y,1+rand()*4)
+      block('#d69271',walk-10,y,21)
+      block('#ffe2bc',walk-8,y,17)
+      if(y%6===0) block('#efd1ac',walk-8,y,17)
+      if(y<244 || y>294) {
+        block(ink,bank+7,y-14,2)
+        block(ink,bank+7,y-9)
+        if(y%8===0) block(dark,bank+7,y-14,1,14)
+        if(y%32===0) {
+          block('#92604e',bank+6,y-16,5,16)
+          block(white,bank+5,y-17,6,3)
+        }
       }
     }
-    // Ground shadows go down before the objects so adjacent crowns overlap.
-    for(let u=295;u>=-385;u-=85) {
-      if (Math.abs(u)<52) continue
-      const [x,y]=at(u,211,16)
-      oval('#54456544',x+21,y+6,45,17)
-      for (let i=0;i<60;i++)
-        oval('#5c486226',x+21+rand()*80-40,y+rand()*28-8,round(3+rand()*8),3)
-    }
-    for (let u=282;u>=-430;u-=74) {
-      if(Math.abs(u)>34) {
-        lamp(u,164,16)
-        bench(u-32,172,16)
-        planter(u+5,162,16)
+    // Fade only the ground. Stepped clusters of ripples and grass replace
+    // the rectangular boundary without blurring the actual bank.
+    g.save()
+    g.globalCompositeOperation='destination-out'
+    g.fillStyle='#000'
+    for(let y=0;y<540;y+=4) {
+      const west=18+115*((y-270)/270)**2+15*sin(y/20)+12*cos(y/49)
+      const east=xAt(path,y)+108+12*sin(y/23)
+      for(let x=0;x<960;x+=8) {
+        const d=Math.min((x-west)/201,(east-x)/85,
+          (Math.min(y,536-y)-7-8*sin(x/31)-4*cos(x/9)-55*Math.max(0,(428-x)/428)**2)/115)
+        const t=Math.max(0,Math.min(1,d))
+        const opacity=t*t*(3-2*t)+(rand()-.5)*t*(1-t)*.65
+        g.globalAlpha=Math.min(1,Math.max(0,1-opacity))
+        g.fillRect(x,y,8,4)
       }
     }
-    for(let u=295;u>=-385;u-=85) {
-      if (Math.abs(u)<52) continue
-      box(u-12,198,16,25,25,4,white,'#cb9277','#a36455')
-      deck('#768732',u-10,200,20,21,21)
-      tree(...at(u,211,20),round(21+rand()*8))
+    g.restore()
+  }
+
+  function promenadeDetails() {
+    // Each object uses the same isometric axes as the boat at a point on
+    // the north-up quay. Leave a gap to access the dock.
+    function ground(x:number,y:number): Point {
+      const a=(x-382)/1.6, b=(y-309)/.64
+      return [a-b,a+b]
+    }
+    for (const y of [114,172,226,328,388,448]) {
+      const edge=xAt(coast,y)
+      lamp(...ground(edge+12,y),0)
+      planter(...ground(edge+16,y+17),0)
+      if(y!==226) bench(...ground(edge+18,y+28),0)
     }
     function terrace(u:number,v:number,i:number) {
       const [x,y]=at(u,v,16)
@@ -382,83 +394,30 @@ export function drawTegel(canvas: HTMLCanvasElement): void {
       }
       block(wood,x-1,y-39,3,3)
     }
-    for (let i=0;i<4;i++) terrace(125-i*54,256,i)
-    deck('#849e35',-620,291,16,930,106)
-    for (let i=0;i<9500;i++) {
-      const pos=at(300-rand()*640,293+rand()*102,16)
-      block(pick(['#adc343','#5f7c28','#9cac40','#a1b541']),...pos,1+rand()*4,1+rand()*2)
+    for(let i=0;i<3;i++) {
+      const y=275+i*36
+      terrace(...ground(xAt(path,y)+46,y),i)
     }
-    for (let v=315;v<392;v+=38) for(let u=155;u>=-315;u-=48) {
-      if (Math.abs(u+14)<94) continue
-      tree(...at(u+rand()*18,v,16),round(19+rand()*14))
+    for(const y of [103,145,194,238,270,314,361,401,443,481]) {
+      const x=xAt(path,y)+25, r=round(14+rand()*9)
+      oval('#30412366',x+6,y+3,r,7)
+      tree(x,y,r)
     }
-    // A break in the trees keeps the way from the cafe to the landing open.
-    deck('#f6d2b0',-38,291,16,52,108)
-    for (let v=291;v<398;v+=7) line('#ddb494',at(-38,v,16),at(14,v,16))
-    for (let u=-38;u<=14;u+=13) line('#ddb494',at(u,291,16),at(u,398,16))
-    for (const v of [315,348,382]) {
-      lamp(-39,v,16)
-      tree(...at(39,v,16),round(20+rand()*15))
-      tree(...at(-86,v,16),round(22+rand()*14))
-    }
-    for (let u=-150;u>=-340;u-=36) tree(...at(u,399,16),round(24+rand()*19))
-    tree(...at(-317,307,16),29)
-    tree(...at(-370,300,16),39)
-    cafe()
-    for (let i=0;i<4;i++) terrace(-170,414+i*44,i+1)
-    for (let u=18;u>=-200;u-=43) tree(...at(u,562,16),round(32+rand()*15))
-  }
-
-  function cafe() {
-    // Brick eaves, overlapping rows of pantiles and a pair of roof lanterns.
-    const u=-144, v=415, w=232, d=86
-    box(u,v,16,w,d,52,'#ae5843','#ffe4b9','#d6a187')
-    for (let i=5;i<w-9;i+=16) {
-      box(u+i,v+d,22,12,2,34,white,wood,'#ffe7c0')
-      box(u+i+1,v+d+2,24,10,1,30,china,ink,'#254364')
-      line('#c4dccb',at(u+i+5,v+d+3,24),at(u+i+5,v+d+3,53))
-      for (const z of [30,39,48]) line('#b8c5c6',at(u+i+1,v+d+3,z),at(u+i+10,v+d+3,z))
-      box(u+i-1,v+d,21,14,4,3,white,'#ba7860','#a96f54')
-    }
-    for (let i=6;i<d-8;i+=16) {
-      box(u-2,v+i,23,2,12,33,white,'#fff5d5','#ae715c')
-      box(u-3,v+i+1,25,1,10,29,dark,'#37506b',ink)
-      line(white,at(u-3,v+i+6,25),at(u-3,v+i+6,54))
-      for(const z of [34,43]) line(white,at(u-3,v+i+1,z),at(u-3,v+i+11,z))
-    }
-    box(u-3,v-3,62,w+6,d+6,4,wood,'#ac6250','#75434a')
-    poly('#ffdeb5',at(u,v,65),at(u,v+43,95),at(u,v+86,65))
-    for(const dir of [-1,1]) {
-      for(let j=0;j<12;j++) for(let i=0;i<47;i++) {
-        const a=u+i*5-2,b=v+43+dir*j*4
-        const tile=at(a,b,95-j*2.5), next=at(a+5,b,95-j*2.5)
-        const c=dir===1 ? pick(['#c64f36','#d06942','#ca5836','#d85f41']) : '#ec7948'
-        poly(c,tile,next,at(a+5,b+dir*4.5,92-j*2.5),at(a,b+dir*4.5,92-j*2.5))
-        line('#f88d5e',tile,at(a,b+dir*4.5,92-j*2.5))
-      }
-      line('#f59b6c',at(u-2,v+43,95),at(u-2,v+43+dir*47,65),2)
-    }
-    line('#ffac75',at(u-1,v+43,96),at(u+w,v+43,96),3)
-    for (const i of [25,118,190]) {
-      box(u+i,v+46,83,10,12,24,'#c87357','#ffd699','#a65e4b')
-      box(u+i-1,v+45,105,12,14,3,white,'#e7ae80',wood)
-      deck(dark,u+i+1,v+47,108,8,10)
-    }
-    for(const i of [52,84,144,210]) {
-      box(u+i,v+57,75,18,14,13,'#4c687f','#7998a8',dark)
-      for (const k of [1,9]) box(u+i+k,v+71,77,7,1,9,white,white,'#b9dbe3')
-      box(u+i-2,v+55,88,22,19,3,'#7295a7',dark,ink)
+    for(const y of [137,165,191,219,375,401,432,457]) {
+      const x=xAt(path,y)-31
+      oval('#54456544',x+7,y+3,19,7)
+      tree(x,y,round(10+rand()*5))
     }
   }
 
   lake()
-  sail(857,58,.55,coral,-1)
-  sail(742,168,1.12,'#2754aa')
-  sail(493,98,.62,'#ffb634')
-  sail(123,277,.82,'#e85631',-1)
-  sail(47,415,.6,'#2c67b3')
+  promenade()
+  sail(307,151,.75,'#2754aa')
+  sail(213,215,.54,'#ffb634')
+  sail(173,352,.82,'#e85631',-1)
+  sail(445,455,.84,'#2754aa',-1)
   // Swans and silvery trails on the open water to either side of the boat.
-  for (const [x,y] of [[208,343],[225,331],[239,339],[659,93],[685,103]]) {
+  for (const [x,y] of [[233,421],[250,409],[264,417],[380,164],[401,173]]) {
     oval('#196e7d',x,y+2,7,2)
     oval(white,x,y,6,3)
     block(sun,x-5,y-7,2,7)
@@ -469,5 +428,5 @@ export function drawTegel(canvas: HTMLCanvasElement): void {
   }
   passengerBoat()
   jetty()
-  promenade()
+  promenadeDetails()
 }

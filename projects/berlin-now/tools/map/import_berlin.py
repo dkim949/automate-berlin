@@ -17,6 +17,8 @@ OUTPUT = Path(__file__).resolve().parents[2] / "src/explore/berlin.json"
 PLACES = {
     "alexanderplatz": ("Mitte", 13.4132, 52.5219),
     "tegel": ("Tegel", 13.2733066, 52.5864839),
+    "charlottenburg": ("Charlottenburg", 13.2957, 52.5209),
+    "tempelhof": ("Tempelhof", 13.401389, 52.473306),
 }
 WIDTH = 1000
 
@@ -65,7 +67,7 @@ def label_position(area: geo.Geometry) -> list[float]:
 
 
 def build(directory: Path | None) -> dict:
-    """Check municipal coverage, simplify once and project both destinations."""
+    """Check municipal coverage, simplify once and project all destinations."""
     (state,) = features("land", "landesgrenze", directory)
     city = shape(state["geometry"])
     rows = features("ortsteile", "ortsteile", directory)

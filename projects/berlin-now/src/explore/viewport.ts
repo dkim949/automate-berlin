@@ -1,123 +1,95 @@
-type Point = { x: number, y: number }
-export const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
+import { clamp, type Point } from './camera'
 
-/** Track one drag or a two-finger pinch. Ignore controls and browser zoom shortcuts. */
-export function gestures(el: HTMLElement, move: (dx: number, dy: number, ratio: number, origin: Point) => void) {
-  const pointers = new Map<number, Point>()
-  const local = (e: MouseEvent) => {
-    const rect = el.getBoundingClientRect()
-    return { x: e.clientX - rect.left, y: e.clientY - rect.top }
-  }
-  function metrics() {
-    const [a,b = a] = pointers.values()
-    return { x: (a.x+b.x)/2, y: (a.y+b.y)/2, span: Math.hypot(a.x-b.x, a.y-b.y) }
-  }
-  el.addEventListener('pointerdown', e => {
-    if (e.button !== 0 || (e.target as Element).closest('button') || pointers.size >= 2) return
-    pointers.set(e.pointerId, local(e))
-    el.setPointerCapture(e.pointerId)
-    el.classList.add('dragging')
-  })
-  el.addEventListener('pointermove', e => {
-    if (!pointers.has(e.pointerId)) return
-    const a = metrics()
-    pointers.set(e.pointerId, local(e))
-    const b = metrics()
-    move(b.x-a.x, b.y-a.y, a.span > 3 && b.span > 3 ? b.span/a.span : 1, a)
-  })
-  const end = (e: PointerEvent) => {
-    pointers.delete(e.pointerId)
-    if (!pointers.size) el.classList.remove('dragging')
-  }
-  for (const event of ['pointerup','pointercancel','lostpointercapture'] as const) {
-    el.addEventListener(event, end)
-  }
-  el.addEventListener('wheel', e => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return
-    e.preventDefault()
-    const delta = e.deltaY * (e.deltaMode === 1 ? 16 : 1)
-    move(0, 0, Math.exp(-clamp(delta,-200,200)*.002), local(e))
-  }, {passive:false})
+type Navigation = {
+  interrupt(): void
+  move(dx:number, dy:number, zoom:number, origin?:Point): void
+  pinOrigin(button: HTMLElement): Point
 }
 
-export function viewport(
-  map: HTMLElement, land: HTMLElement, width: number, height: number,
-  pins: {button: HTMLButtonElement, point: number[]}[],
-  districts: {name: string, label: number[]}[],
-) {
-  const plus = document.querySelector<HTMLButtonElement>('#plus')!
-  const minus = document.querySelector<HTMLButtonElement>('#minus')!
-  const fit = document.querySelector<HTMLButtonElement>('#fit')!
-  const scale = document.querySelector<HTMLOutputElement>('#scale')!
-  const midpoint = () => ({x:map.clientWidth/2, y:map.clientHeight/2})
-  const maxZoom = 6
-  // Use only a few orientation labels at city scale. Other names appear when
-  // their district has enough room. Draw them beneath the interactive markers.
-  const overview = new Set(['Spandau','Grunewald','Wannsee','Buch','Marzahn','Köpenick',
-    'Neukölln','Charlottenburg','Zehlendorf','Rudow','Karow'])
-  const labels = districts.filter(d => d.name !== 'Tegel').map(({name,label:[px,py,r]}) => {
-    const el = document.createElement('span')
-    el.className='locality'
-    el.textContent=name
-    el.lang='de'
-    el.style.left=px/width*100+'%'
-    el.style.top=py/height*100+'%'
-    land.append(el)
-    return {el, px, py, r, prominent:overview.has(name), half:3.3*name.length+4}
-  }).sort((a,b) => Number(b.prominent)-Number(a.prominent) || b.r-a.r)
-  let lastScale = -1
-  function placeLabels(factor: number) {
-    if (factor===lastScale) return
-    lastScale=factor
-    const used = pins.map(({point:[x,y],button}) => ({
-      x:x*factor, y:y*factor-50, half:Math.max(63,button.offsetWidth/2), height:72,
-    }))
-    for (const {px,py,r,el,prominent,half} of labels) {
-      const x=px*factor, y=py*factor
-      el.hidden = factor < .53 || (!(prominent && factor>=.64) && (factor<1.17 || r*factor < half*.82))
-        || used.some(a=>Math.abs(a.x-x)<a.half+half+8 && Math.abs(a.y-y)<a.height+14)
-      if (!el.hidden) used.push({x,y,half,height:12})
+/** Resolve a tap on release. A drag and a two-finger gesture can both begin
+ * over a place marker without triggering its click. Browser keyboard clicks
+ * have detail zero and remain native. */
+export function gestures(el: HTMLElement, nav:Navigation) {
+  const pointers = new Map<number, Point>()
+  const local = (event: MouseEvent) => {
+    const rect = el.getBoundingClientRect()
+    return {x:event.clientX-rect.left,y:event.clientY-rect.top}
+  }
+  const metrics = () => {
+    const [a,b=a] = pointers.values()
+    return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,span:Math.hypot(a.x-b.x,a.y-b.y)}
+  }
+  let start:Point, dragging=false, cancelled=false
+  let pending:HTMLButtonElement | null = null
+  let wheel: {mouse:Point, anchor:Point} | undefined
+  function release(){wheel=undefined}
+  function checkMotion(mouse:Point) {
+    if(wheel && Math.hypot(wheel.mouse.x-mouse.x,wheel.mouse.y-mouse.y)>=8) release()
+  }
+  el.addEventListener('pointerleave',release)
+  window.addEventListener('blur',release)
+
+  el.addEventListener('pointerdown', e => {
+    if (e.button!==0 || pointers.size>=2) return
+    wheel=undefined
+    nav.interrupt()
+    const pt=local(e)
+    if (!pointers.size) {
+      start=pt
+      dragging=cancelled=false
+      pending=(e.target as Element).closest<HTMLButtonElement>('.pin')
+    } else {
+      cancelled=dragging=true
+      pending=null
     }
+    pointers.set(e.pointerId,pt)
+    el.setPointerCapture(e.pointerId)
+  })
+  el.addEventListener('pointermove', e => {
+    checkMotion(local(e))
+    if (!pointers.has(e.pointerId)) return
+    const a=metrics(), point=local(e)
+    if (!dragging && Math.hypot(point.x-start.x,point.y-start.y)<6) return
+    // Keep the first few pixels when a tap turns into a pan.
+    pointers.set(e.pointerId,point)
+    dragging=cancelled=true
+    pending=null
+    el.classList.add('dragging')
+    const b=metrics()
+    nav.move(b.x-a.x,b.y-a.y,a.span>3 && b.span>3 ? b.span/a.span : 1,a)
+  })
+  function end(e:PointerEvent) {
+    if (!pointers.delete(e.pointerId)) return
+    const pt=local(e)
+    const target = !cancelled && e.type==='pointerup' && Math.hypot(pt.x-start.x,pt.y-start.y)<6 ? pending : null
+    cancelled=true
+    pending=null
+    if (!pointers.size) el.classList.remove('dragging')
+    target?.click()
   }
-  let zoom = 1, x = 0, y = 0
-  function render() {
-    if (!map.clientWidth || !map.clientHeight) return
-    const {x:cx,y:cy} = midpoint()
-    const factor = Math.min((cx*2-42)/width, (cy*2-60)/height) * zoom
-    const w=width*factor, h=height*factor
-    const bound = (span: number, center: number) =>
-      Math.min(span*.46, Math.max((zoom-1)*center*.7,span/2-center+20))
-    x=clamp(x,-bound(w,cx),bound(w,cx))
-    y=clamp(y,-bound(h,cy),bound(h,cy))
-    const left = cx-w/2+x, top = cy-h/2+y
-    Object.assign(land.style, {width:w+'px',height:h+'px',transform:`translate(${left}px,${top}px)`})
-    pins.forEach(({button,point}) => {
-      const px=left+point[0]*factor, py=top+point[1]*factor
-      button.style.left = px+'px'
-      button.style.top = py+'px'
-      // The place list remains available even if a point moves off screen.
-      button.hidden = px<0 || px>cx*2 || py<0 || py>cy*2
-    })
-    placeLabels(factor)
-    Object.assign(map.dataset, {x,y,zoom})
-    plus.disabled = zoom >= maxZoom
-    minus.disabled = zoom <= 1
-    scale.value = Math.round(zoom*100)+'%'
-  }
-  function move(dx: number, dy: number, ratio=1, origin=midpoint()) {
-    const next = clamp(zoom*ratio,1,maxZoom)
-    const center = midpoint()
-    x += dx + (origin.x-center.x-x)*(1-next/zoom)
-    y += dy + (origin.y-center.y-y)*(1-next/zoom)
-    zoom = next
-    if (zoom === 1) x = y = 0
-    render()
-  }
-  plus.onclick = () => move(0,0,1.4)
-  minus.onclick = () => move(0,0,1/1.4)
-  fit.onclick = () => move(0,0,0)
-  gestures(map,move)
-  new ResizeObserver(render).observe(map)
-  render()
-  return {render,move,fit:() => fit.click()}
+  el.addEventListener('pointerup',end)
+  el.addEventListener('pointercancel',end)
+  el.addEventListener('lostpointercapture',end)
+  el.addEventListener('click',e=>{
+    if (e.detail>0 && (e.target as Element).closest('.pin')) {
+      e.preventDefault()
+      e.stopPropagation()
+    }
+  },true)
+  el.addEventListener('wheel',e=>{
+    // Leave the browser's accessibility zoom shortcuts intact.
+    if (e.ctrlKey || e.metaKey || e.altKey || !e.deltaY || pointers.size) return
+    e.preventDefault()
+    nav.interrupt()
+    // The marker collapses during zoom. Keep its geographical anchor across
+    // pauses and reversals until the user actually moves away from the start.
+    const mouse=local(e)
+    checkMotion(mouse)
+    const pin=(e.target as Element).closest<HTMLElement>('.pin')
+    if(!wheel && pin) wheel={mouse,anchor:nav.pinOrigin(pin)}
+    const anchor=wheel?.anchor ?? mouse
+    const delta=e.deltaY*(e.deltaMode===1 ? 16 : e.deltaMode===2 ? el.clientHeight : 1)
+    nav.move(0,0,Math.exp(-clamp(delta,-200,200)*.003),anchor)
+  },{passive:false})
+  return release
 }

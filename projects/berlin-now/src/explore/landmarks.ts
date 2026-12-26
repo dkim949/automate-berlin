@@ -1,6 +1,6 @@
 // Tiny native-resolution illustrations for the map pins. Keep shadows and
 // outlines on whole pixels at the design size.
-export function landmark(spot: 'tegel' | 'alexanderplatz') {
+export function landmark(spot: 'tegel' | 'alexanderplatz' | 'tempelhof' | 'charlottenburg') {
   const tile = document.createElement('canvas')
   tile.width = 104
   tile.height = 88
@@ -36,9 +36,46 @@ export function landmark(spot: 'tegel' | 'alexanderplatz') {
     box(i+4, 61-h, 1, 2*h+8, ink)
     box(i+4, 61-h, 1, 2*h+5, i < 48 ? '#42607b' : '#487787')
     box(i+4, 60-h, 1, 2*h+3, ink)
-    if (h>0) box(i+4, 61-h, 1, h*2, spot === 'tegel' ? sea : '#efbb74')
+    if (h>0) box(i+4, 61-h, 1, h*2, spot === 'tegel' ? sea : spot === 'alexanderplatz' ? '#efbb74' : '#9aba48')
   }
-  if (spot === 'tegel') {
+  if(spot==='charlottenburg') {
+    tree(18,60); tree(87,58)
+    for(let i=0;i<67;i++){
+      const y=43-Math.floor(i*.25)
+      box(i+18,y,1,25,ink)
+      if(i>1 && i<65) {
+        box(i+18,y+2,1,6,'#487187')
+        box(i+18,y+9,1,14,i%6<3?'#d6884e':paper)
+        if(i%6<3)box(i+18,y+12,1,7,ink)
+      }
+    }
+    box(38,25,28,40,ink); box(40,28,24,34,'#ffd57b')
+    for(let i=0;i<4;i++){box(41+6*i,37,4,22,paper);box(42+i*6,39,2,16,ink)}
+    for(let i=-14;i<=14;i++){
+      const h=Math.round(Math.sqrt(196-i*i))
+      box(52+i,26-h,1,h+3,ink)
+      if(h>4)box(52+i,28-h,1,h-1,i<0?'#64c8a9':'#248883')
+      box(52+i,34-h/2,1,3,ink)
+    }
+    box(49,4,7,12,ink);box(50,5,5,8,yellow);box(52,0,2,8,ink)
+    tree(24,68,.9);tree(79,64,.85)
+  } else if(spot==='tempelhof') {
+    line(13,57,58,.29,6,ink);line(14,58,56,.29,3,paper)
+    line(35,68,54,-.38,6,ink);line(36,69,52,-.38,3,paper)
+    box(22,39,10,20,ink);box(24,40,6,16,'#e1aa6c')
+    box(18,32,18,11,ink);box(20,34,14,6,'#7ad7ed')
+    box(26,22,2,12,ink);box(27,22,8,4,'#e64c2e')
+    for(let i=0;i<30;i++) box(61+Math.round(Math.sin(i*.27)*6),39+i,2,2,ink)
+    for(let i=-20;i<=20;i++){
+      const h=21-Math.abs(i)
+      box(58+i,21-.85*h,1,2.1*h,ink)
+      if(h>3){
+        box(58+i,23-.85*h,1,h-2,i<0?'#f0503e':yellow)
+        box(58+i,21+.15*h,1,1.1*h-2,i<0?'#42bdcf':'#2868ba')
+      }
+    }
+    for(let i=0;i<3;i++)box(55+i*3,45+i*6,7,4,i%2?yellow:'#fa5132')
+  } else if (spot === 'tegel') {
     for (let i=0; i<25; i++) {
       box(21+(i*19)%54, 53+(i*11)%16, 5+i%4, 1, i%2 ? '#3599bc' : '#d2f3ee')
     }

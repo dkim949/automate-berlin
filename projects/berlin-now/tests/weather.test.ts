@@ -1,6 +1,6 @@
 import { test, type TestContext } from 'node:test'
 import assert from 'node:assert/strict'
-import { berlin, watchWeather, type Reading, type Status } from '../src/weather.ts'
+import { berlin, watchWeather, type Reading, type Status, type WeatherPlace } from '../src/weather.ts'
 
 test('Europe/Berlin uses a 24-hour clock and both DST transitions', () => {
   const local = (utc: string) => berlin(new Date(utc))
@@ -74,8 +74,8 @@ function browser(t: TestContext) {
       t.mock.timers.tick(ms)
       await settle()
     },
-    start() {
-      const stop = watchWeather((reading, status) => results.push([reading, status]))
+    start(place?: WeatherPlace) {
+      const stop = watchWeather((reading, status) => results.push([reading, status]), place)
       close.push(stop)
       return stop
     },
@@ -313,4 +313,39 @@ test('setting the system clock back cannot extend a retry beyond the backoff cap
   await b.advance(minute)
   assert.equal(b.calls.length, 2)
   assert.equal(b.results.at(-1)?.[1], 'fresh')
+})
+
+test('switching landmarks cannot apply a late response to the next scene', async t => {
+  const b = browser(t)
+  const release = b.hold(61)
+  const stop = b.start('charlottenburg')
+  await settle()
+  stop()
+  b.code(73)
+  b.start('tempelhof')
+  await settle()
+  release()
+  await settle()
+  assert.equal(b.storage.size, 1)
+  assert.equal(b.results.at(-1)?.[0]?.sky, 'snow')
+  assert.equal(new URL(b.calls[0]!).searchParams.get('latitude'), '52.5209')
+  assert.equal(new URL(b.calls[1]!).searchParams.get('longitude'), '13.401389')
+})
+
+test('the default pilot and the lake warm their caches independently', async t => {
+  const b = browser(t)
+  b.code(0)
+  const stop = b.start()
+  await settle()
+  stop()
+  b.code(61)
+  const leave = b.start('tegel')
+  await settle()
+  leave()
+  assert.equal(b.results.at(-1)?.[0]?.sky, 'rain')
+  b.start('alexanderplatz')
+  await settle()
+  assert.equal(b.results.at(-1)?.[0]?.sky, 'clear')
+  assert.equal(b.calls.length, 2)
+  assert.equal(b.storage.size, 2)
 })
