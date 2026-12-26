@@ -1,0 +1,58 @@
+README.md
+  h_2fc2ee53d3b5de 9
+projects/berlin-now/PHASE-5.md
+  h_2fc2ee53d3b5de 1-30
+projects/berlin-now/README.md
+  h_2fc2ee53d3b5de 1,3,9,14-15,73-74,98,108-110
+projects/berlin-now/explore.html
+  h_2fc2ee53d3b5de 20,24,39,72-76
+projects/berlin-now/package-lock.json
+  h_2fc2ee53d3b5de 3,9
+projects/berlin-now/package.json
+  h_2fc2ee53d3b5de 4
+projects/berlin-now/src/explore/atmosphere.ts
+  h_2fc2ee53d3b5de 8,40,76
+projects/berlin-now/src/explore/cartography.ts
+  h_2fc2ee53d3b5de 86
+projects/berlin-now/src/explore/field.ts
+  h_2fc2ee53d3b5de 1-2,6-9,11,38-50,278-283,285,316-439
+projects/berlin-now/src/explore/fringe.ts
+  h_2fc2ee53d3b5de 1-29
+projects/berlin-now/src/explore/lights.ts
+  h_2fc2ee53d3b5de 16,30-48,50-57
+projects/berlin-now/src/explore/main.ts
+  h_2fc2ee53d3b5de 11-12,31,33-36,41,43,45,47-48,55-59,66,95-102,120,124-125,204-205,407-410
+projects/berlin-now/src/explore/motion.ts
+  h_2fc2ee53d3b5de 1-129
+projects/berlin-now/src/explore/palace.ts
+  h_2fc2ee53d3b5de 1-3,6,314-340,342
+projects/berlin-now/src/explore/plaza-life.ts
+  h_2fc2ee53d3b5de 1-167
+projects/berlin-now/src/explore/plaza.ts
+  h_2fc2ee53d3b5de 152-156,175,216-219
+projects/berlin-now/src/explore/style.css
+  h_2fc2ee53d3b5de 75,310,314,333-346
+projects/berlin-now/src/explore/tegel.ts
+  h_2fc2ee53d3b5de 4-5,9,28,116-117,121,132-135,145-150,361-363,365-370,418-419,427-432,448-496
+projects/berlin-now/src/explore/walkers.ts
+  h_2fc2ee53d3b5de 1-46
+projects/berlin-now/src/people.ts
+  h_2fc2ee53d3b5de 1
+projects/berlin-now/src/transit.ts
+  h_2fc2ee53d3b5de 181
+projects/berlin-now/src/walking-atlas.ts
+  h_2fc2ee53d3b5de 1-169
+projects/berlin-now/tools/check/life.cjs
+  h_2fc2ee53d3b5de 1-172
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "2f0ec8e55398b361a64c62ecc25342155d26adfc",
+  "prompts": {},
+  "humans": {
+    "h_2fc2ee53d3b5de": {
+      "author": "Dongin Kim <149898045+dkim949@users.noreply.github.com>"
+    }
+  }
+}
