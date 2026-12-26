@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="de" data-project="roadworks-changes">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Wann endet die Baustelle? · Automate Berlin</title>
+<link rel="stylesheet" href="../../pilot-assets/sheet.css">
+<script defer src="../../pilot-assets/calendar.js">
+</script>
+<script defer src="model.js">
+</script>
+<script defer src="../../pilot-assets/view.js">
+</script>
+<script defer src="app.js">
+</script>
+</head>
+<body>
+<a class="skip" href="#main" data-de="Zum Inhalt" data-ko="본문으로">Zum Inhalt</a>
+<header class="top">
+<nav class="bar" aria-label="Automate Berlin">
+<a class="brand" id="back" href="../../pilots.html?lang=de" data-local="../../pilots.html" data-de="← Pilotübersicht" data-ko="← 파일럿 비교">← Pilotübersicht</a>
+<div class="languages">
+<button data-lang="de" lang="de" type="button" aria-pressed="true">Deutsch</button>
+<button data-lang="ko" lang="ko" type="button" aria-pressed="false">한국어</button>
+</div>
+</nav>
+</header>
+<main id="main" tabindex="-1">
+<header class="mast">
+<p class="eyebrow">01 / TREPTOW-KÖPENICK</p>
+<h1 data-de="Wann endet die Baustelle?" data-ko="공사 종료일, 무엇이 바뀌었나?">Wann endet die Baustelle?</h1>
+<p data-de="Spiele die Mitteilungen für einen Abschnitt nach. Ein angekündigtes Ende ist keine bestätigte Freigabe." data-ko="구간을 고르고 공지가 어떻게 바뀌었는지 비교하세요. 종료 예정일은 실제 개통 확인이 아닙니다.">Spiele die Mitteilungen für einen Abschnitt nach. Ein angekündigtes Ende ist keine bestätigte Freigabe.</p>
+<p data-de="Quellenstand: 01.12.2026 · keine Live-Daten" data-ko="자료 확인: 2026년 12월 1일 · 실시간 정보 아님" class="stamp">Quellenstand: 01.12.2026 · keine Live-Daten</p>
+</header>
+<div class="columns">
+<aside class="controls">
+<h2 data-de="Vergleich einstellen" data-ko="비교할 조건">Vergleich einstellen</h2>
+<label class="field">
+<span data-de="Straße / Abschnitt" data-ko="도로 / 구간">Straße / Abschnitt</span>
+<select id="road">
+<option data-de="Salvador-Allende-Straße" data-ko="Salvador-Allende-Straße" value="salvador">Salvador-Allende-Straße</option>
+<option data-de="Dörpfeldstraße / Ottomar-Geschke-Straße" data-ko="Dörpfeldstraße / Ottomar-Geschke-Straße" value="doerpfeld">Dörpfeldstraße / Ottomar-Geschke-Straße</option>
+</select>
+</label>
+<p class="hint" id="section">
+</p>
+<label class="field">
+<span data-de="Bis zu welchem Veröffentlichungstag?" data-ko="어느 날까지의 공지를 볼까요?">Bis zu welchem Veröffentlichungstag?</span>
+<input id="cut" type="date" value="2026-12-01">
+</label>
+<p data-de="Schnellvergleich" data-ko="빠른 비교" class="stamp">Schnellvergleich</p>
+<div class="presets">
+<button data-de="01.10." data-ko="10월 1일" type="button" data-cut="2026-10-01">01.10.</button>
+<button data-de="06.11." data-ko="11월 6일" type="button" data-cut="2026-11-06">06.11.</button>
+<button data-de="Quellenstand" data-ko="마지막 확인일" type="button" data-cut="2026-12-01">Quellenstand</button>
+</div>
+<p data-de="Spätere Tage blenden keine neuen Beobachtungen ein." data-ko="자료 확인일 후의 날짜를 골라도 새 관측이 생기지는 않습니다." class="hint">Spätere Tage blenden keine neuen Beobachtungen ein.</p>
+</aside>
+<div>
+<section id="result" class="result" aria-live="polite" aria-atomic="true">
+<p id="status" class="kicker">
+</p>
+<h2 id="headline">
+</h2>
+<p data-when>
+<time id="estimate">
+</time>
+</p>
+<p id="description">
+</p>
+<a id="source" class="action" target="_blank" rel="noopener noreferrer">
+</a>
+</section>
+<section class="block">
+<h2 data-de="Was wurde wann veröffentlicht?" data-ko="어느 날 무엇을 발표했나요?">Was wurde wann veröffentlicht?</h2>
+<ol class="timeline" id="timeline">
+</ol>
+<p id="no-notices" class="empty">
+</p>
+</section>
+<section id="overview" class="block note" hidden>
+<h3 data-de="Zum Vergleich: die Bauübersicht des Bezirks" data-ko="같은 구간, 구청 현황표에는?">Zum Vergleich: die Bauübersicht des Bezirks</h3>
+<p><span data-de="Beim Abruf am 1. Dezember stand dort als voraussichtliches Ende noch der" data-ko="12월 1일에 확인한 구청 현황표의 종료 예정일:">Beim Abruf am 1. Dezember stand dort als voraussichtliches Ende noch der</span> <time datetime="2026-12-04" data-de="4. Dezember 2026" data-ko="2026년 12월 4일">4. Dezember 2026</time>.</p>
+<p data-de="Die Übersicht ist keine weitere Änderungsmitteilung. Für die neuere Planung siehe die datierte Mitteilung oben." data-ko="현황표를 확인한 날에 새 일정이 발표된 것은 아닙니다. 변경된 계획은 위에 연결한 날짜 있는 공지에서 확인하세요.">Die Übersicht ist keine weitere Änderungsmitteilung. Für die neuere Planung siehe die datierte Mitteilung oben.</p>
+<a class="action" data-de="Bauübersicht des Bezirks ↗" data-ko="구청 공사 현황표 ↗" href="https://www.berlin.de/ba-treptow-koepenick/politik-und-verwaltung/aemter/strassen-und-gruenflaechenamt/tiefbau/aktuelle-bauvorhaben-des-strassen-und-gruenflaechenamts-118918.php" target="_blank" rel="noopener noreferrer">Bauübersicht des Bezirks ↗</a>
+</section>
+<section id="feed" class="block note">
+<h3 id="feed-title">
+</h3>
+<p id="feed-text">
+</p>
+<details>
+<summary data-de="Datenquelle und Lizenz" data-ko="교통정보 출처와 이용 조건">Datenquelle und Lizenz</summary>
+<p>Digitale Plattform Stadtverkehr Berlin / Baustellen, Sperrungen und sonstige Störungen von besonderem verkehrlichem Interesse · <a href="https://api.viz.berlin.de/daten/baustellen_sperrungen_viz.json" target="_blank" rel="noopener noreferrer">VIZ GeoJSON</a> · <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener noreferrer">dl-de/by-2-0</a>
+</p>
+<p data-de="Bearbeitung: Auswahl von Kennung und Gültigkeitsende, ohne Geometrien. Beobachtet 01.12.2026, 21:27 UTC." data-ko="가공: 식별자와 유효 종료만 발췌, 도형 제외. 관측: 2026-12-01 21:27 UTC.">Bearbeitung: Auswahl von Kennung und Gültigkeitsende, ohne Geometrien. Beobachtet 01.12.2026, 21:27 UTC.</p>
+</details>
+</section>
+<section class="block note">
+<a data-de="Vor der Fahrt: offizielle Verkehrslage →" data-ko="출발 전 공식 교통정보 확인 →" class="action" href="https://viz.berlin.de/verkehr-in-berlin/baustellen-sperrungen-und-sonstige-storungen/" target="_blank" rel="noopener noreferrer">Vor der Fahrt: offizielle Verkehrslage →</a>
+</section>
+</div>
+</div>
+</main>
+<noscript>Für die interaktiven Vergleiche JavaScript einschalten. · 비교 기능에는 자바스크립트가 필요합니다.</noscript>
+<footer class="foot">
+<span>Automate Berlin · 01.12.2026</span>
+<span data-de="Lokales Pilotprojekt · kein amtlicher Dienst" data-ko="로컬 파일럿 · 공식 서비스 아님">Lokales Pilotprojekt · kein amtlicher Dienst</span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light">
+  <title>Marktzeit · Wochenmärkte in Tempelhof-Schöneberg</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="market.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5m0-9v.4"/></symbol>
+    <symbol id="bag" viewBox="0 0 24 24"><path d="M4 8h16l1 13H3L4 8Zm4 3V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="edit" viewBox="0 0 24 24"><path d="m3 21 5-1L21 7l-4-4L4 16ZM14 6l4 4"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="stall" viewBox="0 0 72 66">
+      <g stroke="#173f32" stroke-linejoin="round" stroke-width="1.8">
+        <path d="M11 22h4v39h-4zm46 0h4v39h-4z" fill="#d69a58"/>
+        <path d="M7 43h58v15H7z" fill="#f3c67f"/>
+        <path d="M8 52h56M20 45v12m16-12v12m16-12v12" fill="none" stroke="#ad7448" stroke-width="1"/>
+        <path d="M14 43q-2-10 5-6 3-10 8-2 9-3 6 8" fill="#84a956"/>
+        <path d="M28 42q0-9 5-6 4-9 8-1 7-2 6 7" fill="#ea6145"/>
+        <path d="M45 42q-3-7 4-6 6-9 9 2l-1 4" fill="#f4b73d"/>
+        <path d="M5 42h62v4H5z" fill="#ffdfaa"/>
+        <path d="M3 20 12 5h48l9 15v4a5.5 5.5 0 0 1-11 0 5.5 5.5 0 0 1-11 0 5.5 5.5 0 0 1-11 0 5.5 5.5 0 0 1-11 0 5.5 5.5 0 0 1-11 0 5.5 5.5 0 0 1-11 0Z" fill="#fff7df"/>
+        <path d="m3 20 9-15h8l-6 15v4a5.5 5.5 0 0 1-11 0Zm22 0 3-15h8v19a5.5 5.5 0 0 1-11 0Zm22 0L44 5h8l6 15v4a5.5 5.5 0 0 1-11 0Z" fill="currentColor"/>
+        <path d="M3 20h66"/>
+      </g>
+    </symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <div class="brand">
+        <svg viewBox="0 0 44 42" width="44" height="42" aria-hidden="true">
+          <path fill="#e24f34" stroke="currentColor" stroke-width="2" d="M22 10C7 3-2 20 6 32c6 9 23 10 30 1C46 21 37 4 22 10Z"/>
+          <path fill="currentColor" d="M21 11Q12 6 7 11l10 2-4 6 10-5 9 3-5-5 9-2-11-1Q33 4 27 1q-5 2-6 10Z"/>
+          <path fill="none" stroke="#ffdbc3" stroke-width="2.7" stroke-linecap="round" d="M8 24q-1-4 2-7"/>
+        </svg>Marktzeit
+      </div>
+      <span class="place"><svg class="icon"><use href="#pin"/></svg>Tempelhof-Schöneberg</span>
+      <button class="help" id="sources"><svg class="icon"><use href="#info"/></svg>Quellen &amp; Hilfe</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="hero">
+      <div>
+        <h1>Noch Zeit für den <em>Markt?<svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 11Q89 -5 196 8Q104 3 21 13Z" fill="#df492f"/></svg></em></h1>
+        <p>Vergleiche, wo dir nach Feierabend genug Zeit zum Einkaufen bleibt.</p>
+      </div>
+      <img src="produce.svg" width="340" height="165" alt="">
+    </div>
+    <noscript>Bitte JavaScript aktivieren, um Zeiten lokal zu vergleichen.</noscript>
+    <div class="layout">
+      <section class="plan" aria-labelledby="plan-title">
+        <h2 id="plan-title">Dein Einkauf</h2>
+        <label for="date">Markttag <span id="weekday"></span></label>
+        <div class="field">
+          <input type="date" id="date" required autocomplete="off">
+        </div>
+        <label for="arrival">Ankunft am Markt</label>
+        <div class="field">
+          <input type="time" id="arrival" value="17:15" required autocomplete="off">
+        </div>
+        <label for="duration">Mindestzeit zum Einkaufen</label>
+        <div class="field stepper">
+          <button type="button" id="less" aria-label="5 Minuten weniger">−</button>
+          <div><input id="duration" type="number" min="1" max="1440" step="1" value="30" inputmode="numeric" required autocomplete="off" aria-label="Mindestdauer in Minuten"> Min.</div>
+          <button type="button" id="more" aria-label="5 Minuten mehr">+</button>
+        </div>
+        <div class="finish"><svg class="icon"><use href="#bag"/></svg>Ohne Wartezeit bis <strong id="finish"></strong></div>
+      </section>
+      <section class="comparison" aria-labelledby="compare-title">
+        <div class="row heading">
+          <h2 id="compare-title">Marktvergleich</h2>
+          <div class="switch" role="group" aria-label="Daten auswählen">
+            <button type="button" id="demo" aria-pressed="true">Beispiel</button>
+            <button type="button" id="manual" aria-pressed="false">Eigene Märkte</button>
+          </div>
+        </div>
+        <p id="demo-note">Alle Märkte und Zeiten in diesem Beispiel sind erfunden.</p>
+        <div id="actions" hidden>
+          <p>Übernimm die Zeiten für deinen Markttag aus der <a href="https://www.berlin.de/ba-tempelhof-schoeneberg/politik-und-verwaltung/aemter/ordnungsamt/maerkte/" target="_blank" rel="noopener noreferrer">Bezirksübersicht ↗</a> oder vom Veranstalter.</p>
+          <div id="empty">
+            <svg class="stall" aria-hidden="true"><use href="#stall"/></svg>
+            <h3>Dein erster Markt</h3>
+            <p>Prüfe Feiertage und Ausnahmen. Nur bestätigte Zeiten fließen in den Vergleich ein.</p>
+          </div>
+          <button class="primary" id="add">+ Markt eintragen</button>
+        </div>
+        <div aria-live="polite" aria-atomic="true">
+          <p id="warning" hidden></p>
+          <div id="results"></div>
+          <p class="next" hidden><svg class="icon"><use href="#arrow"/></svg><span id="advice"></span></p>
+        </div>
+      </section>
+    </div>
+    <footer>
+      <span><svg class="icon"><use href="#info"/></svg>Nur ein Zeitvergleich. Keine Live-Auskunft zu Markt oder Ständen.</span>
+      <span>Berliner Ortszeit · Eingaben bleiben lokal</span>
+    </footer>
+  </main>
+  <template id="result">
+    <article>
+      <svg class="stall" aria-hidden="true"><use href="#stall"/></svg>
+      <div class="details">
+        <h3></h3>
+        <p class="hours"></p>
+        <b class="badge"></b>
+        <p class="latest"></p>
+      </div>
+      <button class="edit" type="button" hidden><svg class="icon"><use href="#edit"/></svg></button>
+    </article>
+  </template>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="market-form" autocomplete="off">
+      <h2 id="editor-title"></h2>
+      <p id="for-date"></p>
+      <label for="name">Markt und Veranstalter</label>
+      <input id="name" maxlength="60" required placeholder="Name des Wochenmarkts">
+      <div class="times">
+        <div><label for="opens">Beginn</label><input id="opens" type="time"></div>
+        <div><label for="closes">Ende</label><input id="closes" type="time"></div>
+      </div>
+      <label for="status">Welche Zeiten gelten an diesem Tag?</label>
+      <select id="status">
+        <option value="unknown">Unklar oder widersprüchlich</option>
+        <option value="regular">Reguläre Zeiten geprüft</option>
+        <option value="dated">Für genau dieses Datum bestätigt</option>
+        <option value="cancelled">Markt fällt aus</option>
+      </select>
+      <p id="check-note"></p>
+      <p id="form-error" role="alert"></p>
+      <div class="row buttons">
+        <button id="cancel" type="button">Abbrechen</button>
+        <button class="primary" type="submit">Übernehmen</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <h2 id="guide-title">Quellen &amp; Hilfe</h2>
+    <p>Wähle „Eigene Märkte“ und trage je Markt ein Zeitfenster ein. Die folgenden Links öffnen externe Seiten und brauchen Internet. Zuletzt geprüft am 12.12.2026.</p>
+    <ol>
+      <li>Suche den richtigen Wochentag beim <a target="_blank" rel="noopener noreferrer" href="https://www.berlin.de/ba-tempelhof-schoeneberg/politik-und-verwaltung/aemter/ordnungsamt/maerkte/">Bezirksamt ↗</a> oder direkt beim Veranstalter, etwa dem <a target="_blank" rel="noopener noreferrer" href="https://bbm-maerkte.de/bauernmarkt-wittenbergplatz/">Bauernmarkt am Wittenbergplatz ↗</a>. Am selben Platz können verschiedene Märkte stattfinden.</li>
+      <li>Prüfe <a target="_blank" rel="noopener noreferrer" href="https://www.berlin.de/tourismus/infos/1887651-1721039-feiertage-schulferien.html">Berliner Feiertage ↗</a>, <a target="_blank" rel="noopener noreferrer" href="https://www.berlin.de/ba-tempelhof-schoeneberg/aktuelles/pressemitteilungen/">Bezirksmeldungen ↗</a> und Ausnahmen beim Veranstalter. Bei Sonderzeiten nur die ausdrücklich für den Tag veröffentlichten Zeiten verwenden. Im Zweifel „Unklar“ wählen.</li>
+      <li>Vergleiche den Puffer nach dem Einkauf. Bei früher Ankunft zählt die Zeit erst ab Öffnung. Plane für alle Märkte dieselbe Ankunft oder passe sie für den Weg an.</li>
+    </ol>
+    <p>Die Feiertagsprüfung deckt 2026 und 2027 ab. Auch am 24. und 31. Dezember und in anderen Jahren brauchst du eine Bestätigung für das genaue Datum. Ein Datumswechsel setzt eigene Bestätigungen zurück.</p>
+    <p>Keine Live-Daten. Stände können früher schließen. Beim Neuladen gehen die Eingaben verloren.</p>
+    <form method="dialog"><button class="primary">Schließen</button></form>
+  </dialog>
+</body>
+</html>

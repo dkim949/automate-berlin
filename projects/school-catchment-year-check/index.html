@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; form-action 'none'; base-uri 'none'; connect-src 'none'">
+  <title>Einschulungsbereiche in Mitte · Automate Berlin</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="editions.js"></script>
+  <script defer src="compare.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand">
+        <svg width="35" height="32" viewBox="0 0 35 32" aria-hidden="true">
+          <path fill="#244bbc" d="M1 6 12 1v25L1 31z"/>
+          <path fill="#ff6539" d="m12 1 11 5v25l-11-5z"/>
+          <path fill="#244bbc" d="m23 6 11-5v25l-11 5z"/>
+        </svg>
+        Automate Berlin
+      </div>
+      <a href="#sources">Daten &amp; Quellen <span aria-hidden="true">↓</span></a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="intro">
+      <p class="eyebrow">Berlin-Mitte <span> / </span> Grundschule</p>
+      <h1>Einschulungsbereiche im Vergleich</h1>
+      <p>Steht deine ESB-Nummer 2027/28 noch für dasselbe Gebiet wie 2026/27?</p>
+    </div>
+    <p id="stale" hidden>Historischer Vergleich. Der Planungsstand für 2027/28 kann überholt sein. Bitte beim Bezirk den aktuellen Stand prüfen.</p>
+    <section class="tool" aria-label="ESB-Vergleich">
+      <div class="panel">
+        <label for="code">Nummer des Einschulungsbereichs</label>
+        <div class="controls">
+          <div class="select">
+            <select id="code" autocomplete="off" disabled aria-describedby="hint">
+              <option value="">Keine Daten</option>
+            </select>
+          </div>
+          <button type="button" class="step" id="prev" aria-label="Vorige Nummer" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+          </button>
+          <button type="button" class="step" id="next" aria-label="Nächste Nummer" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </button>
+        </div>
+        <p id="hint">Spalte „ESB“ im Adressverzeichnis von Mitte. Die 1 steht für ESB 01 (Kartencode 0101).</p>
+        <div id="result" aria-live="polite" aria-atomic="true">
+          <h2 id="verdict">Vergleich nicht verfügbar</h2>
+          <p id="explanation">Bitte JavaScript aktivieren und alle lokalen Dateien zusammen öffnen.</p>
+          <div id="years" hidden>
+            <div class="year">
+              <i class="swatch blue" aria-hidden="true"></i>2026/27
+              <strong id="earlier"></strong>
+            </div>
+            <div class="year">
+              <i class="swatch orange" aria-hidden="true"></i>2027/28 <span class="tag">Planung</span>
+              <strong id="plan"></strong>
+            </div>
+          </div>
+        </div>
+        <div class="action">
+          <p>Prüfe Straße und Hausnummer im <b>Adressverzeichnis 2027/28</b> unter „Welche ist die zuständige Schule?“</p>
+          <a class="cta" href="https://www.berlin.de/ba-mitte/politik-und-verwaltung/aemter/schul-und-sportamt/schule/artikel.1419606.php#headline_1_3" target="_blank" rel="noopener noreferrer">
+            Beim Bezirk Mitte nachsehen <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <figure hidden>
+        <div class="map-head">
+          <span id="map-title">Bezirk Mitte</span>
+          <div class="compass" aria-hidden="true">N
+            <svg width="18" height="23" viewBox="0 0 18 23">
+              <path d="M9 1 1 22l8-5 8 5Z" fill="white" stroke="currentColor"/>
+              <path d="M9 1 1 22l8-5Z" fill="currentColor"/>
+            </svg>
+          </div>
+        </div>
+        <svg class="map" viewBox="-2000 -1500 91000 81000" role="img" aria-labelledby="map-title map-desc" fill-rule="evenodd">
+          <defs>
+            <pattern id="stripes" patternUnits="userSpaceOnUse" width="1450" height="1450" patternTransform="rotate(35)">
+              <rect width="1450" height="1450" fill="#ff7940"/>
+              <rect width="480" height="1450" fill="#ffb28c"/>
+            </pattern>
+          </defs>
+          <g id="base"></g>
+          <path id="old-zone" fill="#315ce5" stroke="#1b3bb0"/>
+          <path id="new-zone" fill="url(#stripes)" stroke="#ce4415"/>
+          <g class="scale" transform="translate(900 73100)">
+            <path d="M0 -850V0h10000v-850" fill="none" stroke="currentColor" stroke-width="320"/>
+            <text x="5000" y="3500" text-anchor="middle" fill="currentColor" font-size="2900">1 km</text>
+          </g>
+        </svg>
+        <figcaption id="map-desc">Grundkarte 2026/27 · Grenzen zur Orientierung</figcaption>
+      </figure>
+    </section>
+    <div class="notes">
+      <span><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="8" width="12" height="10" rx="2"/><path d="M6 8V6a4 4 0 0 1 8 0v2"/></svg>Lokaler Vergleich ohne Adress- oder Kinderdaten</span>
+      <span>Keine Schulzuweisung · Geprüft am 12.12.2026</span>
+    </div>
+    <details id="overview" hidden>
+      <summary>Alle ESB-Nummern im Überblick</summary>
+      <div id="groups"></div>
+    </details>
+    <section id="sources" aria-labelledby="sources-heading">
+      <h2 id="sources-heading">Daten &amp; Quellen</h2>
+      <div class="columns">
+        <p><b>Welche Angabe zählt?</b> Die <a href="https://gdi.berlin.de/services/wfs/esb?request=GetCapabilities&amp;service=WFS">WFS-Karte</a> führt 2027/28 als Planungsstand. Mitte hat <a href="https://www.berlin.de/ba-mitte/aktuelles/pressemitteilungen/2026/pressemitteilung.1712163.php">Änderungen beschlossen</a> und verweist für die Zuständigkeit auf sein Adressverzeichnis. Auch bei gleicher Nummer können Grenzen abweichen.</p>
+        <p><b>Fester Datenstand vom 12.12.2026.</b> Änderungen danach sind nicht enthalten. <a href="https://datenregister.berlin.de/api/3/action/package_show?id=einschulbereiche-wfs-30e66a67">Amt für Statistik Berlin-Brandenburg 2026 / Einschulbereiche</a> · <a href="https://creativecommons.org/licenses/by/3.0/de/">CC BY 3.0 DE</a>. Für Mitte gefiltert, Koordinaten umgerechnet und gerundet, Gebiete verglichen. Externe Links benötigen Internet.</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

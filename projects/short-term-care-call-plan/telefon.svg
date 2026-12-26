@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 172" fill="none" stroke="#173f3b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <!-- A desk phone and a folded reminder. -->
+  <path fill="#d8e6d9" stroke="none" d="M66 144c-35-16-26-45 5-57s12-38 62-53 93 9 95 43 41 47 8 67c-23 14-137 16-170 0Z"/>
+  <g transform="rotate(12 220 107)">
+    <path d="M175 58h80l16 16v68h-96Z" fill="#fffdf5"/>
+    <path d="M255 58v16h16M229 86h25m-25 16h25m-25 16h25" stroke-width="2"/>
+    <path d="m210 83 4 5 8-11m-12 22 4 5 8-11m-12 22 4 5 8-11" stroke="#227564"/>
+  </g>
+  <path d="M112 136c-9 12-36 13-38-2-2-12 10-10 6 1-3 10-18 7-18-3 0-12 12-8 6 2-6 10-19 0-17-10 3-10 12-2 4 4-9 7-19-9-13-16 7-7 11 5 1 4-10-1-12-19-4-22 8-3 7 11-2 6-7-4-5-26 20-30"/>
+  <path d="M89 70 67 117v13q0 10 13 10h111q10 0 10-9v-14l-25-47Z" fill="#ab472f"/>
+  <path d="M94 57h75l30 55q6 14-8 14H78q-17 0-8-15Z" fill="#e88663"/>
+  <path d="M96 62h73l5 11H92Z" fill="#173f3b"/>
+  <g transform="translate(134 97) scale(1 .7)">
+    <circle r="33" fill="#fffae9"/>
+    <circle r="15" fill="#f3b68c"/>
+    <g fill="#173f3b" stroke="none">
+      <circle cx="0" cy="-24" r="4.3"/><circle cx="13" cy="-20" r="4.3"/><circle cx="22" cy="-10" r="4.3"/>
+      <circle cx="23" cy="3" r="4.3"/><circle cx="-13" cy="-20" r="4.3"/><circle cx="-22" cy="-10" r="4.3"/>
+      <circle cx="-23" cy="3" r="4.3"/><circle cx="-18" cy="15" r="4.3"/><circle cx="-7" cy="23" r="4.3"/>
+      <circle cx="7" cy="23" r="4.3"/>
+    </g>
+    <path d="m16 12 13 13" stroke-width="5"/>
+  </g>
+  <g transform="rotate(-7 132 46)">
+    <path d="M53 60c1-26 27-35 77-35s76 10 80 37l-3 10-37-4-6-15q-32-6-65 0l-6 15-37 3Z" fill="#e57c58"/>
+    <path d="M55 58q-6 1-5 12l1 5q0 5 7 4l33-6q6-1 5-7l-2-10q-1-5-7-4Zm120-6q-6-1-7 6l-2 8q-2 6 5 8l33 6q6 1 7-5l1-8q2-7-6-8Z" fill="#c75a40"/>
+    <path d="M74 43q18-13 70-11" stroke="#ffe0bd" stroke-width="4"/>
+  </g>
+  <path d="m222 44 14-6m-20-4 9-12m-20 6 1-12M39 54l-14-6m19-5L34 31" stroke="#ad492f" stroke-width="3.7"/>
+</svg>

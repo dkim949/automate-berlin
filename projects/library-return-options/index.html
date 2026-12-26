@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Bücher zurückgeben · Berlin-Mitte | Automate Berlin</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="returns.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand">
+        <svg viewBox="0 0 36 32" width="36" height="32" aria-hidden="true">
+          <path fill="currentColor" d="M1 4h7v25H1zm9-3h7v28h-7zm9 5 7-2 8 23-7 2z"/>
+          <path stroke="white" stroke-width="1.8" d="M2.5 10h4M11.5 22h4M22 10l4-1"/>
+        </svg>
+        Automate Berlin
+      </div>
+      <span class="place">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg>
+        Berlin-Mitte
+      </span>
+      <a href="#sources" id="source-link">Quellen &amp; Hinweise ↓</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>Bücher zurückgeben<span>.</span></h1>
+        <p>Alles an einem Ort oder zurück zur jeweiligen Bibliothek? Vergleiche die Kosten.</p>
+      </div>
+      <img src="books.svg" alt="" width="276" height="148">
+    </div>
+    <noscript>Für den Vergleich bitte JavaScript aktivieren. Die Quellen stehen unten.</noscript>
+    <aside id="review" hidden>
+      <strong>Prüfdatum überschritten oder Gerätezeit unklar.</strong>
+      Gebühren und Automaten können sich geändert haben. Prüfe die
+      <a href="https://www.voebb.de/aDISWeb_vob/entgelt.html" target="_blank" rel="noreferrer">VÖBB-Gebühren ↗</a>
+      und die <a href="https://www.berlin.de/stadtbibliothek-mitte/anmeldung-und-ausleihe/ausleihe-und-rueckgabe/" target="_blank" rel="noreferrer">Mitte-Hinweise ↗</a>.
+      <label><input id="confirmed" type="checkbox" autocomplete="off">
+        <span>Ich habe geprüft, dass die vier Standorte und die Regel für meine Bücher noch gelten
+        (besitzende Bibliothek 0 €, andere <span id="rate"></span> je Buch).</span>
+      </label>
+    </aside>
+    <div class="planner">
+      <section class="basket" aria-labelledby="basket-title">
+        <div class="heading">
+          <h2 id="basket-title">Deine Bücher</h2>
+          <span id="example-tag">Beispiel</span>
+          <button type="button" class="link" id="load-example" hidden>Beispiel laden</button>
+          <button type="button" class="link" id="clear">Leeren</button>
+        </div>
+        <p class="hint">Zähle normale Bücher nach der Bibliothek, der sie gehören. Der Abholort kann abweichen.</p>
+        <div id="rows"></div>
+        <template id="row">
+          <div class="row">
+            <label><span class="book" aria-hidden="true"></span><span class="name"></span></label>
+            <div class="stepper">
+              <button type="button" data-step="-1">−</button>
+              <input type="text" inputmode="numeric" autocomplete="off" spellcheck="false">
+              <button type="button" data-step="1">+</button>
+            </div>
+          </div>
+        </template>
+        <label class="exception"><input type="checkbox" id="exception" autocomplete="off">
+          <span>Andere Bibliothek, unklare Herkunft oder Sonderfall
+          <small>z. B. Fernleihe, Schaden, Sonderaufkleber oder anderes Medium</small></span>
+        </label>
+      </section>
+      <section class="result" aria-labelledby="result-title">
+        <div class="heading">
+          <h2 id="result-title">Rücktransport</h2>
+          <span id="total" hidden></span>
+        </div>
+        <div class="drop-off">
+          <label for="destination">Alles zurückgeben bei</label>
+          <a id="location" target="_blank" rel="noreferrer">Standort ↗</a>
+        </div>
+        <div class="select">
+          <select id="destination" autocomplete="off"></select>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+        <div aria-live="polite" aria-atomic="true">
+          <div id="quote" hidden>
+            <div class="comparison">
+              <div>
+                <h3>Alle hier</h3>
+                <strong id="cost"></strong>
+                <span>1 Stopp</span>
+              </div>
+              <div>
+                <h3>Nach Herkunft</h3>
+                <strong id="split-cost"></strong>
+                <span id="stops"></span>
+              </div>
+            </div>
+            <div class="summary">
+              <p id="tradeoff"></p>
+              <p id="breakdown"></p>
+            </div>
+          </div>
+          <p id="message" hidden></p>
+        </div>
+        <button type="button" id="cheaper" hidden></button>
+        <p class="exclusions">Nur Rücktransport · Ohne Fahrt- und Versäumniskosten</p>
+      </section>
+    </div>
+    <aside class="notice" aria-labelledby="machines">
+      <svg viewBox="0 0 44 44" width="42" height="42" aria-hidden="true">
+        <rect x="4" y="7" width="36" height="31" rx="4"/>
+        <path d="M10 15h24v4H10zm4 4-2 9h20l-2-9M4 33h36"/>
+      </svg>
+      <div>
+        <h2 id="machines">Außenrückgabe <span>Betrieb unbekannt</span></h2>
+        <p>Für diese vier Standorte in Berlin-Mitte war bei der Prüfung eine Rückgabe nach Schließung angegeben. Automaten können voll oder defekt sein. Plane eine Alternative ein, denn Gebühren können trotzdem anfallen.</p>
+      </div>
+      <a href="https://www.berlin.de/stadtbibliothek-mitte/aktuelles-und-veranstaltungen/schliesstage-und-aktuelle-servicemeldungen/" target="_blank" rel="noreferrer">Aktuelle Meldungen ↗</a>
+    </aside>
+    <details id="sources">
+      <summary>Quellen &amp; Hinweise <span>Geprüft am <time id="checked"></time></span></summary>
+      <div class="info">
+        <div>
+          <h3>Welche Regeln gelten?</h3>
+          <p>Für normale Bücher zählt die besitzende Bibliothek. Dort entfällt der Rücktransport. An einer anderen Bibliothek wird er pro Buch berechnet, auch innerhalb von Mitte.
+          Die beiden Häuser der ZLB gelten bei der Rückgabe zusammen als eine Bibliothek und sind hier nicht enthalten.</p>
+          <p>Bei Fernleihen, besonderen Aufklebern, Schäden oder unklarer Zuordnung frag das Personal vor der Rückgabe. Prüfe danach, ob alle Bücher auf der Quittung stehen.</p>
+          <p><a href="https://www.voebb.de/aDISWeb_vob/entgelt.html" target="_blank" rel="noreferrer">VÖBB-Entgelte ↗</a> ·
+          <a href="https://www.zlb.de/service-faqs/anmeldung-ausleihe/" target="_blank" rel="noreferrer">ZLB zur Rückgabe ↗</a></p>
+        </div>
+        <div>
+          <h3>Wo ist die Außenrückgabe?</h3>
+          <p>Der Pilot umfasst vier Standorte in Berlin-Mitte. Prüfe vor dem Weg die Hinweise zur Außenrückgabe für deinen Standort.</p>
+          <ul id="branch-links"></ul>
+          <p><a href="https://www.berlin.de/stadtbibliothek-mitte/anmeldung-und-ausleihe/ausleihe-und-rueckgabe/" target="_blank" rel="noreferrer">Rückgabe in Mitte ↗</a> ·
+          <a href="https://www.voebb.de/aDISWeb/app/prod00?sp=SWI01000154" target="_blank" rel="noreferrer">VÖBB-Standorte ↗</a></p>
+        </div>
+      </div>
+    </details>
+  </main>
+  <footer class="wrap">Unabhängiger Pilot · Deine Eingaben bleiben in diesem Tab. Externe Links benötigen Internet.</footer>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Eintritt frei für alle? · Berlin mit Familie</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="check.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 42 36" width="40" height="36" fill="none" aria-hidden="true">
+        <g transform="rotate(-12 21 18)" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+          <path fill="#f3bf4d" d="M3 5H39V14a4 4 0 0 0 0 8V31H3V22a4 4 0 0 0 0-8Z"/>
+          <path d="M29 6V30" stroke-dasharray="2 4"/><path d="M14 13v2m7-2v2m-9 5q5.5 7 11 0"/>
+        </g>
+      </svg>
+      Berlin mit Familie
+    </div>
+    <span class="privacy">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>
+      </svg>
+      Offline <span>· ohne Speicherung</span>
+    </span>
+  </header>
+  <main>
+    <section class="intro">
+      <div>
+        <h1>Eintritt frei für alle?</h1>
+        <p>Vergleiche bis zu drei Berliner Familienausflüge. Bleibt es für die ganze Gruppe bei 0 €, auch mit Pflichtgebühren?</p>
+      </div>
+      <img src="berlin.svg" width="318" height="130" alt="">
+    </section>
+    <noscript>Für den lokalen Tarifcheck muss JavaScript aktiviert sein.</noscript>
+    <div class="workspace" hidden id="workspace">
+      <section class="editor" aria-label="Tarifangaben">
+        <div class="controls">
+          <div class="slots" role="group" aria-label="Angebot wählen">
+            <button type="button" aria-pressed="true" data-slot="A">Angebot A</button>
+            <button type="button" aria-pressed="false" data-slot="B">B</button>
+            <button type="button" aria-pressed="false" data-slot="C">C</button>
+          </div>
+          <select id="example" aria-label="Fiktives Beispiel laden">
+            <option value="">Beispiel testen</option>
+            <option value="open">Eintritt für alle</option>
+            <option value="discount">Kinorabatt</option>
+            <option value="child">Nur Kinder frei</option>
+            <option value="individual">Nachweis offen</option>
+            <option value="home">Haushaltstarif</option>
+            <option value="booking">Buchungsgebühr</option>
+            <option value="conflict">Widerspruch</option>
+          </select>
+        </div>
+        <div id="demo" hidden>Fiktives Beispiel · bleibt getrennt von A, B und C. Wähle einen Buchstaben für eigene Angaben.</div>
+        <form autocomplete="off" id="tariff">
+          <label for="activity">Ort und Angebot</label>
+          <select id="activity">
+            <option value="">Ort oder Aktivität offen</option>
+            <option value="berlin">Familienausflug in Berlin</option>
+            <option value="outside">Angebot außerhalb Berlins</option>
+            <option value="other">Kein Familienausflug</option>
+          </select>
+          <fieldset>
+            <legend>Eintritt laut Anbieter</legend>
+            <div class="prices">
+              <label><input type="radio" name="price" value="zero"><span>0 €</span></label>
+              <label><input type="radio" name="price" value="discount"><span>Rabatt</span></label>
+              <label><input type="radio" name="price" value="paid"><span>Über 0 €</span></label>
+              <label><input type="radio" name="price" value="" checked><span>Unklar</span></label>
+            </div>
+            <p class="hint">Nur „0 €“ wählen, wenn der Eintritt ausdrücklich frei ist.</p>
+          </fieldset>
+          <div class="pair">
+            <div>
+              <label for="scope">Für wen gilt der Preis?</label>
+              <select id="scope">
+                <option value="">Noch unklar</option>
+                <option value="everyone">Alle ohne Nachweis</option>
+                <option value="person">Pro Person mit Bedingung</option>
+                <option value="household">Pro Haushalt mit Bedingung</option>
+                <option value="children">Nur Kinder</option>
+              </select>
+            </div>
+            <div>
+              <label for="fees">Pflichtgebühren</label>
+              <select id="fees">
+                <option value="">Noch unklar</option>
+                <option value="none">Keine</option>
+                <option value="order">Pro Buchung</option>
+                <option value="person">Pro Person</option>
+              </select>
+            </div>
+          </div>
+          <div id="conditional" hidden>
+            <label for="coverage" id="coverage_label">Welche Bedingungen gelten?</label>
+            <select id="coverage">
+              <option value="">Noch ungeklärt</option>
+              <option value="each">Ja, jede Person erfüllt sie</option>
+              <option value="whole">Ja, ausdrücklich alle</option>
+              <option value="partial">Nein, nicht alle sind abgedeckt</option>
+            </select>
+          </div>
+          <div>
+            <label for="source">Gilt der Tarif für Termin und Buchungsweg?</label>
+            <select id="source">
+              <option value="">Offen oder nur im Verzeichnis</option>
+              <option value="confirmed">Ja, heute beim Anbieter geprüft</option>
+              <option value="conflict">Angaben widersprechen sich</option>
+              <option value="expired">Nein, am Termin ungültig</option>
+            </select>
+            <p class="hint" id="day"></p>
+          </div>
+          <div class="form-end">
+            <button id="clear" type="button">Angaben zurücksetzen</button>
+            <a class="jump" href="#result">Zum Ergebnis ↓</a>
+          </div>
+        </form>
+      </section>
+      <aside>
+        <section id="result" tabindex="-1" aria-live="polite" aria-atomic="true">
+          <div class="ticket-head">
+            <span id="ticket_id"></span>
+            <svg width="37" height="37" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="20" cy="20" r="17"/>
+              <path id="symbol" d="M15 15a5 5 0 1 1 7 5q-2 1-2 4M20 29h.1"/>
+            </svg>
+          </div>
+          <h2 id="verdict"></h2>
+          <p id="reason"></p>
+          <div class="stub">
+            <h3>Nächster Schritt</h3>
+            <p id="action"></p>
+          </div>
+        </section>
+        <section class="list" aria-labelledby="list-heading">
+          <h2 id="list-heading">0-€-Liste <span id="count"></span></h2>
+          <p id="empty">Hier erscheinen Angebote mit 0 € für die ganze Gruppe laut deinen Angaben.</p>
+          <ul id="shortlist"></ul>
+          <p class="limit">Nur Eintritt und Pflichtgebühren. Anfahrt, Essen und Extras kommen ggf. dazu. Keine Zusage für Einlass oder Berechtigung.</p>
+        </section>
+      </aside>
+    </div>
+    <details>
+      <summary>Wo finde ich die Bedingungen?</summary>
+      <p>Suche bei Fairgnügen nach Familienangeboten in Berlin. Vergleiche den Eintrag mit der Preisseite des Anbieters für genau die Ausstellung, den Termin und die Buchungsart. Eine Gratis-Markierung allein reicht nicht.</p>
+      <p>Prüfe bei einem Sozialtarif die Programmregeln und die Bedingungen des Anbieters. Wer zählt zum Haushalt? Welche Nachweise sind pro Person nötig? Was kosten Begleitung und Buchung? Lass unklare Punkte offen. Gib keine persönlichen Daten ein.</p>
+      <p>Die Links für die Online-Recherche stehen in der beiliegenden README.md. Hier werden nur deine Angaben ausgewertet.</p>
+    </details>
+  </main>
+  <footer>Automate Berlin · AB08 <span>Quellenstand 12.12.2026</span></footer>
+</body>
+</html>

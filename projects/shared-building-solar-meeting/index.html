@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Solardächer im Vergleich · Automate Berlin</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="buildings.js"></script>
+  <script defer src="compare.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand">
+        <svg aria-hidden="true" width="36" height="32" viewBox="0 0 36 32">
+          <circle fill="#fac749" cx="25" cy="10" r="9"/>
+          <path fill="#2851b5" d="M1 17 13 6l12 11v13H1z"/>
+          <path d="M7 30V19h12v11m-6-11v11" fill="none" stroke="white" stroke-width="2.4"/>
+        </svg>
+        Automate Berlin
+      </div>
+      <span class="offline">Offline</span>
+      <button id="print" type="button" disabled>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v7H6zm11-3h1"/></svg>
+        Drucken
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="hero">
+      <div>
+        <h1>Solardächer im Vergleich</h1>
+        <p>Vergleichen Sie drei Berliner Wohnhäuser für die nächste Hausversammlung.</p>
+      </div>
+      <img src="berlin.svg" width="346" height="144" alt="">
+    </div>
+    <noscript>Bitte JavaScript für den lokalen Vergleich aktivieren.</noscript>
+    <section aria-label="Dachvergleich">
+      <div class="toolbar">
+        <div class="modes" role="group" aria-label="Datenquelle">
+          <button type="button" id="sample" aria-pressed="true">Öffentliche Beispiele</button>
+          <button type="button" id="manual" aria-pressed="false">Eigene Werte</button>
+        </div>
+        <div id="source"></div>
+      </div>
+      <p id="instructions" hidden>Übertragen Sie drei öffentliche Gebäude-IDs und Modellwerte desselben Stands aus dem Berliner WFS. Verschattung in ganzen Prozent oder alle drei Felder leer lassen. Keine Adressen eingeben.</p>
+      <div class="comparison">
+        <div class="head grid" aria-hidden="true">
+          <div>Gebäude-ID <small>WFS</small></div>
+          <div><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M4 20 20 4M12 4h8v8"/></svg>Geeignete Fläche*</div>
+          <div><svg viewBox="0 0 24 24"><path d="M5 4h14l3 13H2L5 4zm-1 6h16M10 4 9 17m5-13 1 13m-3 0v4m-5 0h10"/></svg>Standardmodule</div>
+          <div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 9l4-4m-4 9 7-7m-7 12 9-9m-6 10 5-5"/></svg>Verschattung</div>
+        </div>
+        <div id="rows"></div>
+      </div>
+      <div id="result" role="status" aria-atomic="true">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 8h4c8 0 10 16 18 16h4m-5-5 5 5-5 5M3 24h4c3 0 5-2 6-4m6-8c2-3 4-4 6-4h4m-5-5 5 5-5 5"/></svg>
+        <div><h2 id="finding"></h2><div id="differences"></div></div>
+      </div>
+      <p class="limits">* Einheit m² angenommen. Nur zur Vorauswahl, keine technische oder finanzielle Empfehlung. Vor der Sitzung Gebäudeumrisse prüfen.</p>
+    </section>
+    <details id="handoff">
+      <summary>Gebäude im Solarrechner prüfen</summary>
+      <p>Vor der Sitzung den Gebäudeumriss im Umweltatlas mit dem tatsächlichen Haus abgleichen. Bei unklarer Zuordnung das Gebäude zurückstellen. Dann im Solarrechner die Dachflächen und Annahmen einzeln prüfen.</p>
+      <p id="handoff-note"></p>
+      <div id="links"></div>
+    </details>
+    <details>
+      <summary>Wie entstehen die Modellwerte?</summary>
+      <p>Der Berliner Umweltatlas nutzt Liegenschaftsdaten (ALKIS) und 3D-Gebäudemodelle (LoD2). Dachtyp und Ausrichtung fließen ein, Kleinstflächen entfallen. Das Modell weist die als geeignet eingestufte Fläche je Gebäude aus. Die Feldbeschreibung nennt keine Einheit.</p>
+      <p>Die geschätzte Anzahl an Standardmodulen kommt direkt aus dem Modell. Wir teilen die Fläche nicht durch eine feste Modulgröße. Die Balken beginnen bei null und enden beim jeweiligen Höchstwert der Auswahl. Gleiche Werte haben denselben Rang.</p>
+      <p>Die drei Flächenanteile zeigen, wie häufig Bereiche im Jahresverlauf verschattet sind. Grundlage sind monatliche Raster. Daraus folgt kein bestimmter Ertragsverlust.</p>
+      <p>Statik, Elektroinstallation, Genehmigungen, Kosten und Ertrag bleiben offen. Lassen Sie das konkrete Dach fachlich prüfen.</p>
+    </details>
+    <footer>Umweltatlas Berlin · Solarpotenzial – Solarrechner · c_gebaeude · DL-DE-Zero 2.0</footer>
+  </main>
+
+  <template id="candidate">
+    <section class="grid row">
+      <div class="identity">
+        <span class="letter"></span>
+        <select></select>
+        <input class="manual" inputmode="numeric" placeholder="Gebäude-ID" autocomplete="off">
+        <span class="printed-id"></span>
+      </div>
+      <div class="metric">
+        <span class="mobile-label">Geeignete Fläche*</span>
+        <label class="manual"><input inputmode="decimal" placeholder="Fläche" autocomplete="off"> m²</label>
+        <div class="reading"><strong></strong><span class="rank"></span></div>
+        <div class="track"><div></div></div>
+      </div>
+      <div class="metric">
+        <span class="mobile-label">Standardmodule</span>
+        <label class="manual"><input inputmode="numeric" placeholder="Module" autocomplete="off"></label>
+        <div class="reading"><strong></strong><span class="rank"></span></div>
+        <div class="track"><div></div></div>
+      </div>
+      <div class="shade">
+        <span class="mobile-label">Verschattung</span>
+        <div class="manual">
+          <input inputmode="numeric" placeholder="Selten" autocomplete="off">
+          <input inputmode="numeric" placeholder="Häufig" autocomplete="off">
+          <input inputmode="numeric" placeholder="Meist" autocomplete="off">
+        </div>
+        <div class="shares"><span>Selten <b></b></span><span>Häufig <b></b></span><span>Meist <b></b></span></div>
+        <div class="track"><div></div><div></div><div></div></div>
+      </div>
+    </section>
+  </template>
+</body>
+</html>

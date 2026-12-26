@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Teilflächen vergleichen · Kleingärten | Automate Berlin</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="kep-data.js"></script>
+  <script defer src="plan.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5m0-9v.4"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15.5 5V4a1.5 1.5 0 0 0-1.5-1.5H5A1.5 1.5 0 0 0 3.5 4v10A1.5 1.5 0 0 0 5 15.5h.5"/></symbol>
+  </svg>
+  <header>
+    <div class="page masthead">
+      <div class="brand">
+        <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true" fill="currentColor">
+          <rect x="0" y="0" width="36" height="36" rx="10"/>
+          <path fill="#e1efbb" d="M18 18Q16 6 29 6q.4 12-11 12M16 22Q5 22 6 11q11-.4 10 11"/>
+          <path fill="none" stroke="#e1efbb" stroke-width="2" d="M18 29v-8l3-7m-3 10-6-6M7 29q11-6 22 0"/>
+        </svg>
+        Automate Berlin
+      </div>
+      <button id="sources" class="with-icon"><svg aria-hidden="true"><use href="#book"/></svg>Quellen &amp; Datenstand</button>
+    </div>
+  </header>
+  <main class="page">
+    <div class="hero">
+      <div class="intro">
+        <p class="eyebrow">Berliner Kleingärten <span>·</span> KEP 2030</p>
+        <h1>Teilflächen vergleichen</h1>
+        <p class="lead">Wie hat der Kleingartenentwicklungsplan von 2020 die einzelnen Teile deiner Anlage eingestuft?</p>
+        <div class="finder">
+          <div class="search-bar">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+            <input id="search" role="combobox" aria-label="Anlage nach Name, Bezirk oder KEP-Nummer suchen" placeholder="Name, Bezirk oder KEP-Nummer" autocomplete="off" spellcheck="false" aria-expanded="false" aria-controls="matches" aria-autocomplete="list" maxlength="80">
+            <button type="button" id="toggle" aria-label="Anlagen anzeigen"><svg aria-hidden="true"><use href="#down"/></svg></button>
+          </div>
+          <div id="options" hidden>
+            <p id="count" role="status"></p>
+            <div id="matches" role="listbox" aria-label="Kleingartenanlagen"></div>
+          </div>
+        </div>
+      </div>
+      <img class="garden" src="garden.svg" alt="">
+    </div>
+    <p id="error" role="alert">Für den Vergleich müssen JavaScript und die lokalen Plandaten verfügbar sein.</p>
+    <div id="results" hidden>
+      <section class="comparison panel" aria-labelledby="name">
+        <div class="heading" aria-live="polite">
+          <div class="identity"><h2 id="name"></h2><span id="number"></span></div>
+          <p class="with-icon location"><svg aria-hidden="true"><use href="#pin"/></svg><span id="district"></span></p>
+          <p id="summary"></p>
+        </div>
+        <p id="aliases" hidden>Der Plan nennt unter dieser Nummer verschiedene Namen. Bitte prüfe die Bezeichnung je Teilfläche.</p>
+        <table>
+          <caption class="sr-only">Entwicklungskategorien im KEP 2030 vom August 2020</caption>
+          <thead><tr><th scope="col">Teilfläche</th><th scope="col">Kategorie</th><th scope="col">Bezeichnung im Plan</th></tr></thead>
+          <tbody id="parts"></tbody>
+        </table>
+        <p id="local-note" hidden>Der <a href="https://kolonieamstadtpark.de/unsere-gartenkolonie-mitten-in-der-stadt/lageplan/" rel="noreferrer" target="_blank">Verein Am Stadtpark I</a> weist auf eine veraltete Karte hin. Die Blocknummern lassen sich hier nicht den KEP-Buchstaben zuordnen.</p>
+        <p class="with-icon historical">
+          <svg aria-hidden="true"><use href="#info"/></svg>
+          <span><strong>Planstand August 2020.</strong> Keine Aussage über heutige Rechte, Pachtdauer oder freie Parzellen.</span>
+        </p>
+      </section>
+      <section class="ask panel" aria-labelledby="ask-title">
+        <h2 id="ask-title" class="with-icon">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 11a9 9 0 0 1-13 8l-5 1 1-5a9 9 0 1 1 17-4Z"/><path d="M8 10h8m-8 4h5"/></svg>
+          Beim Verein nachfragen
+        </h2>
+        <fieldset id="choose">
+          <legend>Welche Teilfläche ist im Angebot genannt?</legend>
+          <div id="choices"></div>
+        </fieldset>
+        <p id="hint">Aus einer Parzellennummer allein lässt sich keine KEP-Teilfläche ableiten.</p>
+        <p id="question" aria-live="polite"></p>
+        <button id="copy-button" class="with-icon"><svg aria-hidden="true"><use href="#copy"/></svg><span>Frage kopieren</span></button>
+        <span id="feedback" role="status"></span>
+      </section>
+    </div>
+    <p id="pending" hidden>Wähle die passende Anlage in der Suche anhand von Bezirk und KEP-Nummer aus. <button id="cancel">Zurück zum Vergleich</button></p>
+  </main>
+  <footer class="page">
+    <span>Quelle · <a href="https://daten.berlin.de/datensaetze/kleingartenentwicklungsplan-2030-entwicklungskategorien-wfs-963652d1" rel="noreferrer" target="_blank">Berlin Open Data ↗</a></span>
+    <span>KEP 2030 · Daten abgerufen am 12.12.2026</span>
+  </footer>
+  <dialog aria-labelledby="about">
+    <div class="dialog-wrap">
+      <button id="dismiss" aria-label="Schließen" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+      <h2 id="about">Quellen &amp; Datenstand</h2>
+      <h3>Historischer Plan vom August 2020</h3>
+      <p>Der <a href="https://daten.berlin.de/datensaetze/kleingartenentwicklungsplan-2030-entwicklungskategorien-wfs-963652d1" rel="noreferrer" target="_blank">Datensatz zu den Entwicklungskategorien</a> nennt den 20.08.2020, die <a href="https://www.berlin.de/sen/uvk/natur-und-gruen/stadtgruen/gaertnern-in-der-stadt/kleingaerten/kleingartenentwicklungsplan/" rel="noreferrer" target="_blank">Berliner Planseite</a> den 25.08.2020. Der Abruf am 12.12.2026 ist keine Aktualisierung des Plans.</p>
+      <h3>877 KEP-Nummern, davon 145 mit mehreren Teilen</h3>
+      <p>Der lokale Auszug enthält 1.051 Einträge ohne Ersatzflächen. Namen können mehrfach vorkommen. Vergleiche Bezirk und KEP-Nummer mit dem <a href="https://senstadt-bln.de/irimages/kep_broschuere_anhang.pdf" rel="noreferrer" target="_blank">Plananhang (PDF, 53 MB)</a>. Ein Buchstabe bezeichnet eine Teilfläche. Er ordnet keine einzelne Parzelle zu.</p>
+      <p>Auch bei gleichen Kategorien kann sich die Lage geändert haben. Lass dir die Zuordnung vor Ort anhand eines datierten Plans bestätigen.</p>
+      <h3>Herkunft und Nutzung</h3>
+      <p>Senatsverwaltung für Mobilität, Verkehr, Klimaschutz und Umwelt Berlin · <a href="https://gdi.berlin.de/services/wfs/kleingartenentwicklungsplan2030?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=kleingartentwicklungsplan2030:kleingartenentwicklungsplan2030&amp;count=1100&amp;propertyName=nr_kep,teil,name_der_k,entwicklung&amp;outputFormat=application/json" rel="noreferrer" target="_blank">WFS-Auszug</a> · <a href="https://www.govdata.de/dl-de/zero-2-0" rel="noreferrer" target="_blank">DL-DE-Zero 2.0</a>.</p>
+      <p>Die Suche bleibt auf deinem Gerät. Kopieren sendet keine Anfrage. Nur die externen Links benötigen Internet.</p>
+    </div>
+  </dialog>
+</body>
+</html>

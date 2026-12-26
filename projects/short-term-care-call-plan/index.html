@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>Kurzzeitpflege in Mitte – Anrufplan | Automate Berlin</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="plan.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="masthead wrap">
+    <div class="brand">
+      <svg width="34" height="32" viewBox="0 0 34 32" aria-hidden="true">
+        <path fill="currentColor" d="M1 29V10l9-5v24zm12 0V3l9 5v21zm12 0V13l8-5v21z"/>
+        <path stroke="var(--paper)" stroke-width="2.6" d="M5 14h2m-2 5h2m9-7h3m-3 5h3m-3 5h3m9-5h2m-2 5h2"/>
+      </svg>
+      Automate Berlin
+    </div>
+    <button id="print" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/></svg>
+      <span>Plan drucken</span>
+    </button>
+  </header>
+
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <p class="eyebrow">Ihr Anrufplan</p>
+        <h1>Kurzzeitpflege in Mitte</h1>
+        <p>Nur die Einrichtung kann sagen, ob ein Platz frei ist. Ein Pflegestützpunkt berät Sie bei der Suche.</p>
+      </div>
+      <img src="telefon.svg" alt="" width="270" height="155">
+    </div>
+    <p id="age" hidden>Die Beispiele vom 12.12.2026 können veraltet sein. Bitte prüfen Sie alle Angebote und Kontakte erneut.</p>
+    <p id="fallback">Der Plan konnte nicht geladen werden. Bitte prüfen Sie, ob JavaScript aktiv ist und alle Dateien im gleichen Ordner liegen. Die Berliner Standortliste für Beratung finden Sie unten.</p>
+
+    <div class="workspace" hidden>
+      <section id="sequence" aria-labelledby="prompt">
+        <h2 id="prompt" tabindex="-1">Wen rufen Sie zuerst an?</h2>
+        <div class="switch" role="group" aria-labelledby="prompt">
+          <button data-first="PKUPF" aria-pressed="true">Einrichtung</button>
+          <button data-first="PSP" aria-pressed="false">Beratung</button>
+        </div>
+        <div id="groups">
+          <section id="facilities">
+            <div class="group-title">
+              <h3>Einrichtungen</h3>
+              <button id="swap" aria-label="Reihenfolge der Einrichtungen tauschen">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20V4m-4 4 4-4 4 4m6-4v16m-4-4 4 4 4-4"/></svg>
+                Tauschen
+              </button>
+            </div>
+            <div class="rows"></div>
+          </section>
+          <section id="advice">
+            <div class="group-title"><h3>Beratung · keine Aufnahme</h3></div>
+            <div class="rows"></div>
+            <label class="choose" for="office">Standort
+              <select id="office"></select>
+            </label>
+          </section>
+        </div>
+        <p class="note">Beispiele im Bezirk Mitte. Die Reihenfolge ist frei wählbar und sagt nichts über die Qualität aus.</p>
+      </section>
+
+      <section id="guide" aria-label="Gesprächsleitfaden">
+        <div id="sheets"></div>
+        <div class="navigation">
+          <button id="back">Zum Plan</button>
+          <button id="next">
+            <span>Nächster Anruf</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+          </button>
+        </div>
+        <p id="alternative" hidden>Niemanden erreicht? Wählen Sie einen anderen Standort für die Beratung oder prüfen Sie die Berliner Standortliste unten.</p>
+      </section>
+      <span class="sr-only" role="status" id="status"></span>
+    </div>
+  </main>
+
+  <footer class="wrap">
+    <p>Auswahl aus Berlin Open Data · Datenstand 15.08.2026 · Geprüft am <time datetime="2026-12-12">12.12.2026</time></p>
+    <p>Der Plan speichert keine Eingaben. Nur die externen Links benötigen Internet.</p>
+    <a class="directory" href="https://www.pflegestuetzpunkteberlin.de/standorte/" target="_blank" rel="noopener noreferrer">Alle Berliner Pflegestützpunkte ↗</a>
+    <details>
+      <summary>Quellen und Grenzen</summary>
+      <p>Die Auswahl umfasst zwei Einrichtungen und drei Beratungsstellen. Bitte prüfen Sie vor dem Anruf den Kontakt auf der verlinkten Seite und fragen Sie nach dem aktuellen Angebot. Bei abweichenden Angaben wenden Sie sich an die Beratung.</p>
+      <p>Keine Buchung, medizinische Beratung oder Prüfung von Ansprüchen. Der Plan kennt keine freien Plätze. Häkchen gelten jeweils für ein Gespräch und werden beim Neuladen zurückgesetzt.</p>
+      <p>Grundlage für Namen, Straßen, Postleitzahlen und Art der Stelle ist der
+        <a href="https://datenregister.berlin.de/api/3/action/package_show?id=ausgewahlte-pflege-und-pflegeflankierende-angebote-in-berlin-wfs-1f4baba4" target="_blank" rel="noopener noreferrer">Berliner Datensatz zu Pflegeangeboten</a>
+        der Senatsverwaltung für Wissenschaft, Gesundheit und Pflege
+        (<a href="https://www.govdata.de/dl-de/zero-2-0" target="_blank" rel="noopener noreferrer">DL-DE-Zero 2.0</a>). Namen sind gekürzt. Hausnummern sind weggelassen, da sich die Angaben für die Maxstraße unterscheiden.</p>
+      <p>Kurzzeitpflege beim Betreiber prüfen
+        · <a href="https://goldenherz.de/de/haupt/bereiche/kurzzeitpflege/" target="_blank" rel="noopener noreferrer">Goldenherz</a>
+        · <a href="https://www.alloheim.de/pflege-berlin-schwyzer-strasse/pflege/kurzzeitpflege" target="_blank" rel="noopener noreferrer">Schwyzer Straße</a>
+      </p>
+    </details>
+  </footer>
+
+  <template id="row">
+    <button class="row">
+      <span class="number"></span>
+      <span class="identity"><strong></strong><span></span></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </button>
+  </template>
+  <template id="sheet">
+    <article>
+      <p class="kicker"></p>
+      <h2 tabindex="-1"></h2>
+      <a class="contact" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-3 2c1 3 3 5 6 6l2-3 5 2v4q0 2-2 2C10 21 3 14 3 5q0-2 2-2Z"/></svg>
+        <span></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg>
+      </a>
+      <blockquote></blockquote>
+      <div class="check-heading">
+        <h3>Fragen fürs Gespräch</h3>
+        <span class="counter" aria-live="polite"></span>
+      </div>
+      <div class="questions"></div>
+    </article>
+  </template>
+</body>
+</html>

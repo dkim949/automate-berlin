@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>WC mit Wickeltisch · Berlin-Mitte</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="planner.js"></script>
+  <script defer src="mitte.js"></script>
+  <script defer src="demo.js"></script>
+  <script defer src="view.js"></script>
+</head>
+<body>
+  <main>
+    <section class="controls" aria-labelledby="title">
+      <header>
+        <div class="brand">
+          <svg width="78" height="42" viewBox="0 0 78 42" aria-hidden="true">
+            <rect width="78" height="42" rx="6" fill="currentColor"/>
+            <g stroke="white" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="16" cy="9" r="2" fill="white"/>
+              <path d="M16 15l2 8h9l4 8 3-1M17 18h8M12 19a8 8 0 1 0 12 9"/>
+              <path d="M40 8v26" stroke-width="1" opacity=".6"/>
+              <circle cx="52" cy="19" r="2.5" fill="white"/>
+              <path d="M58 21h7l-4-7 4-3M58 20l-1-6M48 26h22M51 27v5M67 27v5"/>
+            </g>
+          </svg>
+          <span>Berlin<span class="district">Bezirk Mitte</span></span>
+        </div>
+        <label class="mode"><input id="example" type="checkbox"> Demo</label>
+      </header>
+      <h1 id="title">WC mit <br>Wickeltisch</h1>
+      <p>Wähle deinen geplanten Stopp. Die Karte zeigt dir, ob es in Mitte ein zweites WC im Umkreis von 500 m gibt.</p>
+      <label for="choice">Geplanter Stopp</label>
+      <select id="choice" disabled><option>Daten nicht geladen</option></select>
+      <p id="count"></p>
+      <button id="print" disabled>
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v7H6zM17 11h2"/>
+        </svg>
+        <span>Karte drucken</span>
+      </button>
+      <details>
+        <summary>Welche WCs zählen?</summary>
+        <p>Nur Einträge mit „barrierefrei“ und „Wickeltisch“ jeweils auf „ja“. „Barrierearm“ allein, „zum Teil“ oder fehlende Angaben reichen nicht aus.</p>
+        <p>Als Ersatz zählt der nächste andere Standort in Mitte bis 500 m Luftlinie. Die Lage kann ungenau sein.</p>
+        <strong>Mit Wickeltisch, aber ausgeschlossen</strong>
+        <ul id="excluded"></ul>
+      </details>
+    </section>
+
+    <div class="preview">
+      <article id="card" aria-live="polite" aria-atomic="true">
+        <p class="flag" id="demo_label" hidden>Demo · Erfundenes Beispiel · Nicht für unterwegs</p>
+        <div class="heading">
+          <h2>WC mit Wickeltisch</h2>
+          <b>Berlin-Mitte</b>
+        </div>
+        <p id="notice">Karte nicht verfügbar. Lokale Dateien und JavaScript prüfen.</p>
+        <div id="result" hidden>
+          <p>Im Verzeichnis als barrierefrei mit Wickeltisch geführt.</p>
+          <div class="stop">
+            <b class="letter">A</b>
+            <div>
+              <span class="caption">Geplanter Stopp</span>
+              <h3 id="first"></h3>
+              <p id="first_info"></p>
+            </div>
+          </div>
+          <div class="separation"><span id="metres"></span></div>
+          <div class="stop second">
+            <b class="letter">B</b>
+            <div>
+              <span class="caption">Ersatz</span>
+              <h3 id="second"></h3>
+              <p id="second_info"></p>
+            </div>
+          </div>
+        </div>
+        <footer>
+          <p class="flag" id="warning" hidden></p>
+          <strong>Vor dem Losfahren</strong>
+          <p>Weg, Zugang und Betrieb prüfen. Keine Live-Daten, keine Garantie für Barrierefreiheit oder Öffnung.</p>
+          <a href="https://www.berlin.de/sen/uvk/mobilitaet-und-verkehr/infrastruktur/oeffentliche-toiletten/app-berliner-toilette/">Status prüfen · App „Berliner Toilette“ ↗</a>
+          <p id="source"></p>
+        </footer>
+      </article>
+    </div>
+  </main>
+</body>
+</html>

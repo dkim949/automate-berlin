@@ -1,0 +1,144 @@
+:root {
+  --ink: #202f40;
+  --muted: #53606a;
+  --paper: #f7f5eb;
+  --white: #fffef9;
+  --line: #c5c8c0;
+  --yellow: #f3bf4d;
+  --mint: #c1e6cd;
+  color: var(--ink);
+  background: var(--paper);
+  font: 16px/1.45 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: auto; width: min(1080px, 92%) }
+header, footer, .intro, .controls, .form-end, .ticket-head, .list h2, .brand, .privacy, .slots {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+header { padding: 18px 0; border-bottom: 1.5px solid }
+.brand { font-size: 19px; font-weight: 800; letter-spacing: -.035em }
+.privacy { color: var(--muted); font-size: .88rem; gap: 6px }
+.intro { padding: 26px 0 30px }
+h1, h2, h3, p { margin: 0 }
+h1, #verdict {
+  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-size: clamp(2.4rem, 5.4vw, 4.25rem);
+  line-height: 1.06;
+  letter-spacing: -.05em;
+}
+.intro p { margin-top: 12px; max-width: 57ch; font-size: 1.07rem }
+.intro img { width: 31%; height: auto; align-self: end }
+.workspace { display: grid; grid-template-columns: minmax(0, 1.53fr) minmax(0, 1fr); gap: 28px }
+.editor, #result { border: 1.5px solid; border-radius: 18px; background: var(--white) }
+.editor { min-width: 0 }
+.controls { padding: 16px 26px; border-bottom: 1px solid var(--line) }
+.slots { gap: 6px }
+button, select, .prices span, .jump {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  min-height: 44px;
+  border: 1px solid #939da1;
+  background: var(--white);
+  border-radius: 9px;
+}
+button:hover, select:hover, .prices label:hover span { border-color: var(--ink) }
+button:focus-visible, select:focus-visible, input:focus-visible + span, a:focus-visible, summary:focus-visible {
+  outline: 3px solid #0865b6;
+  outline-offset: 3px;
+}
+button, .prices span, #example { font-size: .94rem; font-weight: 650 }
+.slots button { min-width: 44px; padding: 0 12px }
+.slots button[aria-pressed=true] { background: var(--ink); color: var(--white); border-color: var(--ink) }
+select { width: 100%; padding: 8px; text-overflow: ellipsis }
+#example { width: 168px; background: var(--paper); border-color: transparent }
+#demo { background: #fae7b5; font-weight: 600; padding: 12px 26px; font-size: .92rem }
+form { padding: 22px 26px 12px }
+label, legend, h3 { font-weight: 700; font-size: .96rem }
+label, legend { display: block; padding: 0; margin-bottom: 7px }
+fieldset, form > div { margin: 19px 0 0; border: 0; padding: 0; min-width: 0 }
+.prices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px }
+.prices label { margin: 0; position: relative }
+.prices input { position: absolute; opacity: 0; width: 1px; height: 1px }
+.prices span, .jump { display: grid; place-items: center; padding: 0 5px }
+input:checked + span { background: var(--yellow); border-color: var(--ink); box-shadow: inset 0 0 0 1px }
+.hint { color: var(--muted); font-size: .85rem; margin-top: 6px }
+.pair { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px }
+#conditional { padding-left: 14px; border-left: 3px solid var(--yellow) }
+.form-end { margin-top: 10px }
+#clear, .jump { color: var(--muted); border: none; background: transparent; padding: 0; font-size: .87rem; text-decoration: underline; text-underline-offset: 3px }
+.jump { display: none }
+#result {
+  position: relative;
+  background: #fae7b5;
+  padding: 22px 28px 26px;
+  box-shadow: 0 4px var(--ink);
+  overflow-wrap: anywhere;
+}
+#result[data-state=zero] { background: var(--mint) }
+#result:not([data-state=zero],[data-state=unknown]) { background: #f8d4c3 }
+.ticket-head, #count, footer {
+  font: 700 .84rem/1.4 ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+#verdict { font-size: clamp(2.1rem, 3.6vw, 3rem); margin: 16px 0 10px }
+.stub { position: relative; margin: 24px -28px 0; padding: 19px 28px 0; border-top: 2px dashed #202f4066 }
+.stub::before, .stub::after {
+  content: "";
+  position: absolute;
+  top: -12px;
+  width: 11px;
+  height: 22px;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+}
+.stub::before { left: -2px; border-left: none; border-radius: 0 24px 24px 0 }
+.stub::after { right: -2px; border-right: none; border-radius: 24px 0 0 24px }
+#action { margin-top: 5px }
+.list { margin: 31px 6px 0 }
+.list h2 { font-size: 1.26rem; letter-spacing: -.03em; margin-bottom: 8px }
+#count { font-size: .94rem }
+#empty, .limit, details p { color: var(--muted) }
+#shortlist { list-style: none; padding: 0; margin: 0 }
+#shortlist li { padding: 4px 0; font-weight: 600 }
+#shortlist li::before { content: "✓"; color: #155e40; margin-right: 8px }
+.limit { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); font-size: .89rem }
+details { margin-top: 28px; padding: 12px 0; border-block: 1px solid var(--line) }
+summary { line-height: 1.5; padding: 10px 0; cursor: pointer; font-weight: 650 }
+details p { max-width: 65ch; margin: 8px 0 }
+footer { margin: 21px 0 36px; color: var(--muted); font-size: .75rem; flex-wrap: wrap }
+@media (max-width: 930px) {
+  .workspace { gap: 20px; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) }
+  .controls, form { padding-inline: 16px }
+  .pair { grid-template-columns: minmax(0,1fr) }
+  #example { width: 148px }
+  .intro img { width: 27% }
+}
+@media (max-width: 767px) {
+  body { max-width: 580px }
+  .workspace { display: block }
+  .intro { padding: 24px 0 }
+  .intro img, .privacy span { display: none }
+  .intro p { font-size: 1rem }
+  .jump { display: grid; color: var(--ink); font-weight: 650 }
+  aside { margin-top: 22px }
+  #result { scroll-margin-top: 18px }
+  .controls { flex-wrap: wrap }
+  .brand { font-size: 17px; gap: 6px }
+  .prices { gap: 5px }
+  .prices span { padding: 0 2px; font-size: .88rem }
+  .form-end { flex-wrap: wrap; column-gap: 12px; row-gap: 0 }
+}
+@media (max-width: 450px) {
+  #example { width: 100% }
+  .controls { padding: 14px 16px }
+  .form-end { justify-content: center }
+  .prices { grid-template-columns: repeat(2, 1fr) }
+  .jump { width: 100%; border: 1px solid; text-decoration: none }
+}

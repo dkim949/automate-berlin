@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 174" fill="none">
+  <defs>
+    <pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(18)">
+      <circle cx="1" cy="1" r=".8" fill="#163a32"/>
+    </pattern>
+    <clipPath id="volley"><circle r="50"/></clipPath>
+    <clipPath id="basket"><circle r="63"/></clipPath>
+    <g id="panel" stroke="#193b33" stroke-width="2.5">
+      <path d="M0 0Q-12-30-45-31Q-30-51-13-52Q16-34 20-9Z" fill="#78caae"/>
+      <path d="M0 0Q15-9 54-5M-50-14Q-22-17-10 15"/>
+    </g>
+  </defs>
+  <g stroke="#193b33" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke-width="1.8">
+      <path d="M29 145h303m-19 6h32M68 134H40m244 24h18"/>
+      <path d="M15 111q13-15 33-21M20 120q12-19 56-23" stroke="#478875"/>
+      <path d="M45 79 120 65M69 62l35-6M31 82l6-1" stroke-width="2.4"/>
+    </g>
+    <path d="M286 142 291 68h5l5 74z" fill="#f8f8f1" stroke-width="2"/>
+    <path d="M293 68v74h8l-5-74" fill="#7ac6aa" stroke="none"/>
+    <g stroke-width="2">
+      <path d="M293 6v36m-2-29h4m-4 6h4m-4 6h4m-5 6h6v12h-6z"/>
+      <circle cx="293" cy="55" r="13" fill="#fffdf3"/>
+      <path d="M281 56h24c-1 6-5 11-12 11s-11-5-12-11z" fill="#7ac6aa"/>
+      <path d="M278 53h30m-21-5 2-1"/>
+    </g>
+    <path d="M256 145v-24h13v-10h11v34m24 0v-17h11v-13l9-7 9 7v30" stroke-width="1.7" fill="#a5d6bd"/>
+    <path d="M320 122v3m6-3v3m-6 7v3m6-3v3m-57-10v10" stroke-width="2"/>
+    <ellipse cx="176" cy="146" rx="117" ry="5" fill="#193b33"/>
+    <g transform="translate(149 81) rotate(-23)" stroke-width="3">
+      <circle r="63" fill="#fa884a"/>
+      <g clip-path="url(#basket)">
+        <path d="M-70 0Q-54 42-16 45Q39 50 62 1L58 65H-63Z" fill="#ce5830" stroke="none"/>
+        <path d="M-70-18Q-48 54 28 33Q59 25 69-22V72H-70Z" fill="url(#dots)" stroke="none"/>
+        <path d="M-5-66Q-45-1-3 66M-68-10Q-4-22 66 8M-30-61C-13-14-42 9-64 19M30-59C-6-30-9 20 24 61"/>
+        <path d="M-44-31q6-10 16-16m-21 25 1-2" stroke="#ffdaad" stroke-width="4"/>
+      </g>
+    </g>
+    <g transform="translate(225 101) rotate(17)">
+      <circle r="50" fill="#fffdf1" stroke-width="3"/>
+      <g clip-path="url(#volley)">
+        <use href="#panel"/><use href="#panel" transform="rotate(120)"/><use href="#panel" transform="rotate(240)"/>
+        <path d="M-55-1Q-33 53 24 30Q44 19 52-14L57 53H-55Z" fill="url(#dots)" stroke="none"/>
+      </g>
+      <circle r="50" stroke-width="3"/>
+    </g>
+    <path d="M76 22q0 12 11 13-11 0-11 13 0-13-11-13 11-1 11-13ZM329 51q0 13 11 14-11 0-11 13 0-13-11-13 11-1 11-14Z" fill="#ffb356" stroke-width="2"/>
+    <path d="m209 29 5-13m6 22 17-11m-9 20 14-2" stroke-width="3"/>
+    <path d="m79 140-13-11m17 9-3-14m-8 17-17-3" stroke-width="2.5"/>
+  </g>
+</svg>

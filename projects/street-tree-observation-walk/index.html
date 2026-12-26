@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Baumrunde · Fritz-Reuter-Allee, Berlin</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="inventory.js"></script>
+  <script defer src="selection.js"></script>
+  <script defer src="walk.js"></script>
+</head>
+<body>
+  <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-4v.5"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4m-4 5h4m-4 5h4m4-10h5m-5 4h3"/></symbol>
+    <symbol id="key" viewBox="0 0 24 24"><path d="M10 14a6.5 6.5 0 1 1 4 1l-2 2H9v3H6v2H2v-4l7-7"/><circle cx="16" cy="8" r="1.4"/></symbol>
+    <symbol id="printer" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H2V9h20v9h-4M6 14h12v7H6zm12-2.5h.2"/></symbol>
+    <symbol id="skip" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></symbol>
+    <symbol id="pen" viewBox="0 0 24 24"><path d="m3 21 5-1 13-13-4-4L4 16zm11-15 4 4"/></symbol>
+  </svg>
+
+  <header>
+    <div class="wrap bar">
+      <div class="brand">
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <path fill="#21563e" d="M19 36C-2 33-1 15 4 4c9 3 19 10 15 32Z"/>
+          <path fill="#8ca341" d="M21 25C16 9 29 4 37 2c1 10-1 21-16 23Z"/>
+          <path d="M21 39Q19 27 32 10" stroke="#21563e" fill="none" stroke-width="2.2"/>
+          <path d="M19 36 7 13" stroke="#faf9f2" stroke-width="1.6"/>
+        </svg>
+        Baumrunde
+      </div>
+      <button id="about" aria-haspopup="dialog"><svg><use href="#info"/></svg>Daten &amp; Hinweise</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro" aria-labelledby="headline">
+      <img src="twig.svg" alt="" class="twig">
+      <p class="place"><svg><use href="#pin"/></svg>Fritz-Reuter-Allee · Berlin-Neukölln</p>
+      <h1 id="headline">Drei Bäume, <em>eine Straße.</em></h1>
+      <p class="lead">Wähle einen Abschnitt und vergleiche drei Baumarten aus unterschiedlichen Pflanzjahren.</p>
+      <div role="group" aria-label="Straßenabschnitt" id="sections"></div>
+    </section>
+
+    <noscript>Für die Auswahl bitte JavaScript aktivieren.</noscript>
+    <p id="status" role="status">Die Baumdaten konnte ich nicht laden. Bitte alle Projektdateien zusammen öffnen.</p>
+    <div id="omissions" hidden>
+      <span></span>
+      <button id="undo">Rückgängig</button>
+    </div>
+    <section id="sheet" hidden aria-label="Baumauswahl">
+      <div class="toolbar">
+        <div role="group" aria-label="Blatt">
+          <button id="exercise" aria-pressed="true"><svg><use href="#book"/></svg>Beobachtungsblatt</button>
+          <button id="answers" aria-pressed="false"><svg><use href="#key"/></svg>Lösungen</button>
+        </div>
+        <button id="print" aria-label="Aktuelles Blatt drucken"><svg><use href="#printer"/></svg><span>Drucken</span></button>
+      </div>
+      <div class="paper">
+        <div class="sketch">
+          <svg id="map" role="img" aria-labelledby="map-title map-desc" viewBox="0 0 400 320">
+            <title id="map-title">Lageskizze der drei Standorte</title>
+            <desc id="map-desc"></desc>
+            <defs>
+              <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M0 20V0H20" fill="none" stroke="#77956c" stroke-opacity=".27"/>
+              </pattern>
+              <g id="crown">
+                <path d="M-19-24Q-17-35-6-32Q5-40 12-29Q26-31 26-18Q38-12 30 1Q36 12 24 18Q24 31 11 28Q2 38-9 30Q-21 34-24 21Q-38 17-31 5Q-39-5-29-12Q-31-23-19-24Z" fill="currentColor" fill-opacity=".29" stroke="currentColor" stroke-opacity=".55"/>
+                <path d="M-24-9Q-25-23-13-19Q-8-30 3-23Q13-30 17-19Q29-17 23-5Q31 5 19 11Q21 23 10 22Q1 32-5 23Q-18 28-19 14Q-31 12-23 1Z" fill="currentColor" fill-opacity=".33"/>
+                <circle r="17" fill="currentColor"/>
+              </g>
+            </defs>
+            <rect width="400" height="320" fill="url(#grid)"/>
+            <g transform="translate(30 30)" text-anchor="middle" fill="#284c38">
+              <text font-size="13" font-weight="700">N</text>
+              <path d="M0 6 8 29 0 24-8 29Z"/><path d="M1 12 6 26 1 23Z" fill="#fff"/>
+            </g>
+            <g id="points"></g>
+            <g id="scale" transform="translate(378 295)" text-anchor="end">
+              <path fill="none" stroke="currentColor" stroke-width="1.8"/>
+              <text y="-10" font-size="14"></text>
+            </g>
+          </svg>
+          <div class="distances">
+            <p id="gaps"></p>
+            <p><strong id="span"></strong> · Keine Wegführung</p>
+          </div>
+        </div>
+        <div class="observations">
+          <p id="task"></p>
+          <ol id="stops"></ol>
+        </div>
+      </div>
+    </section>
+    <footer>
+      <svg><use href="#info"/></svg>
+      <div>
+        <p>Vor Ort ungeprüft. Einträge können fehlen, Bäume ersetzt und Plaketten unlesbar oder nicht vorhanden sein.</p>
+        <p>Berliner Baumkataster · Stand <time id="updated"></time> · Daten abgerufen am <time id="checked"></time></p>
+      </div>
+    </footer>
+  </main>
+
+  <template id="stop">
+    <li>
+      <span class="letter"></span>
+      <div class="entry">
+        <h2></h2>
+        <p class="site"></p>
+        <label class="note">
+          <svg><use href="#pen"/></svg>
+          <input type="text" autocomplete="off" maxlength="80" spellcheck="false">
+        </label>
+        <p class="writing"></p>
+        <div class="solution" hidden><strong></strong><i></i></div>
+      </div>
+      <button class="omit"><svg><use href="#skip"/></svg>Auslassen</button>
+    </li>
+  </template>
+
+  <dialog aria-labelledby="about-title">
+    <form method="dialog"><button aria-label="Schließen">×</button></form>
+    <h2 id="about-title">Daten &amp; Hinweise</h2>
+    <h3>Vor dem Spaziergang</h3>
+    <p>Prüfe, ob du die Bäume von öffentlichen Wegen aus erkennen kannst. Die Nummern stammen aus dem Kataster. Die Skizze zeigt nur die relative Lage, keine Wege, Querungen oder Zugänge. Die Kronensymbole sind schematisch.</p>
+    <h3>Ein Baum fehlt oder passt nicht?</h3>
+    <p>Wähle „Auslassen“, auch bei unklarer Zuordnung. Pro Abschnitt gibt es fünf Kandidaten. Bei zwei Ausfällen oder ohne drei passende Bäume endet die Übung für diesen Abschnitt. Die Lösung nennt das erfasste Pflanzjahr, nicht das Alter des Baums.</p>
+    <h3>Notizen und Ausdruck</h3>
+    <p>Notizen bleiben bis zum Neuladen im Tab. Drucke Blatt und Lösungen jeweils einzeln. Nach einem Wechsel der Standorte beide neu drucken.</p>
+    <h3>Quelle</h3>
+    <p>Senatsverwaltung für Mobilität, Verkehr, Klimaschutz und Umwelt Berlin. Auszug aus <a href="https://datenregister.berlin.de/api/3/action/package_show?id=baumbestand-berlin-wfs-48ad3a23" target="_blank" rel="noopener noreferrer">Baumbestand Berlin (WFS)</a> unter <a href="https://www.govdata.de/dl-de/zero-2-0" target="_blank" rel="noopener noreferrer">DL-DE-Zero 2.0</a>. Die Links öffnen externe Seiten. Keine Standortabfrage oder Datenübermittlung durch die Übung.</p>
+  </dialog>
+</body>
+</html>

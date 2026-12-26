@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="de" data-project="kieztag-check">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Kann das zum Kieztag? · Automate Berlin</title>
+<link rel="stylesheet" href="../../pilot-assets/sheet.css">
+<script defer src="../../pilot-assets/calendar.js">
+</script>
+<script defer src="model.js">
+</script>
+<script defer src="../../pilot-assets/view.js">
+</script>
+<script defer src="app.js">
+</script>
+</head>
+<body>
+<a class="skip" href="#main" data-de="Zum Inhalt" data-ko="본문으로">Zum Inhalt</a>
+<header class="top">
+<nav class="bar" aria-label="Automate Berlin">
+<a class="brand" id="back" href="../../pilots.html?lang=de" data-local="../../pilots.html" data-de="← Pilotübersicht" data-ko="← 파일럿 비교">← Pilotübersicht</a>
+<div class="languages">
+<button data-lang="de" lang="de" type="button" aria-pressed="true">Deutsch</button>
+<button data-lang="ko" lang="ko" type="button" aria-pressed="false">한국어</button>
+</div>
+</nav>
+</header>
+<main id="main" tabindex="-1">
+<header class="mast">
+<p class="eyebrow">02 / LICHTENBERG</p>
+<h1 data-de="Kann das zum Kieztag?" data-ko="이 물건, 동네 수거일에 가져갈까?">Kann das zum Kieztag?</h1>
+<p data-de="Prüfe zuerst den Gegenstand. Nur für angenommene Sachen zeigt der Pilot den nächsten Termin aus der Mitteilung." data-ko="품목부터 확인하세요. 반입할 수 있다고 명시된 물건에만 공고에 남은 다음 회차를 보여 줍니다.">Prüfe zuerst den Gegenstand. Nur für angenommene Sachen zeigt der Pilot den nächsten Termin aus der Mitteilung.</p>
+<p data-de="Quellenstand: 01.12.2026 · keine Live-Daten" data-ko="자료 확인: 2026년 12월 1일 · 실시간 정보 아님" class="stamp">Quellenstand: 01.12.2026 · keine Live-Daten</p>
+</header>
+<div class="columns">
+<aside class="controls">
+<h2 data-de="Deine Auswahl" data-ko="품목과 방문 시점">Deine Auswahl</h2>
+<label class="field">
+<span data-de="Welcher Gegenstand?" data-ko="어떤 물건인가요?">Welcher Gegenstand?</span>
+<select id="item">
+<option data-de="Matratze" data-ko="매트리스" value="mattress">Matratze</option>
+<option data-de="Alte Möbel" data-ko="헌 가구" value="furniture">Alte Möbel</option>
+<option data-de="Altholz (nicht kontaminiert)" data-ko="폐목재(오염되지 않은 것)" value="wood">Altholz (nicht kontaminiert)</option>
+<option data-de="Elektrogerät" data-ko="전기제품" value="appliance">Elektrogerät</option>
+<option data-de="Textilien" data-ko="섬유류" value="textile">Textilien</option>
+<option data-de="Farbe oder Lack" data-ko="페인트·바니시" value="paint">Farbe oder Lack</option>
+<option data-de="Batterie" data-ko="배터리" value="battery">Batterie</option>
+<option data-de="Reifen" data-ko="타이어" value="tire">Reifen</option>
+<option data-de="Bauschutt" data-ko="건축 잔해물" value="rubble">Bauschutt</option>
+<option data-de="Kontaminiertes Holz" data-ko="오염된 목재" value="contaminated-wood">Kontaminiertes Holz</option>
+<option data-de="Anderer / nicht genannter Gegenstand" data-ko="기타 / 공고에 없는 품목" value="other">Anderer / nicht genannter Gegenstand</option>
+</select>
+</label>
+<div class="presets">
+<button data-de="Matratze" data-ko="매트리스" type="button" data-item="mattress">Matratze</button>
+<button data-de="Farbe" data-ko="페인트" type="button" data-item="paint">Farbe</button>
+<button data-de="Sonstiges" data-ko="기타" type="button" data-item="other">Sonstiges</button>
+</div>
+<label class="field">
+<span data-de="Beispielzeit in Berlin" data-ko="비교할 시각 · 베를린">Beispielzeit in Berlin</span>
+<input id="moment" type="datetime-local" value="2026-12-01T12:00">
+</label>
+<p data-de="Die Uhrzeit dient zum Ausprobieren. Kein Live-Kalender." data-ko="시각을 바꿔 공고상 회차를 비교하는 기능입니다. 실시간 일정표가 아닙니다." class="hint">Die Uhrzeit dient zum Ausprobieren. Kein Live-Kalender.</p>
+</aside>
+<div>
+<section id="result" class="result" aria-live="polite" aria-atomic="true">
+<p id="status" class="kicker">
+</p>
+<h2 id="headline">
+</h2>
+<p id="description">
+</p>
+<div id="visit">
+<p data-when id="visit-day">
+</p>
+<p>
+<strong id="place">
+</strong>
+</p>
+<p id="hours">
+</p>
+<p id="address-note" class="small">
+</p>
+</div>
+<a id="next-action" class="action" target="_blank" rel="noopener noreferrer">
+</a>
+</section>
+<details class="block">
+<summary data-de="Alle drei angekündigten Termine anzeigen" data-ko="공고에 나온 세 회차 보기">Alle drei angekündigten Termine anzeigen</summary>
+<ol class="events" id="events">
+</ol>
+</details>
+<section class="block note">
+<h3 data-de="Woher kommt die Auskunft?" data-ko="판정 기준은 무엇인가요?">Woher kommt die Auskunft?</h3>
+<p data-de="Bezirksamt Lichtenberg · 18.11.2026 · Mitteilung Nr. 1740905. Für Kiezbewohnerinnen und Kiezbewohner. Aus einem fehlenden Eintrag leiten wir keine Absage ab." data-ko="리히텐베르크 구청 · 2026년 11월 18일 · 공고 1740905. 동네 주민 대상입니다. 목록에서 보이지 않는다고 취소로 판단하지 않습니다." class="small">Bezirksamt Lichtenberg · 18.11.2026 · Mitteilung Nr. 1740905. Für Kiezbewohnerinnen und Kiezbewohner. Aus einem fehlenden Eintrag leiten wir keine Absage ab.</p>
+<a data-de="Originalmitteilung lesen ↗" data-ko="구청 공고 원문 ↗" class="action" href="https://www.berlin.de/ba-lichtenberg/aktuelles/pressemitteilungen/2026/pressemitteilung.1740905.php" target="_blank" rel="noopener noreferrer">Originalmitteilung lesen ↗</a>
+</section>
+</div>
+</div>
+</main>
+<noscript>Für die interaktiven Vergleiche JavaScript einschalten. · 비교 기능에는 자바스크립트가 필요합니다.</noscript>
+<footer class="foot">
+<span>Automate Berlin · 01.12.2026</span>
+<span data-de="Lokales Pilotprojekt · kein amtlicher Dienst" data-ko="로컬 파일럿 · 공식 서비스 아님">Lokales Pilotprojekt · kein amtlicher Dienst</span>
+</footer>
+</body>
+</html>

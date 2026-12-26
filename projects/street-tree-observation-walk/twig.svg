@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 442 252" fill="none">
+  <defs>
+    <pattern id="hatch" width="3" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <path d="M0 0V4" stroke="#173e2c" stroke-width=".9"/>
+    </pattern>
+    <path id="blade" d="M0 0Q-1-18-15-25l2-4-10-2 1-3-10-1 1-3-10 1 1-3-11 2 1-3-11 3 1-3-13 5 1-4-12 6 1-3-11 7 1-4-13 9 2-4-12 10 2-4-11 10 2-4-14 12-10 5 12 3 13 9-2-4 14 10-1-4 14 10-1-4 13 9-1-4 13 8-2-4 14 7-2-3 13 5-1-3 14 4-2-3 12 2-1-3 10 1-1-3 11-2-1-3Q-6 23 0 0Z"/>
+    <g id="leaf">
+      <use href="#blade" fill="currentColor"/>
+      <path d="M-1 0Q-68 5-146-2l12 4 13 10-1-4 14 10-1-4 14 10-1-4 13 9-1-4 13 8-2-4 14 7-2-3 13 5-1-3 14 4-2-3 12 2-1-3 10 1-1-3 11-2-1-3Q-6 23-1 0" fill="#133827" opacity=".35"/>
+      <use href="#blade" fill="url(#hatch)" opacity=".6"/>
+      <g stroke="#e0e1aa" stroke-linecap="round">
+        <path stroke-width="1.5" d="M6-1Q-61 7-138-2"/>
+        <path d="M-7 0Q-21-9-24-29M-18 1Q-36-13-41-36M-31 2Q-53-16-60-38M-45 2Q-70-17-82-36M-62 2Q-87-15-104-28M-82 2Q-107-10-123-17M-8 0Q-15 17-28 33M-21 1Q-30 20-46 36M-35 2Q-47 21-62 34M-51 2Q-63 18-82 28M-67 2Q-83 15-97 22M-87 1Q-100 10-115 13"/>
+      </g>
+    </g>
+    <g id="fruit" fill="#ceb04c" stroke="#8a672d" stroke-width=".8">
+      <path d="M0 0Q-11 2-17 20l5-3-2 8 6-5Q-16 35-8 56 1 40 1 24l8 7-3-10 4 2Q11 8 0 0Z"/>
+      <path d="M0 2-8 53M0 3-13 20M0 3 8 25" stroke="#9e792d"/>
+      <ellipse cx="-1" cy="3" rx="4" ry="5" fill="#8a6935"/>
+    </g>
+  </defs>
+  <g stroke-linecap="round">
+    <path d="M438 17Q355 44 259 78T66 151Q200 100 261 82T438 23Z" fill="#604932"/>
+    <path d="M358 48Q298 57 248 44M322 59 314 91M277 74Q237 96 217 151M195 101Q162 99 133 84M180 106Q136 138 119 167M110 133 78 132M373 42Q373 87 392 111" stroke="#645339" stroke-width="2.1"/>
+    <use href="#leaf" transform="translate(258 47) rotate(13) scale(.93)" color="#8c9c4a"/>
+    <use href="#leaf" transform="translate(142 88) rotate(-13) scale(.82)" color="#506f3e"/>
+    <use href="#leaf" transform="translate(102 137) rotate(-31) scale(.76)" color="#92a14c"/>
+    <use href="#leaf" transform="translate(135 148) rotate(-63) scale(.74)" color="#3f7044"/>
+    <use href="#leaf" transform="translate(249 97) rotate(-48) scale(1.11)" color="#57824c"/>
+    <use href="#leaf" transform="translate(316 83) rotate(-79) scale(1.02)" color="#2a6047"/>
+    <path d="M387 100Q393 121 388 177M390 119 408 141M390 141 373 155M388 164 404 180" stroke="#6b5223" stroke-width="1.6"/>
+    <use href="#fruit" transform="translate(388 172) rotate(-16)"/>
+    <use href="#fruit" transform="translate(403 172) rotate(-24) scale(.8)"/>
+    <use href="#fruit" transform="translate(377 150) rotate(18)"/>
+    <use href="#fruit" transform="translate(405 133) rotate(-28)"/>
+    <use href="#fruit" transform="translate(391 132) rotate(8)"/>
+    <use href="#fruit" transform="translate(390 112) rotate(-21)"/>
+    <use href="#leaf" transform="translate(376 62) rotate(-111) scale(.55)" color="#95a958"/>
+  </g>
+</svg>

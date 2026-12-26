@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Schulsport in Mitte · Automate Berlin</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="partnerships.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <p id="data-error" role="alert" hidden>Die Daten konnten nicht geladen werden. Öffne die vollständigen Projektdateien erneut.</p>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></symbol>
+    <symbol id="printer" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17.5 11.5h.3"/></symbol>
+    <symbol id="copies" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v13h1"/></symbol>
+    <symbol id="club" viewBox="0 0 24 24"><path d="m9 8 3-3a5 5 0 0 1 7 7l-3 3m-1 1-3 3a5 5 0 1 1-7-7l3-3m1 6 6-6"/></symbol>
+    <symbol id="project" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="none" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="Volleyball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 12Q10 7 6 4m6 8q5 1 10-1m-10 1q-2 5-7 7M11 2q4 4 5 10M8 17q6 1 13-2M3 16q5-3 6-9"/></symbol>
+    <symbol id="Basketball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m5 5 14 14m0-14L5 19M11 2q1 10 11 11M2 11q10 1 11 11"/></symbol>
+    <symbol id="Fußball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m12 7 5 4-2 5H9l-2-5zM12 7V2m5 9 5-2M7 11 2 9m7 7-3 4m9-4 3 4"/></symbol>
+    <symbol id="Handball" viewBox="0 0 24 24"><circle cx="17" cy="4" r="2.5"/><path d="M20 9c-1 5-5 5-8 7l-5 5-5-5 4-4 1-5q.5-2 2 0l.5 4L13 9q2 0 1 2l-3 2"/></symbol>
+    <symbol id="Turnen" viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><path d="m2 5 10 5 10-5M12 10v5l-8 6m8-6 8 6"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <div class="brand">
+        <svg aria-hidden="true" viewBox="0 0 42 32"><path fill="currentColor" d="M0 30 14 2h7L7 30zm11 0L25 2h7L18 30zm11 0 8-16 9 16z"/></svg>
+        Automate Berlin
+      </div>
+      <button id="sources"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>Quellen &amp; Hinweise</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <div>
+        <h1>Schulsport in Mitte</h1>
+        <p>Wähle zwei Sportarten und eine Grundschule. So bereitest du deine Fragen für den Elternabend vor.</p>
+      </div>
+      <img src="sports.svg" alt="" width="370" height="174">
+    </div>
+    <noscript>Bitte aktiviere JavaScript, um den Vergleich lokal zu nutzen.</noscript>
+    <div class="workspace" hidden>
+      <div class="comparison">
+        <div class="section-title">
+          <h2>Schulen vergleichen</h2>
+          <span><svg class="icon" aria-hidden="true"><use href="#clock"/></svg>Berliner Daten vom <b class="provider"></b></span>
+        </div>
+        <div class="matrix">
+          <div class="matrix-head">
+            <span>Grundschule</span>
+            <label>
+              <svg class="icon" aria-hidden="true"><use/></svg>
+              <select aria-label="Erste Sportart"></select>
+              <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
+            </label>
+            <label>
+              <svg class="icon" aria-hidden="true"><use/></svg>
+              <select aria-label="Zweite Sportart"></select>
+              <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
+            </label>
+          </div>
+          <div id="rows" role="radiogroup" aria-label="Grundschule für die Anfrage"></div>
+        </div>
+        <p class="notice"><svg class="icon" aria-hidden="true"><use href="#info"/></svg>
+          <span>Ein Eintrag belegt weder eine laufende Kooperation noch die Teilnahme oder freie Plätze. Auch ohne Eintrag kann es Angebote geben.</span>
+        </p>
+      </div>
+
+      <section class="letter" aria-labelledby="letter-title">
+        <svg class="clip" viewBox="0 0 38 72" aria-hidden="true"><path d="M32 20V14a13 13 0 0 0-26 0v41a10 10 0 0 0 20 0V22a7 7 0 0 0-14 0v31"/></svg>
+        <h2 id="letter-title">Deine Anfrage</h2>
+        <div id="draft">
+          <h3 id="subject"></h3>
+          <p id="intro"></p>
+          <ol id="questions"></ol>
+          <p id="closing"></p>
+          <p id="basis"></p>
+        </div>
+        <div class="actions">
+          <button id="print"><svg class="icon" aria-hidden="true"><use href="#printer"/></svg>Drucken</button>
+          <button id="copy"><svg class="icon" aria-hidden="true"><use href="#copies"/></svg>Kopieren</button>
+        </div>
+        <p id="feedback" role="status"></p>
+      </section>
+
+      <section class="evidence" aria-labelledby="evidence-title">
+        <h2 id="evidence-title">Abgleich mit der Schule</h2>
+        <p id="profile"></p>
+        <div id="notes"></div>
+      </section>
+      <p class="sr" id="announcement" role="status"></p>
+    </div>
+  </main>
+
+  <footer class="wrap">
+    <span>Quellen geprüft am <span class="checked"></span></span>
+    <span>Funktioniert offline · Keine Datenspeicherung</span>
+  </footer>
+
+  <dialog aria-labelledby="sources-title">
+    <div class="dialog-head">
+      <h2 id="sources-title">Quellen &amp; Hinweise</h2>
+      <button id="close" aria-label="Schließen">×</button>
+    </div>
+    <h3>Berliner Sportkooperationen</h3>
+    <p>Die Senatsverwaltung für Bildung, Jugend und Familie führt Sportkooperationen an Berliner Schulen auf. Der Datenstand vom <span class="provider"></span> stammt aus einem früheren Schuljahr. Das Datum gilt für den Datensatz, nicht für einzelne Angebote.</p>
+    <p>Der Vergleich umfasst drei ausgewählte Grundschulen in Mitte. Die Schulnummer ordnet die Einträge zu.</p>
+    <dl>
+      <dt>Verein genannt</dt><dd>Ein Verein und die Sportart stehen zusammen im Berliner Eintrag.</dd>
+      <dt>Projekt</dt><dd>Berlin nennt „ALBA macht Schule“. Das Schulprogramm ordnet dem Projekt Basketball zu.</dd>
+      <dt>Kein Eintrag</dt><dd>In den geprüften Kooperationsfeldern ist dieser Sport nicht eindeutig zugeordnet.</dd>
+    </dl>
+    <h3>Schulen und Vereine</h3>
+    <p>Wir haben den AG-Plan am Arkonaplatz, das GutsMuths-Schulprogramm, die AG-Liste und Berichte der Hansa-Grundschule sowie Angaben von Viktoria Mitte und ALBA verglichen. Stand der Prüfung: <span class="checked"></span>.</p>
+    <p>Bitte kläre Termine, Anmeldung und Teilnahme mit der Schule. Die Anfrage wird nur lokal vorbereitet und nie versendet. Es werden keine Angaben zu Kindern benötigt.</p>
+    <a href="sources.html" target="_blank" rel="noopener noreferrer">Quellennachweis offline öffnen (neuer Tab)</a>
+  </dialog>
+</body>
+</html>

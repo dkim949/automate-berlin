@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 142" fill="none">
+  <circle cx="242" cy="79" r="55" fill="#ffca82"/>
+  <g stroke="#182d50" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+    <g fill="#fff">
+      <path d="M66 58h61c-1-8-7-10-13-9-5-17-28-15-30 2-8-3-15 0-18 7Z"/>
+      <path d="M274 63h48c-1-6-5-8-12-8-5-14-23-13-25 2-5-1-9 1-11 6Z"/>
+    </g>
+    <path d="M55 58h4m-1 6h25m232 4h13M142 29q4-1 7 4 2-5 7-5m-32-7q3-1 6 3 2-4 5-4"/>
+    <path fill="#d2e3ff" d="M90 128V84h28V72h23v56m-18-56v-7h13v7m5 56V83h56V70h14v58m48 0V83h26V72h18v56"/>
+    <path fill="#fff" d="M156 128V66h-2l14-23 13 23h-2v62m-11-85v-8m-11 31h22m-17 7v5m6-5v5m6-5v5"/>
+    <!-- Fernsehturm -->
+    <path d="M232 5v38m-2-29h4m-4 7h4m-5 6h6" stroke-width="2.4"/>
+    <path fill="white" d="m229 39-4 90h14l-4-90zm-1-5h8v8h-8z"/>
+    <circle cx="232" cy="52" r="13" fill="#a9c7f7"/>
+    <path fill="#fff" d="M219 49h26v6h-26z"/>
+    <path d="M225 49v6m7-6v6m7-6v6m-10 14h6m-3 4v38"/>
+    <path fill="#d2e3ff" d="M248 130V81l16-9 16 9v49m-31-49h31m-24 6v4m7-4v4m8-4v4m-15 7v4m7-4v4m8-4v4m-15 7v4m7-4v4m8-4v4"/>
+    <path fill="#fff" d="M303 129V85h28v44m-23-39h4v6h-4zm10 0h4v6h-4zm-10 13h4v6h-4zm10 0h4v6h-4z"/>
+    <!-- Viaduct and train -->
+    <path fill="#b9d1f6" d="M30 142v-31h200v31h-11c-2-30-52-30-53 0h-10c-1-30-52-30-53 0H93c-1-30-52-30-53 0Z"/>
+    <path fill="white" d="M27 109h207v7H27z"/>
+    <path fill="#285cc7" d="M44 106V88q0-5 5-5h73q5 0 5 5v18zm86 0V88q0-5 5-5h69q7 0 10 8l4 10q1 5-5 5z"/>
+    <path fill="white" d="M49 89h11v9H49zm16 0h10v17H65zm15 0h12v9H80zm17 0h10v17H97zm15 0h10v9h-10zm23 0h11v9h-11zm16 0h10v17h-10zm15 0h12v9h-12zm17 0h10v17h-10zm15 0h14l4 9h-18z"/>
+    <path d="M54 108h14m36 0h14m22 0h14m36 0h14" stroke-width="3"/>
+    <path fill="#88b3eb" d="M2 142q1-17 16-14c-2-16 20-20 23-5 17-5 22 11 19 19m211 0c-4-14 8-21 17-17 1-19 27-21 30-3 5-3 17 2 17 20"/>
+    <path fill="#a9c7f7" d="M338 130c-21-2-2-47 4-47 7 0 22 45 4 47Z"/>
+    <path d="M342 142v-37m0 14 6-7m-6 10-5-5M305 142v-15m0 9-6-5m-271 11v-13m0 9 6-7"/>
+  </g>
+</svg>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Kita-Fragen · Berlin-Mitte</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="sites.js"></script>
+  <script defer src="plan.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="print" viewBox="0 0 24 24">
+      <path d="M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6zM17.5 11.5h.5"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3v-.2"/>
+    </symbol>
+    <symbol id="flower" viewBox="0 0 32 32">
+      <path fill="#f29774" d="M11 8a5 5 0 1 1 10 0 5 5 0 1 1 5 9 5 5 0 1 1-6 8 5 5 0 1 1-9-1 5 5 0 1 1-5-8A5 5 0 1 1 11 8"/>
+      <circle cx="16" cy="16" r="5" fill="#823d2d"/>
+    </symbol>
+    <symbol id="blocks" viewBox="0 0 32 32">
+      <path d="M2 28V15L10 6l8 9v13" fill="#8d8dc9"/><path d="M15 28V17a7 7 0 0 1 14 0v11" fill="#b9b8e4"/>
+      <path d="M15 17h3v11h-3" fill="#555587"/>
+    </symbol>
+    <symbol id="sun" viewBox="0 0 32 32">
+      <path fill="#eaa72e" d="m16 0 3 6 6-3v7h7l-4 6 4 6h-7v7l-6-3-3 6-3-6-6 3v-7H0l4-6-4-6h7V3l6 3z"/>
+      <circle cx="16" cy="16" r="7" fill="#ffdb7c"/>
+    </symbol>
+  </svg>
+
+  <header>
+    <nav class="wrap" aria-label="Werkzeuge">
+      <div class="brand">
+        <svg width="37" height="36" viewBox="0 0 37 36" aria-hidden="true">
+          <circle cx="29" cy="8" r="7" fill="#f6bd43"/>
+          <path fill="#195549" d="M2 16 16 3l14 13v17H2z"/>
+          <path fill="#fffdf7" d="M11 34V23a5 5 0 0 1 10 0v11"/>
+        </svg>
+        Kita-Fragen
+      </div>
+      <span class="location">Berlin-Mitte</span>
+      <button id="about" aria-haspopup="dialog">
+        <svg class="icon" aria-hidden="true"><use href="#info"/></svg>Quellen<span> &amp; Stand</span>
+      </button>
+      <button id="print-sheet" class="primary" disabled>
+        <svg class="icon" aria-hidden="true"><use href="#print"/></svg><span>Fragezettel </span>Drucken
+      </button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>Was frage ich <em>wen?</em></h1>
+        <p>Wähle deine Kitas in Berlin-Mitte. Kläre gemeinsame Regeln einmal pro Träger und frage jede Kita einzeln nach Platz und Anmeldung.</p>
+        <a class="jump" href="#sheet">Zum Fragezettel ↓</a>
+      </div>
+      <img src="mitte.svg" width="460" height="170" alt="">
+    </div>
+
+    <noscript>Bitte aktiviere JavaScript, um deinen Fragezettel offline zu erstellen.</noscript>
+    <p id="error" role="alert" hidden>Die Kita-Daten lassen sich nicht eindeutig zuordnen. Bitte prüfe jede Kita einzeln im Kita-Navigator.</p>
+    <div class="workspace">
+      <section class="picker panel" aria-labelledby="pick-title">
+        <div class="row">
+          <h2 id="pick-title">Kitas auswählen</h2>
+          <button id="clear" class="link">Auswahl leeren</button>
+        </div>
+        <p class="meta" id="site-count">Kitas in Mitte · Stand 31.12.2025</p>
+        <p id="sample-error" role="status" hidden>Das Beispiel ist unvollständig. Wähle die vorhandenen Kitas einzeln.</p>
+        <div id="options"></div>
+        <button id="example" class="link">Beispielauswahl laden</button>
+      </section>
+
+      <section id="sheet" aria-labelledby="sheet-title" tabindex="-1">
+        <div class="sheet-head">
+          <div>
+            <h2 id="sheet-title">Dein Fragezettel</h2>
+            <p class="meta" id="summary" role="status"></p>
+          </div>
+          <label class="topic">Thema
+            <select id="topic">
+              <option value="settling">Eingewöhnung</option>
+              <option value="meals">Verpflegung</option>
+              <option value="parents">Mitbestimmung</option>
+            </select>
+          </label>
+        </div>
+        <p class="note"><svg class="icon" aria-hidden="true"><use href="#info"/></svg><span>Freie Plätze sind unbekannt. Auch beim selben Träger kann die Anmeldung je Kita anders sein.</span></p>
+        <p id="empty" class="panel" hidden>Wähle mindestens eine Kita aus, um die Fragen zu sehen.</p>
+        <div id="groups"></div>
+        <p class="help">Hake ab, was du geklärt hast. Ein Haken bedeutet keine Platzzusage. Änderst du die Auswahl bei einem Träger, öffnet sich seine Frage erneut.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="wrap">
+    <span>Standorte vom 31.12.2025 · Quellen geprüft am 12.12.2026</span>
+    <span class="privacy">Die Auswahl bleibt in diesem Tab. Keine Kinderdaten. Links brauchen Internet.</span>
+    <a href="https://kita-navigator.berlin.de/" rel="noopener noreferrer" target="_blank">Kita-Navigator Berlin ↗</a>
+  </footer>
+
+  <dialog id="sources" aria-labelledby="source-title">
+    <div class="row">
+      <h2 id="source-title">Quellen &amp; Stand</h2>
+      <button id="close" aria-label="Schließen" autofocus>×</button>
+    </div>
+    <p>Auswahl von neun öffentlich geförderten Kitas in Berlin-Mitte. Keine vollständige Liste. Zum Start sind drei Beispiele ausgewählt.</p>
+    <h3>Standorte und Träger</h3>
+    <p>Senatsverwaltung für Bildung, Jugend und Familie Berlin,
+      <a href="https://datenregister.berlin.de/api/3/action/package_show?id=kindertagesstatten-wfs-d03b94d2" target="_blank" rel="noopener noreferrer">Kindertagesstätten (WFS)</a>,
+      Stand 31.12.2025 · <a href="https://www.govdata.de/dl-de/zero-2-0" target="_blank" rel="noopener noreferrer">DL-DE-Zero 2.0</a>. Gruppiert nach Trägernummer. Namen und Adressen sind gekürzt.</p>
+    <p>Am 12.12.2026 mit den verlinkten Seiten von GFJ, Fröbel und Kindergärten City abgeglichen. Die Angaben können sich ändern. Die Fragen sind Vorschläge.</p>
+    <h3>Vor der Anfrage</h3>
+    <p>Prüfe die aktuellen Angaben im <a href="https://kita-navigator.berlin.de/" target="_blank" rel="noopener noreferrer">Kita-Navigator</a> und bei jeder Kita. Der Zettel verschickt keine Anfragen und nimmt keine Anmeldungen vor.</p>
+  </dialog>
+</body>
+</html>

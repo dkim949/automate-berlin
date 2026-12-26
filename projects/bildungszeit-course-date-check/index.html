@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>Bildungszeit-Check · Automate Berlin</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="listings.js"></script>
+  <script defer src="compare.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body spellcheck="false">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="gate" viewBox="0 0 32 32"><path d="M2 28h28M4 13h24M2 9h28M7 17v7m6-7v7m6-7v7m6-7v7M9 5h14m-7 0V2"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1Zm0 0v14"/></symbol>
+    <symbol id="offer" viewBox="0 0 24 24"><path d="M5 2h10l5 5v15H5zM14 2v6h6M9 12h7m-7 4h5"/></symbol>
+    <symbol id="city" viewBox="0 0 24 24"><path d="m2 8 10-6 10 6H2Zm3 4v6m4.5-6v6m5-6v6m4.5-6v6M2 22h20"/></symbol>
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18"/></symbol>
+    <symbol id="warning" viewBox="0 0 24 24"><path d="M10.3 4a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3ZM12 10v4m0 3v.2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v5m0-9v.1"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><svg aria-hidden="true"><use href="#gate"/></svg>Automate Berlin</div>
+      <span class="offline">Offline</span>
+      <button id="help"><svg aria-hidden="true"><use href="#book"/></svg>Quellen &amp; Hilfe</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>Bildungszeit-Check</h1>
+        <p>Steht dein Kurs mit genau diesen Terminen in der Berliner Liste?</p>
+      </div>
+      <img src="calendar.svg" alt="" width="216" height="124">
+    </div>
+    <noscript>Bitte aktiviere JavaScript für den lokalen Vergleich.</noscript>
+    <div class="panels">
+      <section class="panel" aria-labelledby="offer-heading">
+        <div class="heading">
+          <h2 id="offer-heading"><svg aria-hidden="true"><use href="#offer"/></svg>Kursangebot</h2>
+          <button id="reset-offer"><svg aria-hidden="true"><use href="#reset"/></svg><span>Leeren</span></button>
+        </div>
+        <div class="body">
+          <div class="notice" id="example">Fiktives Beispiel · Für eigene Angaben zuerst leeren.</div>
+          <label>Kurstitel<textarea id="ad-title" rows="1" placeholder="Titel laut Angebot" autocomplete="off"></textarea></label>
+          <label>Veranstalter<textarea id="ad-provider" rows="1" placeholder="Name der Organisation" autocomplete="off"></textarea></label>
+          <label>Zielgruppe<textarea id="ad-audience" rows="2" placeholder="Wie im Angebot angegeben, sonst leer lassen"></textarea></label>
+          <div class="pair">
+            <label>Kursbeginn<input id="ad-start" type="date"></label>
+            <label>Kursende<input id="ad-end" type="date"></label>
+          </div>
+          <details id="group">
+            <summary>Kursnummer oder Gruppe ergänzen</summary>
+            <p>Falls angegeben, ergänze die genaue Kennung. Die 10 Beispiele haben kein separates Gruppenfeld. Die Berliner Eintrags-ID ist keine Kursnummer.</p>
+            <label>Kennung im Angebot<input id="ad-group" autocomplete="off"></label>
+          </details>
+          <div class="actions">
+            <a class="primary" href="#result">Zum Vergleich <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+            <button id="demo">Beispiel laden</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="entry-heading">
+        <div class="heading">
+          <h2 id="entry-heading"><svg aria-hidden="true"><use href="#city"/></svg>Berliner Eintrag</h2>
+          <button id="custom">Selbst eintragen</button>
+        </div>
+        <div class="body">
+          <div id="sample">
+            <label>Auswahl aus 10 Einträgen <span id="as-of"></span>
+              <select id="listing"></select>
+            </label>
+            <dl>
+              <dt>Kurstitel</dt><dd id="ref-title"></dd>
+              <dt>Veranstalter</dt><dd id="ref-provider"></dd>
+              <dt>Zielgruppe</dt><dd id="ref-audience"></dd>
+            </dl>
+            <div class="dates">
+              <h3>Listenzeitraum <span>· Beginn und Ende</span></h3>
+              <p id="period"></p>
+              <p class="note">Ein Anerkennungszeitraum allein belegt keinen Kurstermin.</p>
+              <h3><svg aria-hidden="true"><use href="#calendar"/></svg>Ausdrückliche Kurstermine</h3>
+              <ul id="sessions"></ul>
+              <p id="more"></p>
+            </div>
+            <a class="external" id="source" target="_blank" rel="noopener noreferrer"></a>
+          </div>
+          <div id="manual" hidden>
+            <p>Übertrage einen <a href="https://www.berlin.de/sen/arbeit/weiterbildung/bildungszeit/suche/" target="_blank" rel="noopener noreferrer">Berliner Eintrag ↗</a> vollständig. Die ID steht in der Adresse hinter <code>/detail/</code>.</p>
+            <div class="pair">
+              <label>Eintrags-ID<input id="ref-id" inputmode="numeric" placeholder="z. B. 14669"></label>
+              <label>Abgerufen am<input id="ref-checked" type="date"></label>
+            </div>
+            <label>Kurstitel<textarea id="manual-title" rows="1"></textarea></label>
+            <label>Veranstalter<textarea id="manual-provider" rows="1"></textarea></label>
+            <label>Zielgruppe<textarea id="manual-audience" rows="2"></textarea></label>
+            <label>Kursnummer oder Gruppe <span>· falls angegeben</span><input id="entry-group" autocomplete="off"></label>
+            <div class="pair">
+              <label>Listenbeginn<input id="ref-start" type="date"></label>
+              <label>Listenende<input id="ref-end" type="date"></label>
+            </div>
+            <label>Terminliste <span>· ein Zeitraum je Zeile</span>
+              <textarea rows="3" id="ref-dates" placeholder="TT.MM.JJJJ – TT.MM.JJJJ" aria-describedby="hint"></textarea>
+            </label>
+            <p id="hint">Nur ausdrücklich genannte Termine übernehmen. Bei einem Tag dasselbe Datum zweimal angeben. Ohne Termin leer lassen.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+    <section id="result" tabindex="-1" aria-live="polite" aria-atomic="true">
+      <svg aria-hidden="true"><use id="status-icon" href="#info"/></svg>
+      <div>
+        <h2 id="verdict">Vergleich</h2>
+        <p id="reason"></p>
+        <ul id="checks"></ul>
+        <p id="next"></p>
+        <p id="stamp"></p>
+      </div>
+    </section>
+    <footer>
+      <p>Der Vergleich prüft weder deinen persönlichen Anspruch noch freie Plätze.</p>
+      <p>Nur öffentliche Kursangaben eingeben. Alles bleibt in diesem Tab.</p>
+    </footer>
+  </main>
+
+  <dialog id="guide" aria-labelledby="guide-title">
+    <button id="close" aria-label="Schließen">×</button>
+    <h2 id="guide-title">Quellen &amp; Hilfe</h2>
+    <h3>Ein Angebot, ein Eintrag, ein Kursblock</h3>
+    <p>Leere das Beispiel. Trage die öffentlichen Angaben des Anbieters ein. Wähle rechts den passenden Eintrag oder übertrage ihn aus der <a href="https://www.berlin.de/sen/arbeit/weiterbildung/bildungszeit/suche/" target="_blank" rel="noopener noreferrer">Berliner Suche ↗</a>. Die Links öffnen externe Seiten nur auf Wunsch.</p>
+    <p>Vergleiche bei mehreren Blöcken jeden einzeln. Ergänze Gruppen oder Kursnummern, falls angegeben. Kläre unterschiedliche Schreibweisen und fehlende Angaben beim Veranstalter. Bei Titel, Veranstalter und Zielgruppe zählen Großschreibung und zusätzliche Leerzeichen nicht. Kennungen müssen exakt übereinstimmen.</p>
+    <h3>Was zählt als Termin?</h3>
+    <p>Nur ein vollständiges Datumspaar in der Terminliste. „Beginn“ und „Ende“ können einen langen Anerkennungszeitraum umspannen. Auch der Hinweis auf weitere mögliche Termine bestätigt keinen konkreten Termin.</p>
+    <h3>Woher kommen die Daten?</h3>
+    <p>10 ausgewählte Einträge der Berliner Senatsverwaltung aus dem <a href="https://datenregister.berlin.de/api/3/action/package_show?id=simple_search_wwwberlindesenarbeitweiterbildungbildungszeitsuche" target="_blank" rel="noopener noreferrer">Datenregister ↗</a> (CC0), abgerufen am <span id="date-help"></span>. Die Auswahl wird offline nicht aktualisiert. Fehlende Einträge oder Termine bedeuten keine Ablehnung.</p>
+    <p>Prüfe vor der Buchung die aktuelle Liste und frage den Veranstalter nach dem Nachweis für genau diesen Kurs. Die Beispielanzeige ist erfunden.</p>
+  </dialog>
+</body>
+</html>

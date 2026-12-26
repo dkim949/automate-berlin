@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>OSZ Standortcheck · Berlin</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="directory.js"></script>
+  <script defer src="demo.js"></script>
+  <script defer src="check.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="35" height="36" viewBox="0 0 35 36" aria-hidden="true">
+        <path stroke="currentColor" stroke-width="3" d="M17 1v34"/>
+        <path fill="var(--blue)" d="M3 4h26l6 6-6 6H3zM31 19H6l-6 6 6 6h25z"/>
+        <path stroke="white" stroke-width="2" d="M9 10h16M10 25h15"/>
+      </svg>
+      OSZ Standortcheck
+    </div>
+    <button id="print" type="button" disabled>
+      <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path d="M5 7V2h10v5M5 14H2V7h16v7h-3M5 11h10v7H5z"/>
+      </svg>
+      Drucken
+    </button>
+  </header>
+  <main>
+    <div id="fiction" hidden>Frei erfundenes Beispiel · Keine echten Adressen</div>
+    <div class="intro">
+      <div>
+        <h1>Welcher Standort?</h1>
+        <p id="subtitle">Vergleiche Hauptstandort und Filiale an vier Berliner Schulen.</p>
+      </div>
+      <img src="skyline.svg" width="326" height="120" alt="">
+    </div>
+    <p id="fallback">Zum Vergleichen bitte JavaScript aktivieren und alle lokalen Dateien laden.
+      <a href="https://www.berlin.de/osz/osz-karte/">Zur Berliner OSZ-Karte</a>
+    </p>
+    <div id="tool" hidden>
+      <h2 id="print_title"></h2>
+      <div class="fields">
+        <label>Schule<select id="school" autocomplete="off"></select></label>
+        <label>Bildungsgang<select id="course" autocomplete="off"></select></label>
+      </div>
+      <section id="answer" aria-live="polite" aria-atomic="true">
+        <div>
+          <div class="status">
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="9"/>
+              <path id="symbol" d="M6 11l3 3 6-6"/>
+            </svg>
+            <span id="state"></span>
+          </div>
+          <h2 id="destination"></h2>
+          <p id="detail"></p>
+          <strong id="entrance" hidden></strong>
+        </div>
+        <div class="proof">
+          <p id="note"></p>
+          <a id="verify" target="_blank" rel="noopener noreferrer">Bei der Schule prüfen <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+      <section class="comparison">
+        <div class="heading">
+          <h2>Standorte im Vergleich</h2>
+          <span id="as_of"></span>
+        </div>
+        <div id="sites"></div>
+        <p class="hint" id="hint"></p>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <a id="map" href="https://www.berlin.de/osz/osz-karte/" target="_blank" rel="noopener noreferrer">Alle Schulen auf der Berliner OSZ-Karte ↗</a>
+    <a id="toggle" href="?demo">Fiktives Beispiel öffnen</a>
+  </footer>
+  <template id="site">
+    <article>
+      <div class="heading"><span class="role"></span><span class="id"></span></div>
+      <h3></h3>
+      <p></p>
+      <div class="listing"></div>
+    </article>
+  </template>
+</body>
+</html>

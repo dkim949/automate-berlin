@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 286 148" fill="none">
+  <defs>
+    <pattern id="grid" width="13" height="13" patternUnits="userSpaceOnUse">
+      <path d="M0 13V0H13" stroke="#9ab9ef" stroke-width="1.1"/>
+    </pattern>
+  </defs>
+  <path d="M47 98C9 46 72 3 143 19c49 11 104-31 114 24s-22 98-106 90C100 128 70 131 47 98" fill="url(#grid)"/>
+  <g stroke="#162d48" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="rotate(-8 126 80)">
+      <path d="M45 37Q83 24 126 42Q162 25 207 37L220 126Q167 116 132 134Q88 117 35 127Z" fill="#204fbf"/>
+      <path d="M49 32Q84 22 126 38Q163 22 204 32L213 118Q173 106 132 127Q95 107 42 119Z" fill="#bcd1f6"/>
+      <path d="M53 26Q91 18 126 35Q164 17 200 26L208 111Q165 101 132 122Q85 101 47 112Z" fill="#fffdf5"/>
+      <path d="M126 35L132 122"/>
+      <path d="M68 45q27-3 43 6m-44 7q22-3 45 6m-46 7q28-3 47 6M66 84q17-1 29 2m48-38q20-10 42-7m-41 19q17-8 43-7m-42 19q11-6 28-6" stroke="#91abd8" stroke-width="2"/>
+      <path d="M78 108v22l9-6 8 7v-22Z" fill="#fcb441"/>
+    </g>
+    <g transform="rotate(39 206 72)">
+      <rect x="196" y="12" width="19" height="92" rx="4" fill="#ffb940"/>
+      <path d="M196 24v-8q0-5 5-5h9q5 0 5 5v8Z" fill="#fa8a73"/>
+      <path d="M196 24h19v9h-19Z" fill="#f7fafb"/>
+      <path d="M196 102h19l-9.5 25Z" fill="#fff5da"/>
+      <path d="M202 118h7l-3.5 9Z" fill="#162d48"/>
+      <path d="M203 34v68"/>
+    </g>
+    <path d="M21 65H8m17-12-10-7m11 32-10 7m224 14q12-2 14-14 3 12 13 14-10 1-13 13-2-12-14-13Z" stroke="#204fbf"/>
+    <path d="M103 12h10m-5-5v10" stroke="#e29821"/>
+  </g>
+</svg>

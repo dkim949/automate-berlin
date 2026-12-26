@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Lost something in Berlin? · Automate Berlin</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="guide.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <strong class="brand">
+        <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+          <rect x="1" y="1" width="34" height="34" rx="10" fill="currentColor"/>
+          <path d="M9 26 17 10h2l8 16M14 21h9" fill="none" stroke="white" stroke-width="3.5"/>
+          <circle cx="18" cy="10" r="4" fill="white"/><circle cx="18" cy="10" r="2" fill="currentColor"/>
+        </svg>
+        Automate Berlin
+      </strong>
+      <div class="languages" role="group" aria-label="Language / Sprache">
+        <button type="button" lang="en" aria-label="English" aria-pressed="true">EN</button>
+        <button type="button" lang="de" aria-label="Deutsch" aria-pressed="false">DE</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <div>
+        <h1 data-text="title">Lost something in Berlin?</h1>
+        <p data-text="intro">Find the right lost property offices in one step.</p>
+      </div>
+      <img src="berlin.svg" alt="" width="360" height="142">
+    </div>
+    <p class="scope">
+      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/>
+      </svg>
+      <span data-text="scope">Everyday items only. For IDs, cards, suspected theft or urgent risks, get official help immediately.</span>
+    </p>
+    <p id="stale" data-text="stale" hidden></p>
+    <noscript>Enable JavaScript for the offline checklist. No report is sent.</noscript>
+
+    <div class="workspace" id="workspace" hidden>
+      <section aria-labelledby="question">
+        <h2 id="question" data-text="question"></h2>
+        <p id="instruction" data-text="instruction"></p>
+        <div id="places" role="group" aria-labelledby="question" aria-describedby="instruction">
+          <label>
+            <svg class="place-icon" viewBox="0 0 44 44" aria-hidden="true">
+              <path d="M5 38h34M11 38V7m0 3h21l5 5-5 5H11" class="light"/>
+              <path d="M16 15h13M11 23h18v9H11z" fill="white"/><path d="M16 27.5h8"/>
+            </svg>
+            <span><b></b><small></small></span><input type="checkbox" value="street" autocomplete="off">
+          </label>
+          <label>
+            <svg class="place-icon" viewBox="0 0 44 44" aria-hidden="true">
+              <path d="M11 32v5q0 3 5 1v-6m12 0v6q5 2 5-1v-5M8 16H5v6m31-6h3v6"/>
+              <rect x="9" y="6" width="26" height="28" rx="5" class="light"/>
+              <rect x="12" y="13" width="20" height="11" rx="2" fill="white"/>
+              <path d="M18 10h8M14 29h2m12 0h2M22 13v11"/>
+            </svg>
+            <span><b></b><small></small></span><input type="checkbox" value="bvg" autocomplete="off">
+          </label>
+          <label>
+            <svg class="place-icon" viewBox="0 0 44 44" aria-hidden="true">
+              <path d="m15 31-6 8m20-8 6 8M12 36h20"/>
+              <rect x="9" y="5" width="26" height="26" rx="7" class="light"/>
+              <rect x="12" y="11" width="20" height="10" rx="2" fill="white"/>
+              <path d="M19 8h6M22 11v10M14 26h1m14 0h1"/>
+            </svg>
+            <span><b></b><small></small></span><input type="checkbox" value="sbahn" autocomplete="off">
+          </label>
+          <label>
+            <svg class="place-icon" viewBox="0 0 44 44" aria-hidden="true">
+              <path d="M5 33h34M5 10h10q8 0 14 6l9 9q2 4-5 4H5" class="light"/>
+              <path d="M5 15h10q5 0 9 5H5m0 5h24M11 37h6m8 0h6"/>
+            </svg>
+            <span><b></b><small></small></span><input type="checkbox" value="db" autocomplete="off">
+          </label>
+        </div>
+        <a id="jump" href="#contacts" hidden><span data-text="jump"></span> ↓</a>
+        <details id="help">
+          <summary data-text="help"></summary>
+          <p data-text="transfer"></p>
+          <p data-text="station"></p>
+          <p data-text="other"></p>
+        </details>
+      </section>
+
+      <section class="ticket" id="contacts" tabindex="-1" aria-labelledby="heading">
+        <div class="ticket-head">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="4" width="16" height="18" rx="2"/><rect x="8" y="2" width="8" height="4" rx="1" fill="var(--blue)"/>
+            <path d="M8 11h8m-8 5h5"/>
+          </svg>
+          <h2 id="heading" data-text="heading"></h2>
+          <button type="button" id="reset" hidden>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg>
+            <span data-text="clear"></span>
+          </button>
+        </div>
+        <div id="blank">
+          <img src="backpack.svg" alt="" width="236" height="152">
+          <h3 data-text="empty"></h3>
+          <button type="button" id="example">
+            <span data-text="example"></span><span class="dot">·</span><strong data-text="sample"></strong> →
+          </button>
+        </div>
+        <div id="result" hidden>
+          <div id="notes"></div>
+          <ol id="list"></ol>
+          <aside id="follow-up" hidden>
+            <strong data-text="follow_heading"></strong>
+            <p></p>
+          </aside>
+        </div>
+        <p id="status" role="status" class="sr-only"></p>
+        <div class="ticket-foot">
+          <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+            <rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/>
+          </svg>
+          <span data-text="local"></span>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap">
+    <details>
+      <summary><span data-text="sources"></span><span class="date"><span data-text="checked"></span> <time></time></span></summary>
+      <p data-text="note"></p>
+      <div id="sources"></div>
+    </details>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,210 @@
+:root {
+  --ink: #162744;
+  --sub: #51637c;
+  --blue: #224fbd;
+  --line: #cdd7e3;
+  --paper: #f3f6fa;
+  --sky: #e4edff;
+  color: var(--ink);
+  background: var(--paper);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+* { box-sizing: border-box }
+body, h1, h2, h3, p, ol { margin: 0 }
+body { min-height: 100dvh }
+[hidden] { display: none !important }
+button, input { font: inherit; color: inherit; cursor: pointer }
+button { border: 0; padding: 0; background: transparent; min-height: 44px }
+a, summary { color: var(--blue); font-weight: 650; text-underline-offset: 3px }
+a { display: inline-flex; gap: .45em; align-items: center; min-height: 44px }
+a[target]::after { content: "↗"; font-size: 1.15em }
+summary { cursor: pointer; min-height: 44px; padding-block: 10px }
+summary:hover, a:hover { text-decoration: underline 2px }
+:focus-visible { outline: 3px solid #c26419; outline-offset: 4px }
+.wrap { width: min(1080px, 91%); margin-inline: auto }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.icon, .place-icon { flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round }
+.icon { width: 22px; height: 22px }
+header { background: white; border-bottom: 1px solid var(--line) }
+.bar, .brand, .languages, .hero, .scope, .ticket-head, #reset, .ticket-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bar { justify-content: space-between; min-height: 72px }
+.brand { font-size: 1.18rem; letter-spacing: -.04em }
+.brand svg { color: var(--blue) }
+.languages { gap: 4px; font-size: .88rem; font-weight: 700 }
+.languages button { position: relative; width: 46px; color: var(--sub); isolation: isolate }
+.languages button::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 5px 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+}
+.languages button:hover::after { border-color: var(--line) }
+.languages [aria-pressed=true] { color: var(--blue) }
+.languages [aria-pressed=true]::after { background: var(--sky) }
+.hero { justify-content: space-between; padding-top: 21px; gap: 0 }
+h1, h2, h3 { line-height: 1.2; text-wrap: balance }
+h1 { font-size: clamp(2.15rem, 4.65vw, 3.55rem); letter-spacing: -.057em; font-weight: 760 }
+.hero p { font-size: clamp(1.05rem, 1.8vw, 1.24rem); color: var(--sub); margin-top: 9px }
+.hero img { width: 33%; height: auto; align-self: flex-end }
+.scope { border-block: 1px solid var(--line); padding-block: 13px; font-size: .95rem }
+.scope svg { color: var(--blue) }
+#stale, noscript { display: block; padding: 12px; background: #ffedd5 }
+.workspace { display: grid; grid-template-columns: 1fr 1.06fr; gap: 5%; align-items: start; padding: 36px 0 32px }
+h2 { font-size: 1.45rem; letter-spacing: -.036em }
+#instruction { color: var(--sub); margin-top: 6px }
+#places { display: grid; gap: 10px; margin-block: 19px 9px }
+label {
+  display: grid;
+  grid-template-columns: 44px 1fr 24px;
+  align-items: center;
+  gap: 17px;
+  padding: 13px 20px 13px 16px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-height: 80px;
+  cursor: pointer;
+}
+label:hover { border-color: #8398bf }
+label:has(:checked) { background: #ecf2ff; border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue) }
+.place-icon { width: 44px; height: 44px; stroke-width: 2.2 }
+.light { fill: #b7d1ff }
+label b { font-size: 1.09rem; letter-spacing: -.02em }
+label small { display: block; font-size: .91rem; line-height: 1.4; color: var(--sub); margin-top: 2px }
+input { width: 23px; height: 23px; margin: 0; accent-color: var(--blue) }
+#jump { display: none }
+details { font-size: .94rem }
+details p { margin: 0 0 10px; max-width: 65ch; color: var(--sub) }
+.ticket {
+  --edge: 28px;
+  background: white;
+  border-radius: 17px;
+  box-shadow: 0 6px 21px #2137610d, 0 0 0 1px var(--line);
+}
+.ticket-head {
+  color: white;
+  background: var(--blue);
+  border-radius: 16px 16px 0 0;
+  min-height: 65px;
+  padding: 5px var(--edge);
+  gap: 12px;
+}
+.ticket-head .icon { width: 25px; height: 25px }
+.ticket-head h2 { font-size: 1.33rem }
+#reset { margin-left: auto; font-size: .9rem; gap: 5px; font-weight: 600 }
+#reset .icon { width: 18px; height: 18px }
+#reset:hover { text-decoration: underline }
+#reset:focus-visible { outline-color: white }
+#blank { padding: 35px 14px; text-align: center; min-height: 324px; align-content: center }
+#blank img { max-width: 100%; height: auto }
+h3 { font-size: 1.15rem; letter-spacing: -.026em }
+#blank h3 { margin: 12px 0 16px }
+#example {
+  border-radius: 8px;
+  color: var(--blue);
+  background: var(--sky);
+  padding: 10px 16px;
+  font-size: .92rem;
+}
+#example:hover { background: #d3e2ff }
+.dot { margin: 0 6px }
+#result { padding: 20px var(--edge) 18px }
+#notes p + p { margin-top: 9px }
+#notes p:first-child { font-weight: 620 }
+#list { list-style: none; padding: 0; counter-reset: step }
+#list li { counter-increment: step; position: relative; padding: 19px 0 4px 42px; border-block-start: 1px solid var(--line) }
+#list li:first-child { margin-top: 18px }
+#list li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 16px;
+  width: 30px;
+  line-height: 30px;
+  text-align: center;
+  font-weight: bold;
+  color: var(--blue);
+  background: var(--sky);
+  border-radius: 50%;
+}
+#list p { margin-top: 7px; color: var(--sub) }
+#follow-up { padding: 13px 15px; background: var(--paper); border-radius: 9px; font-size: .94rem }
+#follow-up p { margin-top: 4px }
+.ticket-foot {
+  position: relative;
+  padding: 17px var(--edge);
+  border-top: 2px dashed var(--line);
+  color: var(--sub);
+  font-size: .87rem;
+  justify-content: center;
+  min-height: 67px;
+}
+.ticket-foot::before, .ticket-foot::after {
+  content: "";
+  position: absolute;
+  top: -11px;
+  width: 10px;
+  height: 20px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-right: 0;
+  border-radius: 11px 0 0 11px;
+  right: -1px;
+}
+.ticket-foot::after { left: -1px; transform: rotate(180deg) }
+footer { border-top: 1px solid var(--line); padding: 10px 0 28px }
+footer summary { color: var(--sub) }
+.date { margin-left: 14px; font-weight: 450; font-size: .88rem }
+#sources { display: flex; flex-wrap: wrap; column-gap: 24px }
+@media (max-width: 960px) {
+  .wrap { width: 93% }
+  .hero { padding-top: 25px }
+  .hero > div { padding-bottom: 18px }
+  .workspace { gap: 3% }
+  label { padding: 11px; gap: 11px }
+  .ticket { --edge: 18px }
+}
+@media (max-width: 767px) {
+  .wrap { width: min(92%, 550px) }
+  .bar { min-height: 60px }
+  .brand { font-size: 1.05rem; gap: 7px }
+  .brand svg { width: 31px }
+  .hero { display: block; position: relative; padding-top: 21px }
+  .hero > div { padding-bottom: 14px }
+  h1 { width: 65%; font-size: clamp(1.86rem, 6vw, 2.2rem); line-height: 1.06; text-wrap: initial }
+  .hero img { position: absolute; right: 0; top: 23px; width: 34% }
+  .hero p { font-size: 1rem; margin-top: 12px }
+  .scope { font-size: .875rem; align-items: start; padding-block: 10px }
+  .workspace { grid-template-columns: 1fr; gap: 18px; padding: 23px 0 }
+  h2 { font-size: 1.25rem }
+  #instruction { font-size: .94rem }
+  #places { margin-block: 14px 5px; gap: 8px }
+  label { grid-template-columns: 36px 1fr 23px; min-height: 70px; padding: 9px 13px }
+  .place-icon { width: 36px }
+  label b { font-size: 1rem }
+  label small { font-size: .86rem }
+  #jump { display: inline-flex; float: right; font-size: .91rem }
+  #help p { clear: both }
+  .ticket-head { gap: 8px; min-height: 58px }
+  .ticket-head h2 { font-size: 1.14rem }
+  .ticket-head .icon { width: 20px }
+  #blank { padding-block: 20px; min-height: unset }
+  #blank img { width: 165px }
+  #list li { padding-left: 36px }
+  #list li::before { width: 26px; line-height: 26px; top: 17px }
+  .ticket-foot { padding-inline: 21px }
+  .date { margin-left: 6px; font-size: .8rem }
+}
+@media (max-width: 379px) {
+  .hero img { display: none }
+  h1 { width: 100% }
+  #reset .icon { display: none }
+  .ticket { --edge: 14px }
+  #jump { float: none }
+}

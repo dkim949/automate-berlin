@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Cool rooms in Berlin · Automate Berlin</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="venues.js"></script>
+  <script defer src="compare.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></symbol>
+    <symbol id="time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></symbol>
+    <symbol id="unknown" viewBox="0 0 24 24"><path d="M8 9a4 4 0 1 1 6 3.5q-2 1-2 3M12 19v.2"/></symbol>
+    <symbol id="limited" viewBox="0 0 24 24"><path d="M12 5v9m0 4v.5"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  </svg>
+  <header class="wrap">
+    <div class="brand">
+      <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" fill="#115f61" rx="10"/>
+        <path d="M7 14 18 7l11 7M7 21l11-7 11 7M7 28l11-7 11 7" fill="none" stroke="#dcf6e5" stroke-width="3"/>
+      </svg>Automate Berlin
+    </div>
+    <button id="about"><svg class="icon"><use href="#info"/></svg>Sources &amp; limits</button>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <h1>Cool rooms in Berlin</h1>
+        <p>Compare opening hours for your whole stay. Check wheelchair access from the entrance to the room.</p>
+      </div>
+      <img src="berlin.svg" alt="" width="460" height="164">
+    </section>
+    <noscript>Enable JavaScript to compare rooms offline.</noscript>
+    <section id="planner" aria-label="Plan your stay">
+      <div class="plan-title">
+        <h2>Plan your stay</h2>
+        <span>Berlin local time</span>
+      </div>
+      <label class="date">Visit date<input id="date" type="date" required></label>
+      <label>Arrival<input id="start" type="time" value="14:00" required></label>
+      <label>Departure<input id="end" type="time" value="17:00" required></label>
+      <div class="duration"><svg class="icon"><use href="#time"/></svg><output id="duration" for="start end"></output></div>
+    </section>
+    <p id="error" role="alert" hidden></p>
+
+    <section id="results" aria-labelledby="heading" hidden>
+      <div id="day_notice" hidden></div>
+      <div class="toolbar">
+        <h2 id="heading" tabindex="-1">Room comparison</h2>
+        <div class="filters" role="group" aria-label="Filter results">
+          <button data-filter="all" aria-pressed="true">All rooms <span></span></button>
+          <button data-filter="full" aria-pressed="false">Full time span <span></span></button>
+          <button data-filter="checked" aria-pressed="false">My checks <span></span></button>
+        </div>
+      </div>
+      <p class="notice"><svg class="icon"><use href="#info"/></svg>
+        <span><strong>Reference only · <span id="updated"></span>.</strong> Listed hours have expired. Use <strong>Review</strong> to check current hours, wheelchair entry and the indoor route.</span>
+      </p>
+      <div class="summary">
+        <p id="summary" role="status"></p>
+        <div class="legend"><span>Opening hours</span><span>Your stay</span></div>
+      </div>
+      <div class="list">
+        <div class="columns" aria-hidden="true">
+          <span>Room &amp; address</span><span id="scale"></span><span>Wheelchair entry</span><span>Indoor route</span><span></span>
+        </div>
+        <div id="rooms"></div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span>8 selected listings from Berlin’s Kühle Räume</span>
+    <span>Works offline · Checks stay in this tab until reload</span>
+  </footer>
+
+  <dialog id="sources" aria-labelledby="source_title">
+    <button class="dismiss" aria-label="Close" autofocus><svg class="icon"><use href="#close"/></svg></button>
+    <h2 id="source_title">Sources &amp; limits</h2>
+    <p>Eight examples from Berlin’s <a href="https://datenregister.berlin.de/api/3/action/package_show?id=kuhle-raume-hitzeschutz-wfs-89e7079b" target="_blank" rel="noreferrer">Kühle Räume data</a> (DL-DE Zero 2.0). <span id="source_dates"></span> A download does not renew individual hours.</p>
+      <p><strong>Full time span</strong> compares hours only. Stripes flag conflicting sources. A gap of even one minute breaks coverage. Different rooms cannot be combined.</p>
+    <p>The <a href="https://www.berlin.de/tourismus/infos/1887651-1721039-feiertage-schulferien.html" target="_blank" rel="noreferrer">Berlin calendar</a> covers public holidays and summer breaks in 2026–27. Some rooms open only during heat warnings. Unlisted closures and changes are possible.</p>
+    <p><strong>Wheelchair entry</strong> uses the city’s access label. None of these listings documents the whole indoor route to a specific cool room. Check lifts and any step-free alternative with the venue.</p>
+    <p><strong>Fits your checks</strong> requires a date-specific source, continuous hours, confirmed entry and indoor route. The check is valid for seven calendar days including the day checked. A listed closure, summer cutoff or negative access label can still block a match.</p>
+    <p>Recheck with the district and venue before travelling. No live availability, seats, room temperature or lift status. Links open online in a new tab only when selected.</p>
+  </dialog>
+
+  <dialog id="review" aria-labelledby="venue_title">
+    <button class="dismiss" aria-label="Close" autofocus><svg class="icon"><use href="#close"/></svg></button>
+    <h2 id="venue_title"></h2>
+    <p id="address"></p>
+    <div class="evidence">
+      <strong id="reference"></strong>
+      <p id="access"></p>
+      <p id="note"></p>
+      <div id="links"></div>
+    </div>
+    <form id="manual" autocomplete="off">
+      <h3>Your check for <span id="visit"></span></h3>
+      <p>Recheck with the district and venue. Only select Yes for documented wheelchair access. Leave the indoor route unknown unless the source covers the path to this specific room.</p>
+      <div class="pair">
+        <label>Source
+          <select name="source" required>
+            <option value="">Choose source</option>
+            <option value="venue">Venue page</option>
+            <option value="district">District page</option>
+            <option value="notice">Posted notice</option>
+          </select>
+        </label>
+        <label>Checked on<input name="reviewed" type="date" required></label>
+        <label>Room opens<input name="open" type="time" required></label>
+        <label>Room closes<input name="close" type="time" required></label>
+      </div>
+      <label class="box"><input type="checkbox" name="split">There is a second opening period</label>
+      <div class="pair" id="second" hidden>
+        <label>Reopens<input name="reopen" type="time"></label>
+        <label>Closes again<input name="reclose" type="time"></label>
+      </div>
+      <div class="pair">
+        <label>Wheelchair entry<select name="entry"></select></label>
+        <label>Route to cool room<select name="route"></select></label>
+      </div>
+      <label class="box"><input name="confirmed" type="checkbox">I checked that cooling is active for this date, including holiday hours, closures and any heat-warning conditions.</label>
+      <p id="manual_error" role="alert" hidden></p>
+      <div class="actions">
+        <button id="clear" type="button" hidden>Clear check</button>
+        <button class="primary" type="submit">Apply check <svg class="icon"><use href="#arrow"/></svg></button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

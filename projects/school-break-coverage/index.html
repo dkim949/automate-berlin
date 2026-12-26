@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Ferienplan · Berlin 2026/27</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="coverage.js"></script>
+  <script defer src="demo.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v13h1"/></symbol>
+    <symbol id="print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/></symbol>
+    <symbol id="upload" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 15V3m-5 5 5-5 5 5"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap top">
+      <div class="brand">
+        <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="2" y="4" width="28" height="26" fill="currentColor" rx="6"/>
+          <path d="M9 2v5m14-5v5" stroke="#ffac46" stroke-width="4" stroke-linecap="round"/>
+          <path d="m9 18 5 5 9-10" fill="none" stroke="#fff" stroke-width="3"/>
+        </svg>
+        Ferienplan
+      </div>
+      <span class="local"><svg class="icon" aria-hidden="true"><use href="#lock"/></svg> Nur lokal im Browser</span>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <p class="eyebrow">Berlin &nbsp; / &nbsp; Schuljahr 2026/27</p>
+        <h1>Wer übernimmt wann?</h1>
+        <p>Findet die Ferientage, an denen euch noch Betreuung fehlt.</p>
+      </div>
+      <img src="berlin.svg" alt="" width="318" height="130">
+    </div>
+    <noscript>Bitte JavaScript aktivieren, um den Plan zu berechnen.</noscript>
+    <section class="source" aria-label="Ferienkalender">
+      <div>
+        <strong id="source_title">Beispiel mit erfundenen Daten</strong>
+        <p id="source_help">Für euren Plan die Berlin-CSV herunterladen und hier einlesen. Das ersetzt das Beispiel.</p>
+      </div>
+      <div class="actions">
+        <a href="https://www.berlin.de/sen/bildung/service/daten/berliner-schulferien.csv" target="_blank" rel="noopener">Berlin-CSV laden ↗</a>
+        <input id="file" type="file" accept=".csv,text/csv" hidden>
+        <button id="import" class="primary"><svg class="icon" aria-hidden="true"><use href="#upload"/></svg>CSV einlesen</button>
+      </div>
+    </section>
+    <p id="file_error" class="error" role="alert"></p>
+    <div class="columns">
+      <section class="panel input">
+        <h2>Betreuung eintragen</h2>
+        <p>Tragt nur fest zugesagte, ganze Tage ein. Der erste und letzte Tag zählen mit.</p>
+        <div class="entry">
+          <label for="a"><span class="badge a">A</span>Person A</label>
+          <textarea id="a" rows="3" placeholder="12.04.2027 – 14.04.2027" autocomplete="off" spellcheck="false" aria-describedby="hint error_a"></textarea>
+          <p id="error_a" role="alert" class="error"></p>
+        </div>
+        <div class="entry">
+          <label for="b"><span class="badge b">B</span>Person B</label>
+          <textarea id="b" rows="3" placeholder="15.04.2027, 16.04.2027" autocomplete="off" spellcheck="false" aria-describedby="hint error_b"></textarea>
+          <p id="error_b" role="alert" class="error"></p>
+        </div>
+        <p class="small" id="hint">TT.MM.JJJJ für einzelne Tage, mit „–“ für Zeiträume. Einträge mit Komma oder Zeilenumbruch trennen. Leere Felder zählen als keine Zusage.</p>
+        <details>
+          <summary id="periods"></summary>
+          <ul id="windows"></ul>
+        </details>
+      </section>
+      <section class="panel output" aria-label="Ergebnis">
+        <div class="result_header">
+          <h2 id="count" aria-live="polite"></h2>
+          <div class="actions">
+            <button id="copy_button"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg>Kopieren</button>
+            <button id="print_button"><svg class="icon" aria-hidden="true"><use href="#print"/></svg>Drucken</button>
+          </div>
+        </div>
+        <div id="result">
+          <p id="explanation"></p>
+          <p id="copy_status" class="small" role="status"></p>
+          <textarea id="fallback" hidden readonly rows="6" aria-label="Liste zum Kopieren"></textarea>
+          <div id="progress" aria-hidden="true"></div>
+          <div id="legend"></div>
+          <p class="small" id="overlap"></p>
+          <p class="small" id="ignored"></p>
+          <div class="list_heading">
+            <h3>Offene Tage</h3>
+            <span>Zuweisen</span>
+          </div>
+          <ul id="gaps"></ul>
+          <p id="complete" hidden>Alle erfassten Ferientage von Montag bis Freitag sind zugeteilt. Prüft noch die Termine eurer Schule.</p>
+          <p class="small" id="rules"></p>
+        </div>
+      </section>
+    </div>
+    <aside>
+      <strong>Bitte mit der Schule abgleichen.</strong> Schulinterne Termine und religiöse Ausnahmen fehlen.
+      Feiertage innerhalb der Ferien zählen bei Mo–Fr mit. Der Plan bucht keine Betreuung.
+      <a href="https://www.berlin.de/sen/bjf/service/kalender/ferien/termine/" target="_blank" rel="noopener">Ferien und Ausnahmen ↗</a>
+    </aside>
+    <footer>
+      <p>Quelle für den CSV-Import · Senatsverwaltung für Bildung, Jugend und Familie ·
+        <a href="https://datenregister.berlin.de/api/3/action/package_show?id=schulferienkalender-1736422" target="_blank" rel="noopener">Schulferienkalender</a>
+        · <a href="https://opendefinition.org/licenses/cc-by/" target="_blank" rel="noopener">CC BY</a> (Version offen) · Datumsabgleich vom 12.12.2026</p>
+      <p>Die Eingaben bleiben im Tab und gehen beim Neuladen verloren.</p>
+    </footer>
+  </main>
+  <div id="paper"></div>
+</body>
+</html>

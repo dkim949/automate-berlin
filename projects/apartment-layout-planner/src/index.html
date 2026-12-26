@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Apartment Layout Planner · Automate Berlin</title>
+  <style>/*CSS*/</style>
+</head>
+<body>
+  <header>
+    <div class="brand"><svg viewBox="0 0 32 32" width="34" height="34"><rect width="32" height="32" rx="9" fill="#166653"/><path d="M7 25V7H25V25H7ZM7 17H16V7M16 25V21M20 17H25" stroke="#fff" fill="none" stroke-width="2.1"/></svg><strong>Apartment<span> Planner</span></strong></div>
+    <div id="actions"></div>
+    <nav id="modes" class="tabs"></nav>
+    <div id="commands"></div>
+    <select id="lang" aria-label="Language"><option value="ko">한국어</option><option value="en">English</option><option value="de">Deutsch</option></select>
+  </header>
+  <main>
+    <aside id="left">
+      <nav id="left-nav" class="panel-nav"></nav>
+      <section id="library">
+        <div class="search"><input type="search" id="query" autocomplete="off"></div>
+        <div id="groups"></div>
+        <div id="photo-strip" hidden></div>
+        <div id="catalog"></div>
+        <div id="create-button"></div>
+      </section>
+      <section id="references" hidden></section>
+    </aside>
+    <section id="stage">
+      <svg id="plan" tabindex="0" aria-label="2D"></svg>
+      <canvas id="model" tabindex="0" aria-label="3D" hidden></canvas>
+      <div class="float" id="tools"></div>
+      <div class="float" id="zoom"></div>
+      <div id="hint"></div>
+      <div id="toast" role="status" hidden></div>
+      <div id="mobile"></div>
+      <footer><span id="summary"></span><span id="position"></span><span id="offline"></span></footer>
+    </section>
+    <aside id="right">
+      <nav id="right-nav" class="panel-nav"></nav>
+      <section id="inspector"></section>
+    </aside>
+    <button id="shade" data-action="close" aria-label="Close"></button>
+  </main>
+  <dialog id="gallery" aria-labelledby="gallery-title"></dialog>
+  <dialog id="dialog"></dialog>
+  <input id="import" type="file" accept=".json,application/json" hidden>
+  <script>/*JS*/</script>
+</body></html>

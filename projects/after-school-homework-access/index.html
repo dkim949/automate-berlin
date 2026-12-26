@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="x-dns-prefetch-control" content="off">
+  <meta name="referrer" content="no-referrer">
+  <title>Hausaufgabenhilfe in Lichtenberg · Automate Berlin</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="checklist.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+    <symbol id="compare" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="16" rx="1"/><path d="M3 9h7m4 0h7"/></symbol>
+    <symbol id="speech" viewBox="0 0 24 24"><path d="M5 4h14q2 0 2 2v10q0 2-2 2H9l-6 4V6q0-2 2-2Z"/><path d="M7 9h10M7 13h6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10q0 5-8 12-8-7-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><svg aria-hidden="true"><use href="#book"/></svg>Automate Berlin</div>
+      <button id="sources" class="plain"><svg aria-hidden="true"><use href="#book"/></svg>Quellen &amp; Stand</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <div>
+        <div class="place"><svg aria-hidden="true"><use href="#pin"/></svg>Berlin · Lichtenberg</div>
+        <h1>Hausaufgabenhilfe</h1>
+        <p>Wähle eine Anlaufstelle und trage nur bestätigte Antworten ein. <br>Vergleiche, wo Lernzeit und Zugang für dich passen.</p>
+      </div>
+      <img src="notebook.svg" width="286" height="148" alt="">
+    </div>
+
+    <noscript>Bitte aktiviere JavaScript für den lokalen Vergleich.</noscript>
+    <div class="workspace">
+      <section aria-labelledby="list-title">
+        <h2 id="list-title">Anlaufstellen <span id="count"></span></h2>
+        <div id="leads"></div>
+        <button id="compare-all" class="secondary"><svg aria-hidden="true"><use href="#compare"/></svg>Alle vergleichen</button>
+      </section>
+      <section id="worksheet" aria-labelledby="name">
+        <div class="row heading">
+          <h2 id="name"></h2>
+          <button id="source-link" class="plain">Quellen ansehen</button>
+        </div>
+        <div id="note">
+          <p id="eligibility"></p>
+          <p id="access"></p>
+        </div>
+        <div class="row answers-heading">
+          <h3>Deine Antworten</h3>
+          <span id="progress" role="status"></span>
+        </div>
+        <div id="checks"></div>
+        <div class="row actions">
+          <span id="next"></span>
+          <button id="questions" class="primary"><svg aria-hidden="true"><use href="#speech"/></svg><span id="action-label">Fragen anzeigen</span></button>
+        </div>
+      </section>
+    </div>
+    <footer>
+      <span>Quellen geprüft am <time datetime="2026-12-12">12.12.2026</time> · Keine Live-Auskunft</span>
+      <span>Antworten bleiben in diesem Tab und verfallen beim Neuladen.</span>
+    </footer>
+  </main>
+  <dialog aria-labelledby="dialog-title">
+    <div class="row">
+      <h2 id="dialog-title"></h2>
+      <button class="plain" id="close-dialog" aria-label="Schließen" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
+    <div id="content"></div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="x-dns-prefetch-control" content="off">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+  <title>Laterne defekt? · Automate Berlin</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="draft.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <div class="wrap">
+      <div class="brand">
+        <svg aria-hidden="true" viewBox="0 0 36 36" width="36" height="36">
+          <rect width="36" height="36" rx="10" fill="#ffce47"/>
+          <path fill="currentColor" d="M5 26 14 8h4l9 18h-6l-5-11-5 11Zm17-17h8v4h-6Zm4 7h5v4h-3Z"/>
+        </svg>
+        Automate Berlin
+      </div>
+      <span class="privacy">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>
+        Nur lokal · Kein Versand
+      </span>
+    </div>
+  </header>
+  <main>
+    <div class="hero">
+      <div class="wrap">
+        <div>
+          <h1>Laterne defekt?</h1>
+          <p>Prüfe die Nummer am Mast und bereite deine Meldung für die Berliner Straßenbeleuchtung vor.</p>
+        </div>
+        <img src="berlin.svg" width="500" height="192" alt="">
+      </div>
+    </div>
+    <noscript>Bitte aktiviere JavaScript, um den Entwurf auf deinem Gerät zu erstellen.</noscript>
+    <div class="wrap workspace">
+      <div class="fields">
+        <section>
+          <h2><span class="step">1</span>Standort der Laterne</h2>
+          <div class="pair">
+            <label>Straße
+              <input id="street" autocomplete="off" spellcheck="false" placeholder="Straßenname" maxlength="90">
+            </label>
+            <label>Ortsteil
+              <input id="district" autocomplete="off" spellcheck="false" placeholder="z. B. Buckow" maxlength="60">
+            </label>
+          </div>
+          <label>Hausnummer oder Orientierungspunkt
+            <input id="detail" autocomplete="off" spellcheck="false" placeholder="z. B. gegenüber der Haltestelle" maxlength="120">
+          </label>
+          <p class="hint">Nur den öffentlichen Standort angeben. Keine persönlichen Daten.</p>
+        </section>
+
+        <section>
+          <h2><span class="step">2</span>Nummer prüfen</h2>
+          <fieldset>
+            <legend>Wo hast du die Nummer abgelesen?</legend>
+            <div class="choices">
+              <label>
+                <input type="radio" name="source" value="pole" autocomplete="off">
+                <svg aria-hidden="true" viewBox="0 0 64 54">
+                  <path fill="#ffe393" d="M39 10h10l10 27H30Z"/>
+                  <path d="M42 14v4m-7-5-3 4m17-4 3 4M6 48h51" class="thin"/>
+                  <path class="line" d="M18 48V15c0-6 4-9 10-9h16M15 47v-8h6v8"/>
+                  <path fill="currentColor" d="M33 10c0-5 4-7 10-7s10 2 10 7Z"/>
+                  <rect fill="#ffcd43" x="11" y="21" width="14" height="10" rx="2" class="thin"/>
+                  <path d="M15 25h6m-6 3h3" class="thin"/>
+                </svg>
+                Am Lichtmast
+              </label>
+              <label>
+                <input type="radio" name="source" value="cabinet" autocomplete="off">
+                <svg aria-hidden="true" viewBox="0 0 64 54">
+                  <path d="M7 48h51" class="thin"/>
+                  <path fill="#dbe4e6" d="M14 12h36v35H14Zm-2-5h40v6H12Z" class="line"/>
+                  <path fill="#fff" d="M15 14h25v28H15Z"/>
+                  <path d="M41 14v28m-5-14v4M15 42h34" class="thin"/>
+                  <rect fill="#ffcd43" x="19" y="19" width="13" height="9" rx="1" class="thin"/>
+                  <path d="M22 23h7m-7 2h3" class="thin"/>
+                </svg>
+                Am Schaltkasten
+              </label>
+              <label>
+                <input type="radio" name="source" value="unsure" autocomplete="off">
+                <svg aria-hidden="true" viewBox="0 0 64 54">
+                  <circle cx="32" cy="27" r="20" fill="#fff3cd" class="line"/>
+                  <path d="M25 21a7 7 0 1 1 11 6q-4 2-4 5" class="line"/>
+                  <circle cx="32" cy="39" r="2" fill="currentColor"/>
+                </svg>
+                Keine oder unklar
+              </label>
+            </div>
+          </fieldset>
+          <div id="number_entry" hidden>
+            <label>Nummer am Mast
+              <input id="number" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="1–4 Ziffern" aria-describedby="coverage">
+            </label>
+            <p class="hint" id="coverage">Lokaler Vergleich mit sechs Masten in der Rudower Straße, Berlin-Buckow. Datenstand 30.09.2026.</p>
+          </div>
+          <div role="status" id="match"></div>
+          <label class="confirmation" id="confirmation" hidden>
+            <input id="confirmed" type="checkbox" autocomplete="off">
+            <span id="confirm_text"></span>
+          </label>
+        </section>
+
+        <section>
+          <h2><span class="step">3</span>Art der Störung</h2>
+          <label for="fault" class="sr">Was hast du beobachtet?</label>
+          <select id="fault" autocomplete="off">
+            <option value="">Was hast du beobachtet?</option>
+            <option value="dark">Nachts aus</option>
+            <option value="flicker">Licht flackert</option>
+            <option value="daylight">Tagsüber an</option>
+            <option value="damaged">Laterne beschädigt</option>
+          </select>
+          <button type="button" class="jump" id="jump">Zum Entwurf ↓</button>
+        </section>
+      </div>
+      <aside aria-label="Meldung vorbereiten">
+        <div class="draft">
+          <div class="draft_title">
+            <h2 tabindex="-1" id="draft_title">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M14 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-9M9 15l1-4L19 2l3 3-9 9Z"/></svg>
+              Dein Entwurf
+            </h2>
+            <button type="button" id="reset">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg>
+              Neu starten
+            </button>
+          </div>
+          <div class="paper" id="paper">
+            <div>Standort<span id="place">Noch offen</span></div>
+            <div id="number_line">Nummer am Lichtmast<span id="reference">Noch ungeprüft</span></div>
+            <div>Störung<span id="problem">Noch offen</span></div>
+          </div>
+          <p id="status" role="status"></p>
+          <button type="button" id="select_text" disabled>
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="14" rx="2"/><path d="M15 5V4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2"/></svg>
+            Text markieren
+          </button>
+        </div>
+        <div class="handoff">
+          <h2>So meldest du die Störung</h2>
+          <p>Wähle bei Service Berlin „Jetzt online erledigen“. Suche die Laterne auf der Karte von stoerung24.</p>
+          <p>Gelb, Blau oder Rot bedeutet, dass die Störung schon bekannt ist. Bei Grün prüfe den Standort und übertrage deine Angaben selbst.</p>
+          <a href="https://service.berlin.de/dienstleistung/326527/" target="_blank" rel="noopener noreferrer">
+            Service Berlin öffnen
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6L9 15m0-10H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>
+          </a>
+          <p class="hint">Externe Seite · Öffnet ohne deine Eingaben</p>
+        </div>
+      </aside>
+    </div>
+    <details class="wrap">
+      <summary>Daten, Grenzen und Datenschutz</summary>
+      <p>Unabhängige Hilfe für Berliner Straßenlaternen. Für einen Schaltkasten selbst ist dieser Entwurf ungeeignet. Schau nur aus sicherer Entfernung und berühre nichts.</p>
+      <p>Der Auszug aus „Öffentliche Beleuchtung“ der Berliner Senatsverwaltung (DL-DE-Zero 2.0) umfasst nur sechs Einträge in Buckow, Stand 30.09.2026. Abgerufen am 12.12.2026. Nummern können sich wiederholen. Die Beschriftung vor Ort und der aktuelle Zustand sind ungeprüft.</p>
+      <p>Service Berlin bittet nach Möglichkeit um die Mastnummer. Bei Unsicherheit genügt für den Entwurf eine Beschreibung mit Ort und Störung. Hinweise zur Karte nach Stromnetz Berlin, geprüft am 12.12.2026. Quellen und Links stehen in der beiliegenden README.md.</p>
+      <p>Die Eingaben bleiben in dieser Seite. „Neu starten“ leert die Felder. Markieren kopiert nichts. Wenn du selbst kopierst, kann dein Gerät die Zwischenablage synchronisieren.</p>
+    </details>
+  </main>
+</body>
+</html>

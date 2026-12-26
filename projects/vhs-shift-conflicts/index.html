@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>VHS-Schichtcheck · Automate Berlin</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="check.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap line">
+      <div class="brand">
+        <svg viewBox="0 0 42 36" width="38" height="34" aria-hidden="true">
+          <path fill="#174c42" d="M0 30 14 4h11L11 30zm15 0L29 4h11L26 30z"/>
+          <path fill="#e88050" d="M14 4h11l14 26H28z"/>
+        </svg>
+        Automate Berlin
+      </div>
+      <span class="local">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
+        Nur im Browser
+      </span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Passt der VHS-Kurs in meinen Schichtplan?</h1>
+    <p class="intro">Vergleiche deine Schichten mit einzelnen Kursterminen. Du siehst sofort, wann sie sich zum ersten Mal überschneiden.</p>
+    <noscript>Ohne JavaScript ist kein Abgleich möglich. Das Ergebnis ist unbekannt.</noscript>
+
+    <section class="course panel" aria-label="Kursauswahl">
+      <div class="line">
+        <div class="course-title">
+          <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
+            <rect width="48" height="48" rx="12" fill="#d9eae1"/>
+            <g stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round">
+              <rect x="12" y="14" width="24" height="22" rx="3"/>
+              <path d="M12 21h24m-18-9v5m12-5v5M18 26h3m5 0h3m-11 5h3"/>
+            </g>
+            <rect x="25" y="29" width="6" height="5" rx="1" fill="#bf572f"/>
+          </svg>
+          <div>
+            <p class="eyebrow" id="provider">VHS Spandau · Sp4.236.W8</p>
+            <h2 id="course-name">Deutsch Alphabetisierung Modul W8</h2>
+          </div>
+        </div>
+        <div id="course-info">
+          <b>25. Jan. – 25. Feb. 2027</b>
+          <span>20 Termine · 08:30–12:35 Uhr</span>
+        </div>
+        <button id="change-course" class="outline" type="button" aria-controls="custom" aria-expanded="false">Eigene Termine einfügen</button>
+      </div>
+      <div id="custom" hidden>
+        <label>Kurstermine aus der VHS-Kursseite
+          <textarea id="meetings" spellcheck="false" autocomplete="off" rows="4" placeholder="Mo, 25.01.2027, 08:30 - 12:35&#10;Di, 26.01.2027, 08:30 - 12:35"></textarea>
+        </label>
+        <div>
+          <label>Anzahl laut Kursseite
+            <input id="expected" type="number" min="1" step="1" inputmode="numeric" placeholder="z. B. 20" autocomplete="off">
+          </label>
+          <p>Nur Terminzeilen kopieren. Zähle alle Termine auf der aktuellen Kursseite, keine Unterrichtseinheiten (UE). Bei Unsicherheit leer lassen.</p>
+        </div>
+      </div>
+      <div id="source-line">
+        <span>Geprüft am <time id="checked"></time> · keine Live-Daten</span>
+        <a href="https://www.vhsit.berlin.de/VHSKURSE/BusinessPages/CourseDetail.aspx?id=731337" target="_blank" rel="noreferrer">Bei der VHS prüfen ↗</a>
+      </div>
+    </section>
+
+    <div class="comparison">
+      <section class="panel shifts" aria-label="Schichten">
+        <div class="line">
+          <h2>Schichten</h2>
+          <div class="switch" role="group" aria-label="Schichtplan auswählen">
+            <button type="button" id="example" aria-pressed="true">Beispiel</button>
+            <button type="button" id="personal" aria-pressed="false">Mein Plan</button>
+          </div>
+        </div>
+        <p id="shift-hint"></p>
+        <a class="skip" href="#result">Zum Ergebnis ↓</a>
+        <div class="columns labels" aria-hidden="true">
+          <span>Datum</span><span>Von</span><span>Bis</span><span>+1</span>
+        </div>
+        <div id="rows"></div>
+        <template id="row">
+          <div class="columns row">
+            <input type="date" min="2000-01-01" max="2099-12-31" required autocomplete="off">
+            <label class="clock"><span>Von</span><input type="time" required autocomplete="off"></label>
+            <label class="clock"><span>Bis</span><input type="time" required autocomplete="off"></label>
+            <label class="night" title="Endet am Folgetag"><input type="checkbox" autocomplete="off"></label>
+            <button type="button" class="remove" title="Schicht entfernen">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M9 6V3h6v3m-9 0 1 15h10l1-15M10 10v7m4-7v7"/></svg>
+            </button>
+          </div>
+        </template>
+        <button type="button" id="add" class="outline"><span aria-hidden="true">＋</span> Schicht hinzufügen</button>
+        <p class="hint"><b>+1</b> für Ende am Folgetag. Alle Zeiten in Berlin.</p>
+      </section>
+
+      <section class="result panel" id="result" tabindex="-1" aria-label="Ergebnis" aria-live="polite" aria-atomic="true">
+        <div class="line">
+          <div class="eyebrow" id="status">Abgleich unbekannt</div>
+          <span id="scope"></span>
+        </div>
+        <h2 id="headline">Keine Prüfung möglich</h2>
+        <p id="overlap"></p>
+        <div id="graphic" hidden>
+          <div class="track">
+            <div>Kurs <span id="course-hours"></span></div>
+            <div class="rail" aria-hidden="true"><div id="course-bar"></div><i></i></div>
+          </div>
+          <div class="track">
+            <div>Schicht <span id="work-hours"></span></div>
+            <div class="rail" aria-hidden="true"><div id="work-bar"></div><i></i></div>
+          </div>
+          <div id="axis" aria-hidden="true"></div>
+        </div>
+        <p id="issues" hidden></p>
+        <p id="action"></p>
+      </section>
+    </div>
+
+    <details id="schedule" class="panel">
+      <summary><b id="totals">Kurstermine</b><span id="hits"></span></summary>
+      <div id="appointments"></div>
+    </details>
+  </main>
+
+  <footer class="wrap">
+    <p>Es zählen nur eingetragene Schichten und gelistete Termine. Wegezeiten sind nicht enthalten. Die App speichert und sendet keine Eingaben.</p>
+    <p>Kursdaten für Spandau · Servicezentrum der Berliner Volkshochschulen,
+      <a href="https://daten.berlin.de/datensaetze/kurse" target="_blank" rel="noreferrer">Kurse der Berliner Volkshochschulen</a>,
+      <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Auszug, neu formatiert.</p>
+  </footer>
+</body>
+</html>
