@@ -1,0 +1,67 @@
+projects/berlin-now/PHASE-4.md
+  s_12a2e8c10dd1ce::t_ff2c999bc016e1 1-37
+projects/berlin-now/src/explore/berlin.json
+  s_12a2e8c10dd1ce::t_4eb95cb3e4c685 888-895
+projects/berlin-now/src/explore/blocks.ts
+  s_827d0ba6a41b0a::t_f27c2d90878829 1-686
+projects/berlin-now/src/explore/camera.ts
+  s_827d0ba6a41b0a::t_eef6a9e160c695 1-73
+projects/berlin-now/src/explore/context.json
+  s_12a2e8c10dd1ce::t_e9ee0e74224e5a 1-6
+projects/berlin-now/src/explore/landmarks.ts
+  s_12a2e8c10dd1ce::t_d8be8556bb2dfd 3,39,41-78
+projects/berlin-now/src/explore/viewport.ts
+  s_827d0ba6a41b0a::t_2ca92ac0445826 1,3-12,14,16,18-20,22-31,33-45,49,51-59,61-66,68,70-76,78-94
+projects/berlin-now/src/weather.ts
+  s_12a2e8c10dd1ce::t_d5785385be3f71 48-68,89,91,98-99,114-117,152,172,178
+projects/berlin-now/tests/camera.test.ts
+  s_827d0ba6a41b0a::t_21d94f5e844988 1-56
+projects/berlin-now/tests/weather.test.ts
+  s_12a2e8c10dd1ce::t_b007c868ae9a81 3,77-78,317-351
+projects/berlin-now/tools/check/continuous.cjs
+  s_12a2e8c10dd1ce::t_76f6d7e42e3fb2 1-231
+projects/berlin-now/tools/check/explore.cjs
+  s_12a2e8c10dd1ce::t_c5a3b2ce668be9 10,12-15,18-19,21-22,25,47,51-60,64-69,73,75,77,80-88,90,104,106-116,121,123,139,142,144,146,148,151-153,156,158-173,175,178,182,195-197,202-208,212,216
+projects/berlin-now/tools/check/map-weather.cjs
+  s_12a2e8c10dd1ce::t_662f38f5dcb705 1-149
+projects/berlin-now/tools/check/motion.cjs
+  s_12a2e8c10dd1ce::t_86ad5a7d8b2c65 1-60
+projects/berlin-now/tools/check/seams.cjs
+  s_12a2e8c10dd1ce::t_dff048a18cd1b9 1-157
+projects/berlin-now/tools/check/tegel.cjs
+  s_827d0ba6a41b0a::t_304693c05d0dfc 1-50
+projects/berlin-now/tools/map/CONTEXT.md
+  s_12a2e8c10dd1ce::t_cea10d236a4031 1-33
+projects/berlin-now/tools/map/README.md
+  s_12a2e8c10dd1ce::t_77c7fb09313a6b 22
+projects/berlin-now/tools/map/context.py
+  s_12a2e8c10dd1ce::t_9eabf00630a73a 1-160
+projects/berlin-now/tools/map/import_berlin.py
+  s_12a2e8c10dd1ce::t_464e54463d1282 20-21,70
+projects/berlin-now/vite.map.config.ts
+  s_12a2e8c10dd1ce::t_13fdfab4745d72 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "bcea7ac88c91f3c8fd791bac672d31e9e2e2ffdb",
+  "prompts": {},
+  "sessions": {
+    "s_12a2e8c10dd1ce": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2b302-8a57-79c0-af17-4ac4451f715c",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Dongin Kim <149898045+dkim949@users.noreply.github.com>"
+    },
+    "s_827d0ba6a41b0a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29d0a-c776-7832-a6ff-367c398b8ad7",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Dongin Kim <149898045+dkim949@users.noreply.github.com>"
+    }
+  }
+}
