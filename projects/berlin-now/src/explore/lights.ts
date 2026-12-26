@@ -13,7 +13,7 @@ export function lightScene(canvas:HTMLCanvasElement, id:WeatherPlace, art:HTMLCa
     g.fillRect(Math.round(x)-1,Math.round(y)-2,3,4)
   }
   if(id==='tegel') {
-    for(const [x,y] of [[478,74],[503,132],[524,186],[565,288],[589,348],[612,408]]) {
+    for(const [x,y] of [[479,74],[503,132],[524,186],[565,288],[589,348],[612,408]]) {
       lamp(x,y,20)
       glow(g,x+1,y+39,19,'#ffbc47',.52,.38)
     }
@@ -27,10 +27,34 @@ export function lightScene(canvas:HTMLCanvasElement, id:WeatherPlace, art:HTMLCa
   }
   if(id==='alexanderplatz') {
     // The station canopy and fountain in the C study use their own perspective.
-    for(const [x,y] of [[412,447],[580,515],[713,603],[809,675],[960,779],[1122,651],[1310,525]]) {
-      lamp(x,y,32)
-      glow(g,x,y+34,48,'#ffb856',.34,.4)
+    // Restrict warm light to amber shop windows and the station's glazing.
+    const windows=art.getContext('2d')!.getImageData(0,0,art.width,art.height)
+    const pixels=windows.data
+    const light=g.createImageData(art.width,art.height)
+    for(let i=0;i<pixels.length;i+=4) {
+      const x=(i/4)%art.width, y=Math.floor(i/4/art.width)
+      const red=pixels[i],green=pixels[i+1],blue=pixels[i+2]
+      if(!pixels[i+3]) continue
+      const station=x>385 && x<853 && y>x*.93-127 && y<x*.93-35
+      const tower=x>230 && x<382 && y>272 && y<312
+      const clock=x>1159 && x<1247 && y>640 && y<666
+      const offices=(x>1008 && x<1340 && y<239 && y<x*.84-762) ||
+        (x>935 && x<1013 && y>190 && y<285) || (x>1350 && y>807)
+      if((station || tower || clock || offices) && red>220 && green>124 && green<221 && blue<86) {
+        light.data.set([255,193,78,174],i)
+      } else if(x>385 && x<970 && y>x*.86-276 && y<x*.86-156 &&
+                blue>green+28 && green>red+20 && red>68 && red<170) {
+        light.data.set([98,210,249,110],i)
+      }
     }
+    g.putImageData(light,0,0)
+    for(const [x,y] of [[53,519],[166,596],[867,367],[1010,324],[1133,498],
+      [1268,267],[1320,405],[1394,349],[1473,182],[1330,614],[1110,672]]) {
+      lamp(x,y,31)
+      glow(g,x,y+45,38,'#ffb856',.34,.4)
+    }
+    for(const [x,y] of [[305,293],[1202,655],[917,646]]) glow(g,x,y,53,'#ffbc47',.52,.48)
+    glow(g,1100,355,85,'#5cf9ff',.52,.55)
     return
   }
 

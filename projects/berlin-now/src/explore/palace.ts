@@ -1,6 +1,9 @@
+import { featherScene } from './fringe'
+import { walk } from './walkers'
+
 // A garden-facing portrait of Schloss Charlottenburg. The architecture and
 // parterre share the dome's central axis. Dimensions are illustrative.
-export function drawPalace(canvas: HTMLCanvasElement): void {
+export function drawPalace(canvas: HTMLCanvasElement) {
   canvas.width = 960
   canvas.height = 1140
   const g = canvas.getContext('2d')!
@@ -244,19 +247,6 @@ export function drawPalace(canvas: HTMLCanvasElement): void {
   }
 
   // Orange trees, clipped yews and visitors on the terrace.
-  function visitor(x:number,y:number,shirt:string,hat:string) {
-    oval('#53385855',x+5,y,8,2)
-    dot(ink,x-3,y-9,3,10)
-    dot(ink,x+2,y-9,3,10)
-    dot(ink,x-5,y-17,11,11)
-    dot(shirt,x-4,y-17,8,10)
-    dot(white,x-4,y-16,2,6)
-    dot('#e59b63',x-3,y-23,7,6)
-    dot(hat,x-4,y-24,9,4)
-    dot(hat,x-5,y-21,11)
-    dot(ink,x+2,y-20,1,2)
-    dot('#ffa86d',x+4,y-14,2,5)
-  }
   for(const s of [-1,1]) {
     const sx=(d:number)=>480+s*d
     for(let d=104;d<380;d+=43) {
@@ -287,17 +277,6 @@ export function drawPalace(canvas: HTMLCanvasElement): void {
     for(let i=0;i<5;i++) tree(480+side*(237-9*i),629+i*51,33+i*7)
     for(let i=0;i<6;i++) crown(480+side*(197-29*i),805+random()*15,25)
   }
-  visitor(415,614,'#427c99',bronze)
-  visitor(432,616,white,gold)
-  visitor(564,680,'#b74952',white)
-  visitor(395,326,'#c12a51',white)
-  visitor(410,331,'#256ba6',bronze)
-  visitor(531,317,'#e96028',gold)
-  visitor(666,460,'#177e89',white)
-  visitor(316,474,'#da3141',ink)
-  visitor(331,470,white,bronze)
-  visitor(534,503,'#de4631',ink)
-
   // Stone basin, broken reflections and arcing spray.
   oval('#7d51464d',488,417,82,35)
   oval(bronze,480,411,82,36)
@@ -332,17 +311,34 @@ export function drawPalace(canvas: HTMLCanvasElement): void {
   }
   oval(white,480,405,13,3)
 
-  g.save()
-  g.globalCompositeOperation='destination-out'
-  g.fillStyle='#000'
-  for(let y=-300;y<840;y+=3) {
-    for(let x=0;x<960;x+=4) {
-      const d=Math.min(x,956-x,y+300,837-y)
-      if(d>40) continue
-      const t=Math.max(0,Math.min(1,(d-4+3*sin(x/13)+3*cos(y/11)+random()*3)/32))
-      g.globalAlpha=1-t*t*(3-2*t)
-      g.fillRect(x,y,4,3)
+  featherScene(g,'charlottenburg')
+  const visitors=[
+    walk(1,23,4,[357,322],[458,313],[567,323]),
+    walk(4,24,17,[435,344],[506,339],[602,347]),
+    walk(9,29,6,[374,381],[381,441],[421,500],[464,546]),
+    walk(6,29,2,[583,381],[587,431],[552,485],[533,538]),
+    walk(2,31,9,[375,483],[469,498],[571,474]),
+    walk(7,32,12,[385,614],[475,559],[606,583]),
+    walk(3,34,13,[390,625],[480,570],[611,594]),
+    walk(15,35,3,[414,698],[566,658]),
+  ]
+  return (ctx:CanvasRenderingContext2D, seconds:number, night:boolean)=>{
+    ctx.save()
+    ctx.translate(0,300)
+    for(let i=0;i<visitors.length;i++) if(!night || i%2===0) visitors[i](ctx,seconds)
+    // Travelling highlights in the four parabolic jets and falling mist.
+    ctx.fillStyle=night?'#98ffff':'#fffff4'
+    for(const dir of [-1,1]) for(const reach of [30,50]){
+      const t=(seconds*.78+reach*.037+dir*.09)%1
+      for(let j=0;j<4;j++) {
+        const f=(t+j*.25)%1
+        ctx.fillRect(Math.round(480+dir*f*reach),Math.round(401-5*reach*f*(1-f)),3,3)
+      }
     }
+    for(let i=0;i<32;i++){
+      const t=(i*.618+seconds*.74)%1
+      ctx.fillRect(480+Math.round(Math.sin(i*37)*(6+13*t)),322+Math.round(81*t*t),2,3)
+    }
+    ctx.restore()
   }
-  g.restore()
 }

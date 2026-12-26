@@ -149,6 +149,11 @@ export function drawPlaza(core: HTMLCanvasElement, edge: HTMLCanvasElement, art:
     g.fillRect(302,-86,7,6)
   }
 
+  // Keep the foreground on a separate plane. Traffic passes behind the
+  // trees while the platform and viaduct remain behind the vehicles.
+  core.getContext('2d')!.drawImage(edge,-margin,-margin)
+  g.clearRect(3,3,w-6,h-6)
+
   // Screen cut track ends with stepped crowns. Trees on the outside
   // lose saturation toward the unfinished gray blocks.
   function tree(x:number,y:number,r:number,muted:boolean) {
@@ -167,7 +172,7 @@ export function drawPlaza(core: HTMLCanvasElement, edge: HTMLCanvasElement, art:
       const u=x+Math.sin(a)*d,v=y+Math.cos(a)*d-i*r*.04
       const radius=r*(.31+random()*.18)
       for(let j=0;j<2;j++) {
-        const step=j?3:6
+        const step=j?2:4
         for(let dy=-radius;dy<=radius;dy+=step) {
           const extent=Math.sqrt(radius*radius-dy*dy)
           for(let dx=-extent;dx<extent;dx+=step) {
@@ -208,8 +213,8 @@ export function drawPlaza(core: HTMLCanvasElement, edge: HTMLCanvasElement, art:
   tree(92,524,35,false)
   tree(56,538,29,true)
   antenna()
-  // Both layers use the same integer grid. Keep an overlap underneath
-  // to avoid a filtering seam at fractional camera positions.
-  core.getContext('2d')!.drawImage(edge,-margin,-margin)
-  g.clearRect(3,3,w-6,h-6)
+  tree(1100,944,48,false)
+  tree(1138,928,33,false)
+  tree(1506,282,48,false)
+  tree(1454,315,38,false)
 }

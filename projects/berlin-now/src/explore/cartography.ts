@@ -83,7 +83,7 @@ export function cartography(canvas: HTMLCanvasElement) {
       ctx.globalAlpha=1
     }
     const waterDetail=mix(s,1.3,5)
-    ctx.fillStyle=`rgb(${130-41*waterDetail} ${189-5*waterDetail} ${203-9*waterDetail})`
+    ctx.fillStyle=`rgb(${130-57*waterDetail} ${189-13*waterDetail} ${203-17*waterDetail})`
     ctx.fill(water,'evenodd')
     const visible=(bin:typeof roads[number])=>
       bin.x0<=view.x+w/(2*s)+1 && bin.x1>=view.x-w/(2*s)-1 &&

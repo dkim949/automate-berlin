@@ -1,10 +1,12 @@
 // A hand-composed illustration of the Tegeler See landing, not a navigational chart.
 // Projected north-up map coordinates for the ground, oblique local coordinates
 // for the boat and street furniture. Heights and object sizes are illustrative.
+import { walk } from './walkers'
+
 type Point = [number, number]
 type Paint = string
 
-export function drawTegel(canvas: HTMLCanvasElement): void {
+export function drawTegel(canvas: HTMLCanvasElement) {
   canvas.width = 960
   canvas.height = 540
   const g = canvas.getContext('2d')!
@@ -23,7 +25,7 @@ export function drawTegel(canvas: HTMLCanvasElement): void {
   // Refresh these together with the local map snapshot. The lower bank turns
   // back to the west just before the bottom of the illustrated area.
   const coast: Point[] = [[397.8,-15],[438,50.4],[473.4,127.8],[618.6,493.8],[539.4,601.8]]
-  const path: Point[] = [[527,38],[516,55],[537,106],[582,235],[640,362],[685,473],[702,537]]
+  const path: Point[] = [[490,-15],[527,38],[516,55],[537,106],[582,235],[640,362],[685,473],[702,537]]
   function xAt(points: Point[], y: number) {
     const i = points.findIndex(([,py]) => py >= y)
     if(i < 0) return points[points.length-1][0]
@@ -111,11 +113,12 @@ export function drawTegel(canvas: HTMLCanvasElement): void {
   }
 
   function lake() {
-    const water = ['#378fa2','#3b9eb1','#41afbd','#50c2c7','#60cbd0']
+    // Let the midtones converge on the projected water (#59b8c2).
+    const water = ['#4099a9','#48a9b5','#53b7c2','#5cc1c6','#68cdd0']
     for (let y=0;y<540;y++) for (let x=0;x<960;) {
       const n = floor(rand()*18)+4
       const tone = 2+sin(x*.013+y*.022)*.65+sin(x*.023-y*.046)*.5+rand()*1.7-.85
-      block(water[round(tone)],x,y,n)
+      block(water[Math.max(0,Math.min(4,round(tone)))],x,y,n)
       x+=n
     }
     for (let i=0;i<4600;i++) {
@@ -126,12 +129,10 @@ export function drawTegel(canvas: HTMLCanvasElement): void {
     }
   }
 
-  function sail(x: number, y: number, size: number, accent: string, dir = 1) {
-    const p = (a: number,b: number):Point => [x+a*size*dir,y+b*size]
-    for (let i=0;i<130;i++) {
-      const px=rand()*50-25
-      block(pick(['#258593','#8fdbdb','#82c7d2','#cef4df']),...p(px,rand()*24+px*.26),1+rand()*size*6)
-    }
+  // Rasterize each hull once on the still-empty canvas. Keep reflections
+  // separate so their phase follows the water instead of the mast.
+  function sail(x:number, y:number, size:number, accent:string, dir:number, range:number) {
+    const p = (a: number,b: number):Point => [36+a*size*dir,84+b*size]
     poly(ink,p(-35,-15),p(32,3),p(21,9),p(-28,-4))
     poly(white,p(-34,-15),p(34,3),p(24,7),p(-28,-6))
     poly(accent,p(-33,-12),p(27,4),p(23,5),p(-32,-9))
@@ -141,6 +142,12 @@ export function drawTegel(canvas: HTMLCanvasElement): void {
     poly(china,p(3,-76),p(31,-3),p(3,-9))
     poly(white,p(3,-76),p(26,-6),p(8,-10))
     poly(coral,p(0,-83),p(-13,-79),p(0,-77))
+    const sprite=document.createElement('canvas')
+    sprite.width=72
+    sprite.height=96
+    sprite.getContext('2d')!.drawImage(canvas,0,0,72,96,0,0,72,96)
+    g.clearRect(0,0,72,96)
+    return {sprite,x,y,size,dir,range}
   }
 
   function railing(u: number, v: number, z: number, length: number, height: number,
@@ -351,11 +358,16 @@ export function drawTegel(canvas: HTMLCanvasElement): void {
     g.globalCompositeOperation='destination-out'
     g.fillStyle='#000'
     for(let y=0;y<540;y+=4) {
-      const west=18+115*((y-270)/270)**2+15*sin(y/20)+12*cos(y/49)
-      const east=xAt(path,y)+108+12*sin(y/23)
+      const west=18+92*((y-270)/270)**2+15*sin(y/20)+12*cos(y/49)
+      const east=xAt(path,y)+142+18*sin(y/23)
+      const bank=xAt(coast,y)
       for(let x=0;x<960;x+=8) {
-        const d=Math.min((x-west)/201,(east-x)/85,
-          (Math.min(y,536-y)-7-8*sin(x/31)-4*cos(x/9)-55*Math.max(0,(428-x)/428)**2)/115)
+        // Continue the quay and paving almost to the native streets. Dissolve
+        // the wider lake in uneven bands farther back from the two ends.
+        const water=Math.max(0,Math.min(1,(bank-x-20)/175))
+        const end=Math.min(y,536-y)
+        const scallop=water*(23+12*sin(x/31)+6*cos(x/9))
+        const d=Math.min((x-west)/183,(east-x)/100,(end-scallop)/(54+78*water))
         const t=Math.max(0,Math.min(1,d))
         const opacity=t*t*(3-2*t)+(rand()-.5)*t*(1-t)*.65
         g.globalAlpha=Math.min(1,Math.max(0,1-opacity))
@@ -403,6 +415,8 @@ export function drawTegel(canvas: HTMLCanvasElement): void {
       oval('#30412366',x+6,y+3,r,7)
       tree(x,y,r)
     }
+    // Taper the avenue with smaller crowns at the two street junctions.
+    for(const y of [64,78,498,514]) tree(xAt(path,y)+22,y,11)
     for(const y of [137,165,191,219,375,401,432,457]) {
       const x=xAt(path,y)-31
       oval('#54456544',x+7,y+3,19,7)
@@ -410,12 +424,14 @@ export function drawTegel(canvas: HTMLCanvasElement): void {
     }
   }
 
+  const sails=[
+    sail(307,151,.75,'#2754aa',1,34),
+    sail(213,215,.54,'#ffb634',1,29),
+    sail(173,352,.82,'#e85631',-1,39),
+    sail(445,455,.84,'#2754aa',-1,62),
+  ]
   lake()
   promenade()
-  sail(307,151,.75,'#2754aa')
-  sail(213,215,.54,'#ffb634')
-  sail(173,352,.82,'#e85631',-1)
-  sail(445,455,.84,'#2754aa',-1)
   // Swans and silvery trails on the open water to either side of the boat.
   for (const [x,y] of [[233,421],[250,409],[264,417],[380,164],[401,173]]) {
     oval('#196e7d',x,y+2,7,2)
@@ -429,4 +445,53 @@ export function drawTegel(canvas: HTMLCanvasElement): void {
   passengerBoat()
   jetty()
   promenadeDetails()
+
+  // Two short walks share the lakeside lane on opposite sides of the
+  // entrance. The third visitor follows the continuous lane by the trees.
+  function lane(offset:number, start:number, end:number): Point[] {
+    const bends=path.filter(([,y])=>y>start && y<end).map(([,y])=>y)
+    return [start,...bends,end].map(y=>[xAt(path,y)+offset,y])
+  }
+  const north=walk(6,21,5,...lane(-5,76,240))
+  const south=walk(12,21,7,...lane(-5,278,438))
+  const avenue=walk(2,21,14,...lane(5,80,440))
+  // Keep feet on the center planks behind the front rail at v=76.
+  const pier=walk(1,19,12,at(-92,51,16),at(128,51,16))
+  return (ctx:CanvasRenderingContext2D, seconds:number, night:boolean, sky?:string)=>{
+    ctx.save()
+    ctx.imageSmoothingEnabled=false
+    for(const [i,boat] of sails.entries()) {
+      // These short, staggered reaches leave both the ferry and the swans clear.
+      const {size,dir,sprite}=boat
+      const phase=seconds*(.134+.014*i)+i*2.1
+      const drift=boat.range*sin(phase)
+      const x=round(boat.x+drift)
+      const y=round(boat.y+drift*.19*dir+1.3*sin(seconds*1.9+i))
+      const forward=cos(phase)>=0?1:-1
+      for(let j=0;j<57;j++) {
+        const u=(j*31%57-28)*size
+        const wave=seconds*2.4+i+j*.75
+        ctx.fillStyle=j%4?'#b8faf09c':'#26698b94'
+        ctx.fillRect(x+round(u+sin(wave)*3),y+round(u*dir*.24+(j*19%23)*size+cos(wave)),2+j%5,1)
+      }
+      ctx.globalAlpha=Math.abs(cos(phase))*.8
+      ctx.fillStyle='#ddfffb'
+      for(let j=0;j<14;j++) {
+        const d=19+(j*2+seconds*7)%28
+        ctx.fillRect(x-round(d*forward*size),y+round((5-d*.21*dir*forward+sin(j*3)*4)*size),3+j%3,1)
+      }
+      ctx.globalAlpha=1
+      ctx.drawImage(sprite,x-36,y-84)
+      if(night) {
+        ctx.fillStyle='#fff4be'
+        ctx.fillRect(x,y-round(83*size),2,2)
+      }
+    }
+
+    north(ctx,seconds)
+    if(!night && sky!=='rain') south(ctx,seconds)
+    avenue(ctx,seconds)
+    pier(ctx,seconds)
+    ctx.restore()
+  }
 }

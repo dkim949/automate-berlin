@@ -6,7 +6,7 @@ What changed in your neighborhood, where did that information come from, and wha
 
 ## Projects
 
-- [Berlin Now](projects/berlin-now/) offers an offline pixel-art map of Alexanderplatz and Tegel, plus a separate Alexanderplatz time and weather pilot. Movement in the pilot is simulated.
+- [Berlin Now](projects/berlin-now/) brings four places to life on one offline pixel-art map with simulated people and traffic. Turn on weather to see the local forecast model, or try a scene offline.
 - [Berlin Crime Map](projects/crime-map/) — explore the former standalone map locally with synthetic records. Follow the [official publications](https://www.berlin.de/polizei/polizeimeldungen/) for actual reports. Counts on this map do not measure personal safety.
 
 ## Project structure

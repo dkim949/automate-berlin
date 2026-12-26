@@ -8,6 +8,8 @@ import { cartography, metersPerUnit } from './cartography'
 import { clamp, constrain, fit, flight, limit, mix, move, project, type Point, type View } from './camera'
 import { drawField } from './field'
 import { drawPalace } from './palace'
+import { animation, cast } from './motion'
+import { animatePlaza } from './plaza-life'
 import { atmosphere } from './atmosphere'
 import { gestures } from './viewport'
 
@@ -26,38 +28,42 @@ plaza.src=plazaURL
 await plaza.decode()
 const edge=get<HTMLCanvasElement>('plaza-edge')
 drawPlaza(blocks,edge,plaza)
-drawTegel(lake)
+const paintLake=drawTegel(lake)
 const palace=get<HTMLCanvasElement>('palace'), field=get<HTMLCanvasElement>('field')
-drawPalace(palace)
-drawField(field)
-const reflectWeather=atmosphere()
+const paintPalace=drawPalace(palace)
+const paintField=drawField(field)
+const paintPlaza=animatePlaza(blocks,plaza)
+const playback=get<HTMLButtonElement>('playback')
 get('brand').querySelector('h1')!.innerHTML=brand()
 if (navigator.maxTouchPoints || matchMedia('(pointer:coarse)').matches) get('zoomTip').textContent='두 손가락으로 확대'
 
 const places = [
-  {id:'alexanderplatz',name:'Alexanderplatz',caption:'알렉산더플라츠', art:blocks,
+  {id:'alexanderplatz',name:'Alexanderplatz',caption:'알렉산더플라츠', art:blocks,paint:paintPlaza,
     width:10.4,height:10.4*941/1672,origin:[.737,.455],detail:[487.10,371.55],close:'역 앞 광장'},
-  {id:'tegel',name:'Tegel',caption:'테겔 호수', art:lake,
+  {id:'tegel',name:'Tegel',caption:'테겔 호수', art:lake,paint:paintLake,
     width:16,height:9,origin:[.45,.52],detail:[284.47,209.46],close:'선착장'},
-  {id:'charlottenburg',name:'Charlottenburg',caption:'샤를로텐부르크 궁전',art:palace,
+  {id:'charlottenburg',name:'Charlottenburg',caption:'샤를로텐부르크 궁전',art:palace,paint:paintPalace,
     width:16,height:19,origin:[.5,.5],detail:city.anchors.charlottenburg,close:'궁전'},
-  {id:'tempelhof',name:'Tempelhofer Feld',caption:'템펠호퍼 펠트',art:field,
-    width:16,height:19,origin:[.5,.5],detail:city.anchors.tempelhof,close:'활주로'},
+  {id:'tempelhof',name:'Tempelhofer Feld',caption:'템펠호퍼 펠트',art:field,paint:paintField,
+    width:16,height:19,origin:[.5,.5],detail:[city.anchors.tempelhof[0],city.anchors.tempelhof[1]+1.33],close:'활주로'},
 ] as const
 type Place=typeof places[number]
 function destination(p:Place):View {
   const [x,y]=city.anchors[p.id]
   const scale=clamp(Math.max(size.width/p.width,size.height/p.height)*1.23,74,175)
-  // The approved frame is centered west of the square. Fit its landmarks
-  // together in portrait and let the street map continue above and below.
   if(p.id==='alexanderplatz') {
+    // Tall screens open on the station, tram and clock. The tower is a pan
+    // west. Keep the same ground point under the camera during manual zoom.
+    if(size.width<size.height*.86) {
+      return {x:x-1.11,y:y+.36,scale:clamp(size.height/p.height*.98,85,165)}
+    }
     const framed=Math.min(175,size.width/6.65,Math.max(size.width/p.width,size.height/p.height)*1.045)
     const west=clamp(3.96-size.width/(2*framed),0,.64)
     return {x:x-.237*p.width-west,y:y+.045*p.height,scale:framed}
   }
   if(p.art===palace || p.art===field) {
     // Preserve the vertical extent of the dome and kites on wide screens.
-    const scale=Math.min(175,size.width/6.95,size.height/7.95)
+    const scale=Math.min(175,size.width/6.95,Math.max(size.height/7.95,Math.min(size.width/13,size.height/6.9)))
     return {x,y,scale}
   }
   // Keep the entire vessel and the start of the pier in a narrow viewport.
@@ -86,8 +92,14 @@ function placeControls(p:Place) {
   thumbnail.setAttribute('aria-hidden','true')
   const ctx=thumbnail.getContext('2d')!
   if(p.art===blocks) ctx.drawImage(plaza,0,0,480,270)
-  else if(p.art===lake) ctx.drawImage(lake,145,115,576,324,0,0,480,270)
-  else ctx.drawImage(p.art,0,300,960,540,0,0,480,270)
+  else {
+    ctx.save()
+    if(p.art===lake) {ctx.scale(480/576,270/324);ctx.translate(-145,-115)}
+    else {ctx.scale(.625,.625);ctx.translate(-96,-354)}
+    ctx.drawImage(p.art,0,0)
+    p.paint(ctx,0,false)
+    ctx.restore()
+  }
   card.firstElementChild!.append(thumbnail)
   get('cards').append(card)
   for(const control of [pin,card]) {
@@ -105,10 +117,12 @@ function placeControls(p:Place) {
   bearing.innerHTML=`<svg viewBox="0 0 20 20"><use href="#arrow"/></svg>${p.name}`
   const arrow=bearing.querySelector('svg')!
   get('directions').append(bearing)
-  return {p,pin,stem,card,bearing,arrow}
+  return {p,pin,stem,card,bearing,arrow,cast:cast(p.art,p.paint)}
 }
 
 const entries=places.map(placeControls)
+const motion=animation(reduced,entries.map(e=>e.cast))
+const reflectWeather=atmosphere(motion.conditions)
 locator.innerHTML=`<svg viewBox="0 0 ${city.width} ${city.height}" aria-hidden="true">
   <path d="${city.outline}" fill="#b9c3c6" stroke="#394a58" stroke-width="16" fill-rule="evenodd"/>
   ${Object.values(city.anchors).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="32" fill="#ffcd35" stroke="#1b2a38" stroke-width="14"/>`).join('')}
@@ -187,6 +201,8 @@ function layers(view:View) {
   }
   active=next
   reflectWeather(active)
+  motion.project(entries.find(e=>e.p===active)?.cast)
+  hide(playback,!active)
   if(active) get('lights').style.transform=active.art.style.transform
   get('directions').hidden=!offscreen || !!active || s<=fit(size,city).scale*1.66
   // A bounding box cannot prove coverage for transparent shores and roofs.
@@ -388,6 +404,10 @@ detail.onclick=()=>{
 window.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey || !get('weather-panel').hidden) return
   switch(e.key){
+    case ' ':
+      if(!active || e.target instanceof HTMLButtonElement || e.target instanceof HTMLAnchorElement) return
+      if(!e.repeat) playback.click()
+      break
     case 'Escape': if(!e.repeat) leave(); break
     case '0': reset(false); break
     case '+': case '=': zoomCenter(1.5); break

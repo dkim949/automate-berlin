@@ -5,52 +5,7 @@ const previews = { clear:'맑음', cloudy:'흐림', rain:'비', snow:'눈', nigh
 type Mode = 'off' | 'auto' | keyof typeof previews
 type Site = { id:WeatherPlace, name:string, art:HTMLCanvasElement }
 
-// A screen-space particle layer never changes map coordinates or hit testing.
-// Use a fixed phase for reduced motion and suspend entirely while hidden.
-function precipitation(canvas:HTMLCanvasElement) {
-  const ctx=canvas.getContext('2d')!
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
-  let effect:Sky|undefined
-  let frame=0
-  function paint(time:number) {
-    const w=canvas.width, h=canvas.height
-    const rain=effect==='rain'
-    const t=time/1000
-    ctx.clearRect(0,0,w,h)
-    for(let i=0;i<Math.min(850,w*h/2400);i++) {
-      const depth=.45+(i*37%100)/100
-      const x=((i*793.13 + (rain?-140:14)*t*depth + (rain?0:12*Math.sin(t+i)))%w+w)%w
-      const y=(i*167.79+(rain?730:62)*t*depth)%(h+28)-14
-      const size=Math.round(depth*2)
-      ctx.fillStyle=i%3?'#fffefadb':'#cce8ffbd'
-      if(rain) {
-        for(let j=0;j<size+1;j++) ctx.fillRect(Math.floor(x)-j,Math.floor(y)+4*j,1,4)
-      } else {
-        ctx.fillRect(Math.round(x),Math.round(y),size+1,size+1)
-      }
-    }
-    if(!reduce.matches) frame=requestAnimationFrame(paint)
-  }
-  function refresh() {
-    cancelAnimationFrame(frame)
-    canvas.hidden=document.hidden || !effect
-    if(canvas.hidden) return
-    canvas.width=innerWidth
-    canvas.height=innerHeight
-    paint(reduce.matches?0:performance.now())
-  }
-  reduce.addEventListener('change',refresh)
-  document.addEventListener('visibilitychange',refresh)
-  window.addEventListener('resize',refresh)
-  return (sky?:Sky)=>{
-    const next=sky==='rain'||sky==='snow'?sky:undefined
-    if(next===effect) return
-    effect=next
-    refresh()
-  }
-}
-
-export function atmosphere() {
+export function atmosphere(conditions:(night:boolean,sky?:Sky)=>void) {
   const root=document.getElementById('weather')!
   const button=document.getElementById('weather-button')!
   const panel=document.getElementById('weather-panel')!
@@ -58,7 +13,6 @@ export function atmosphere() {
   const info=document.getElementById('weather-info')!
   const stage=document.getElementById('land')!
   const lights=document.getElementById('lights') as HTMLCanvasElement
-  const particles=precipitation(document.querySelector<HTMLCanvasElement>('#precipitation')!)
   let mode:Mode='off'
   let place:Site|undefined
   let stop:(()=>void)|undefined
@@ -83,7 +37,7 @@ export function atmosphere() {
           ? now<reading.sunrise || now>=reading.sunset
           : local.hour<7 || local.hour>=19
         title=Math.round(reading.temp)+'°C '+previews[sky]+(night?' (밤)':'')
-        note=place.name+' / 베를린 '+local.time+' / 모델 기준 '+berlinDay(reading.observed)+' '+berlin(new Date(reading.observed)).time
+        note=place.name+' / 모델 기준 '+berlinDay(reading.observed)+' '+berlin(new Date(reading.observed)).time
       } else if(status==='loading') {
         title='날씨 조회 중'
         note=place.name+' 날씨를 확인하고 있어요.'
@@ -119,7 +73,7 @@ export function atmosphere() {
       lightScene(lights,place.id,place.art)
       lights.dataset.site=place.id
     }
-    particles(sky)
+    conditions(night,sky)
   }
   function sync() {
     stop?.()

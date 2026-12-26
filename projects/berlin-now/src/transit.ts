@@ -178,7 +178,7 @@ function trainSprite(light: boolean) {
   })
 }
 
-function carSprite(body: string, side: string, reverse: boolean) {
+export function carSprite(body: string, side: string, reverse: boolean) {
   return cache(92, 81, 44, 44, g => {
     const {block,poly,line} = paint(g)
     poly('#16192a73',-39,-8,-24,-20,36,8,25,26,-32,1)
