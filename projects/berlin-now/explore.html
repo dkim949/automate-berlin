@@ -36,6 +36,7 @@
       <div id="pins" aria-label="Choose a district"></div>
       <canvas id="road-updates" hidden aria-hidden="true"></canvas>
       <div id="road-labels" role="group" aria-label="Road restrictions" hidden></div>
+      <div id="wc-sign" hidden aria-hidden="true">WC</div>
       <canvas id="route" hidden aria-hidden="true"></canvas>
       <div id="hover" hidden aria-hidden="true"></div>
     </section>
@@ -52,12 +53,26 @@
           <button data-mode="auto" aria-pressed="false">Use current weather</button>
         </div>
         <p id="weather-info"></p>
+        <div id="daylight-info" hidden></div>
         <p id="wind-info" hidden></p>
+        <section id="rain-grid" hidden></section>
         <ol id="outlook" aria-label="Hourly forecast" hidden></ol>
+        <div id="chance-key" hidden></div>
+        <section id="outdoor-info" hidden>
+          <div id="air-info"></div>
+          <div id="pollen-info"></div>
+          <details id="species" hidden><summary></summary><table></table></details>
+        </section>
         <h3>Preview effects</h3>
         <div id="presets"></div>
         <p id="simulation-note"></p>
         <p>Current weather uses the <a href="https://open-meteo.com/en/docs/dwd-api" target="_blank" rel="noreferrer">Open-Meteo (DWD ICON)</a> model for a point in the selected area. Device location stays private. All times are local to Berlin. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p>
+        <div id="outdoor-credits" hidden>
+          <a id="air-credit" href="https://luftdaten.berlin.de/lqi" target="_blank" rel="noreferrer"></a>
+          <a id="air-license" href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noreferrer"></a><br>
+          <a id="pollen-credit" href="https://www.dwd.de/pollenflug" target="_blank" rel="noreferrer"></a>
+          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
+        </div>
       </section>
     </div>
     <div id="compass" aria-hidden="true">N
@@ -76,10 +91,21 @@
       </div>
       <div id="cards"></div>
     </nav>
-    <button id="lookup" aria-label="Search Berlin" class="paper" aria-haspopup="dialog">
+    <button id="lookup" aria-label="Search / WC" class="paper" aria-haspopup="dialog">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l7 7"/></svg>
-      <span>Search Berlin</span><kbd>/</kbd>
+      <span>Search / WC</span><kbd>/</kbd>
     </button>
+    <button id="wc-shortcut" class="paper" aria-label="Public toilets" aria-haspopup="dialog" hidden>WC</button>
+    <aside id="wc-card" aria-label="Public toilets" hidden>
+      <button id="wc-close" aria-label="Close">×</button>
+      <strong id="wc-name" lang="de"></strong>
+      <span id="wc-summary"></span>
+      <div id="wc-details" tabindex="0"></div>
+      <div id="wc-actions">
+        <button id="wc-center"></button>
+        <a id="wc-route" target="_blank" rel="noreferrer">Google Maps ↗</a>
+      </div>
+    </aside>
     <div id="legend"><span>12 districts</span><span>97 neighbourhoods</span></div>
     <aside id="coverage" aria-label="Selected area" hidden>
       <div id="outline" aria-hidden="true"></div>
@@ -104,7 +130,18 @@
     </div>
     <dialog id="finder" aria-labelledby="finder-title">
       <header><h2 id="finder-title">Find a place in Berlin</h2><button class="dismiss" aria-label="Close search">×</button></header>
+      <div id="find-kind"><button id="place-search" aria-pressed="true">Places</button><button id="wc-search" aria-pressed="false">Public toilets</button></div>
       <input id="query" type="search" autocomplete="off" placeholder="Köpenick, Mitte, Sonnenallee" aria-label="Search neighbourhoods, districts, landmarks and streets">
+      <div id="wc-filters" hidden>
+        <select id="wc-area" aria-label="Area"></select>
+        <div>
+          <button data-filter="free" aria-pressed="false">Free</button>
+          <button data-filter="access" aria-pressed="false">Accessible</button>
+          <button data-filter="changing" aria-pressed="false">Changing table</button>
+          <button data-filter="allDay" aria-pressed="false">24 h</button>
+        </div>
+        <p><a href="https://gdi.berlin.de/geonetwork/geonetwork/api/records/d2c21f9d-3bdf-44d5-bc6e-5edf4b305fbe" target="_blank" rel="noreferrer">Geoportal Berlin ↗</a> <span></span></p>
+      </div>
       <div id="results"></div>
     </dialog>
     <dialog id="bulletin" aria-labelledby="brief-title">
@@ -116,6 +153,7 @@
       </div>
       <div id="area-filter">
         <label for="scope">Area</label><select id="scope" aria-label="News area"></select>
+        <a id="events" target="_blank" rel="noreferrer"></a>
       </div>
       <div id="filters" role="group" aria-label="News category"></div>
       <p id="scope-note"></p>

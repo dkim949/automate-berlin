@@ -8,6 +8,8 @@ import { localEdition, watchFeeds, recent } from './feed.ts'
 import { ordered, relevant, sourceIds, sources, stamp, warningCounts, warningStage, type Source, type Notice } from './reports.ts'
 import { project, type View, type Size, type Point } from './camera'
 
+// The calendar uses its own district numbers. Never use a locality as a venue.
+const calendar:Record<string,number>={'01':6,'02':2,'03':8,'04':4,'05':10,'06':11,'07':12,'08':7,'09':13,'10':1,'11':5,'12':9}
 const get=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T
 function el<K extends keyof HTMLElementTagNameMap>(tag:K, value?:string) {
   const node=document.createElement(tag)
@@ -148,6 +150,10 @@ export function bulletin(at:(p:Point)=>string|undefined, showOnMap:(event:Notice
     return news
   }
   function render() {
+    const link=get<HTMLAnchorElement>('events'),key=scope.value.slice(0,2)
+    link.href='https://www.berlin.de/land/kalender/'+(calendar[key]?'?b='+calendar[key]:'')
+    link.textContent=(key?t('District events','Bezirkstermine','구 행사 일정'):t('Berlin events','Berlin-Termine','베를린 행사'))+' ↗'
+    link.title=link.ariaLabel=(key?districtName(key):'Berlin')+' / '+link.textContent
     const on=feeds.enabled()
     connect.textContent=on?t('Disconnect','Trennen','연결 끄기'):t('Connect feeds','Verbinden','소식 연결')
     connect.setAttribute('aria-pressed',String(on))

@@ -1,0 +1,39 @@
+#atlas #weather-panel{width:min(380px,100vw - 32px);overscroll-behavior:contain}
+#daylight-info,#rain-grid strong,#rain-grid div{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px
+}
+#daylight-info{margin-top:7px;font-size:12px;font-weight:650}
+#weather-panel #wind-info{margin-top:8px;padding:4px 8px}
+#rain-grid{margin-top:12px;font-size:13px;font-variant-numeric:tabular-nums}
+#rain-grid strong b,#outlook li span{color:#106583}
+#rain-grid ol{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:6px 0 4px;list-style:none;padding:0}
+#rain-grid li{
+  height:29px;position:relative;background:linear-gradient(to top,#1783a3 var(--level),#e2edee var(--level));
+  border-bottom:2px solid #688896;border-radius:2px 2px 0 0
+}
+#atlas #rain-grid li button{position:absolute;inset:0;width:100%;height:100%;min-height:0;border:none;background:none;border-radius:1px}
+#rain-grid li button:is(:hover,:focus-visible){outline:2px solid #12445e;outline-offset:0}
+#atlas[data-level=streets] #sample.expected{display:block;font:600 11px/1.1 system-ui}
+@media(min-width:761px){#atlas[data-level=city] #sample.expected{display:block;font:600 11px/1.1 system-ui}}
+#rain-grid div,#rain-grid div time,#chance-key{font:500 11px/1.35 system-ui;color:#465968}
+#rain-grid div time{font-weight:700}
+#weather-panel #outlook{margin:8px 0 0;border-bottom:0;padding:8px 0 4px}
+#chance-key{text-align:center}
+#outlook li span{font-weight:750}
+#outdoor-info{margin-top:10px;border-block:1px solid #bdc5cc;padding:5px 0}
+#outdoor-info div{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;padding:6px 0;font-size:13px}
+#outdoor-info b{text-align:right;color:#135f62}
+#outdoor-info [data-grade="4"] b,#outdoor-info [data-grade="5"] b{color:#a6361f}
+#outdoor-info span,#outdoor-credits{font-size:12px;color:#425765;grid-column:1/-1;line-height:1.45}
+#outdoor-credits{overflow-wrap:anywhere;margin-top:8px}
+#outdoor-credits a{display:inline-block}
+#species{font-size:12px}
+#species summary{color:#195886;cursor:pointer;padding:7px 0;font-weight:650}
+#species table{width:100%;border-collapse:collapse;line-height:1.35}
+#species :is(td,th){border-top:1px solid #ccd4cf;padding:5px 3px;text-align:left;overflow-wrap:anywhere}
+#species tr:first-child{background:#e2edeb}
+@media(max-width:365px){
+  #atlas #weather-panel{padding:10px}
+  #weather-panel #outlook time{font-size:10px}
+  #outdoor-info div{font-size:12px}
+}

@@ -32,7 +32,12 @@ SOURCES = {
     "police": BASE + "/polizei/polizeimeldungen/",
     "road": "https://api.viz.berlin.de/daten/baustellen_sperrungen_viz.json",
     "dwd": "https://www.dwd.de/DWD/warnungen/warnapp/json/warnings.json",
+    "stations": "https://luftdaten.berlin.de/api/stations",
+    "air": "https://luftdaten.berlin.de/api/lqis/data",
+    "pollen": "https://opendata.dwd.de/climate_environment/health/alerts/s31fg.json",
 }
+# Outdoor conditions are read only while the live weather panel is open.
+OUTDOORS = {"air": 15 * 60, "pollen": 60 * 60, "stations": 24 * 60 * 60}
 MAX_BYTES = 2_000_000
 ARTICLE = re.compile(r"/(?:[\w.-]+/)+pressemitteilung\.\d+\.php")
 ROOT = Path(__file__).resolve().parents[1]
@@ -168,8 +173,34 @@ class PublicData:
     modified: str = ""
 
 
+def outdoor_data(name: str, data: object) -> dict:
+    """Keep only the Berlin region, hourly composite index and active station metadata."""
+    rows: list[dict] = []
+    if name == "pollen" and isinstance(data, dict) and isinstance(data.get("content"), list):
+        berlin = [row for row in data["content"] if isinstance(row, dict)
+                  and row.get("region_id") == 50 and row.get("partregion_id") == -1]
+        if len(berlin) != 1 or not isinstance(berlin[0].get("Pollen"), dict):
+            raise ValueError("Missing or ambiguous Berlin pollen forecast")
+        return {"issued": data.get("last_update"), "pollen": berlin[0]["Pollen"]}
+    if not isinstance(data, list):
+        raise ValueError("Invalid station data")
+    for item in data:
+        if not isinstance(item, dict):
+            continue
+        if name == "stations" and item.get("active") is True:
+            rows.append({k: item.get(k) for k in ("code", "name", "lat", "lng", "stationgroups")})
+        if name == "air" and isinstance(item.get("data"), list):
+            for obs in item["data"]:
+                if (isinstance(obs, dict) and obs.get("station") == item.get("station")
+                        and obs.get("component") == "lqi" and obs.get("period") == "1h"):
+                    rows.append({k: obs.get(k) for k in ("station", "datetime", "grade")})
+    if not rows:
+        raise ValueError("No matching stations")
+    return {"rows": rows, "checked": int(time.time() * 1000)}
+
+
 def download(name: str) -> Index | PublicData:
-    """Read only the four fixed public feeds. Never evaluate the DWD envelope."""
+    """Read only the fixed public feeds. Never evaluate the DWD envelope."""
     with build_opener(NoRedirect()).open(SOURCES[name], timeout=9) as response:
         raw = response.read(MAX_BYTES + 1)
         modified = response.headers.get("Last-Modified", "")
@@ -183,6 +214,8 @@ def download(name: str) -> Index | PublicData:
         if wrapper:
             text = wrapper[1]
     result = json.loads(text)
+    if name in OUTDOORS:
+        return PublicData(outdoor_data(name, result))
     if not isinstance(result, dict):
         raise ValueError("Invalid public data")
     return PublicData(result, modified if name == "road" else "")
@@ -190,6 +223,8 @@ def download(name: str) -> Index | PublicData:
 
 def indexed(name: str, index: Index | PublicData) -> tuple[dict, str]:
     """Assign content IDs only to fields that may be shown in Berlin."""
+    if name in OUTDOORS and isinstance(index, PublicData):
+        return index.body, ""
     entries: dict[str, str] = {}
     if isinstance(index, Index):
         body = {"checked": int(time.time() * 1000), "items": index.items, "skipped": index.skipped}
@@ -232,17 +267,19 @@ class Feed:
 
     def read(self) -> bytes | None:
         with self.lock:
-            if time.monotonic() >= self.until or not 0 <= time.time() - self.wall < 300:
+            ttl = OUTDOORS.get(self.name, 300)
+            if time.monotonic() >= self.until or not 0 <= time.time() - self.wall < ttl:
                 try:
                     index = download(self.name)
                     body, self.modified = indexed(self.name, index)
                     self.body = json.dumps(body, ensure_ascii=False).encode("utf-8")
                 except (OSError, ValueError, TypeError, HTTPException, ElementTree.ParseError):
-                    catalog.replace(self.name, {})
+                    if self.name not in OUTDOORS:
+                        catalog.replace(self.name, {})
                     self.modified = ""
                     self.body = None
                 self.wall = time.time()
-                self.until = time.monotonic() + (300 if self.body else 60)
+                self.until = time.monotonic() + (ttl if self.body else 60)
             return self.body
 
 

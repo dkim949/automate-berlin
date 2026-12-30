@@ -6,6 +6,8 @@ import './panels.css'
 import './regions.css'
 import './locale.css'
 import './news.css'
+import './outside.css'
+import './toilets.css'
 import { language, t, onLanguage } from './locale'
 import { localizeTemplate } from './copy'
 import { coverage } from './coverage'
@@ -16,6 +18,7 @@ import { byCode, districtName, areaTitle, district, localName, fullTitle, member
 import { streets,streetKey,type Street } from './streets'
 import { localEdition } from './feed'
 import { bulletin } from './bulletin'
+import { describeFacility,facilities,type Facility } from './toilets'
 import { finder } from './finder'
 import type { Notice } from './reports'
 import { cartography, metersPerUnit } from './cartography'
@@ -63,6 +66,7 @@ function districtScene(area:Area) {
 
 let selected:Area|undefined
 let streetFocus:Street|undefined
+let facility:Facility|undefined
 let hasRoute=false
 const pages=Math.ceil(places.length/4)
 
@@ -190,7 +194,19 @@ const news=bulletin(pt=>geography.localityAt(pt)?.code,showReport,()=>{
   hasRoute=false
   render(camera)
 })
-finder(places,a=>a.code.length===2?districtScene(a):openArea(a),p=>openPlace(p,'card'),road=>openArea(byCode.get(road.code)!,undefined,road))
+const toilets=facilities(pt=>geography.localityAt(pt)?.code)
+const wcSign=get('wc-sign'),wcCard=get('wc-card')
+function centerWC(p:Facility){return {x:p.x,y:p.y,scale:28}}
+get('wc-center').onclick=()=>{if(facility)go(centerWC(facility))}
+get('wc-close').onclick=()=>{
+  facility=undefined
+  render(camera)
+  save()
+  focusMap()
+}
+onLanguage(()=>{if(facility)describeFacility(facility)})
+finder(places,a=>a.code.length===2?districtScene(a):openArea(a),p=>openPlace(p,'card'),road=>openArea(byCode.get(road.code)!,undefined,road),
+  toilets,()=>camera,p=>openArea(byCode.get(p.code)!,undefined,undefined,p))
 const gallery=viewing(places,p=>{
   selected=regionFor(p.id)
   changePage(Math.floor(places.indexOf(p)/4))
@@ -264,7 +280,7 @@ function layers(view:View) {
     const u=(w/2-left)/width, v=(h/2-top)/height
     const inside=Math.min(u,v,1-u,1-v)
     const alpha=board?1:mix(s,22,38)*mix(inside,0,.16)
-    const visible=!streetFocus && !hasRoute && inside>0 && alpha>0
+    const visible=!facility && !streetFocus && !hasRoute && inside>0 && alpha>0
     if(!board&&p.id==='tegel'&&visible&&s<38) {
       shore.hidden=false
       shore.style.transform='translate('+left+'px,'+top+'px) scale('+width/shore.width+','+height/shore.height+')'
@@ -314,7 +330,13 @@ function layers(view:View) {
   const street=geography.cars.visible()
   motion.project(entries.find(e=>e.p===active)?.cast??(street?geography.cars:undefined),view)
   hide(playback,!active&&!street)
-  news.projection(view,size,code,!cityView&&!board&&!next)
+  news.projection(view,size,code,!cityView&&!board&&!next&&!facility)
+  wcSign.hidden=wcCard.hidden=!facility
+  if(facility){
+    const p=project(view,size,facility.x,facility.y)
+    wcSign.style.left=p.x+'px'
+    wcSign.style.top=p.y+'px'
+  }
   if(active){
     const light=get('lights')
     light.style.transform=active.art.style.transform
@@ -347,7 +369,8 @@ function render(view:View) {
   hide(detail,!active)
   gallery.project(active)
   const area=active?regionFor(active.id):selected
-  showCoverage(area,!!active,!overview&&!hasRoute)
+  hide(get('wc-shortcut'),level!=='streets')
+  showCoverage(area,!!active,!overview&&!hasRoute&&!facility)
   get('digest').hidden=!board
   if(active) {
     const near=s>destination(active).scale*1.35
@@ -382,15 +405,15 @@ function render(view:View) {
   minus.disabled=zoom<=1.00001
 }
 
-type Saved={v:6,board:boolean,view:View,fit:boolean,shortcut:boolean,returnTo?:string,area?:string,page:number,road?:string}
+type Saved={v:6,board:boolean,view:View,fit:boolean,shortcut:boolean,returnTo?:string,area?:string,page:number,road?:string,wc?:number}
 function save() {
   clearTimeout(syncTimer)
   syncTimer=0
   const home=map.dataset.level==='city' && camera.scale<=fit(size,city).scale*1.00001
-  const state:Saved={v:6,board,view:camera,fit:home,shortcut,returnTo,area:selected?.code,page,road:streetFocus&&streetKey(streetFocus)}
+  const state:Saved={v:6,board,view:camera,fit:home,shortcut,returnTo,area:selected?.code,page,road:streetFocus&&streetKey(streetFocus),wc:facility?.id}
   // A #map fragment would steal focus from the restored shortcut in Chrome.
   const path=location.href.split('#')[0]
-  history.replaceState(state,'',active?path+'#district-'+regionFor(active.id).code:streetFocus?path+'#street-'+streetKey(streetFocus):selected?path+'#area-'+selected.code:path)
+  history.replaceState(state,'',facility?path+'#wc-'+facility.id:active?path+'#district-'+regionFor(active.id).code:streetFocus?path+'#street-'+streetKey(streetFocus):selected?path+'#area-'+selected.code:path)
   document.title=`Berlin Now | ${(active?regionFor(active.id).name:streetFocus?.name??selected?.name) ?? t('Explore Berlin','Berlin entdecken','베를린 둘러보기')}`
 }
 function interrupt() {
@@ -415,6 +438,7 @@ function go(to:View,animated=true,finish?:()=>void) {
 }
 function clearSelection() {
   selected=undefined
+  facility=undefined
   streetFocus=undefined
   hasRoute=false
   gallery.exit()
@@ -437,7 +461,7 @@ function openPlace(p:Place,kind:'card'|'pin') {
   layout(true)
   startShortcut('district-'+selected.code,destination(p))
 }
-function openArea(area:Area,report?:Notice,road?:Street){
+function openArea(area:Area,report?:Notice,road?:Street,wc?:Facility){
   interrupt()
   returnTo=report?'reports':'lookup'
   save()
@@ -446,8 +470,11 @@ function openArea(area:Area,report?:Notice,road?:Street){
   layout(false)
   selected=area
   streetFocus=road
+  facility=wc
+  if(wc)describeFacility(wc)
   hasRoute=!!report?.point
-  if(road)startShortcut('street-'+streetKey(road),{x:road.x,y:road.y,scale:18})
+  if(wc)startShortcut('wc-'+wc.id,centerWC(wc))
+  else if(road)startShortcut('street-'+streetKey(road),{x:road.x,y:road.y,scale:18})
   else startShortcut('area-'+area.code,areaView(area,report))
 }
 function showReport(row:Notice) {
@@ -468,14 +495,17 @@ function restore() {
   clearSelection()
   const key=stored?state?.road:location.hash.startsWith('#street-')?location.hash.slice(8):''
   streetFocus=key?streets.find(r=>streetKey(r)===key):undefined
-  selected=byCode.get(streetFocus?.code??(stored?state?.area??'':location.hash.replace(/^#area-/,'')))
+  const wcId=stored?state?.wc:Number(location.hash.match(/^#wc-(\d+)$/)?.[1])
+  facility=toilets.find(p=>p.id===wcId)
+  if(facility)describeFacility(facility)
+  selected=byCode.get(facility?.code??streetFocus?.code??(stored?state?.area??'':location.hash.replace(/^#area-/,'')))
   if(target&&!stored)selected=target.area
   layout(stored?state!.board:!!target)
   changePage(stored?state!.page:target?Math.floor(entries.indexOf(target)/4):0)
   shortcut=!!(stored && state?.shortcut)
   returnTo=stored ? state?.returnTo : undefined
   const next=stored && state ? (state.fit?fit(size,city):constrain(state.view,size,city,!!selected))
-    : target ? destination(target.p) : streetFocus?{x:streetFocus.x,y:streetFocus.y,scale:18}:selected ? areaView(selected) : fit(size,city)
+    : facility?centerWC(facility):target ? destination(target.p) : streetFocus?{x:streetFocus.x,y:streetFocus.y,scale:18}:selected ? areaView(selected) : fit(size,city)
   render(next)
   if (returnTo && !shortcut) {
     const entry=entries.find(e=>returnTo?.endsWith('-'+e.p.id))
@@ -640,7 +670,7 @@ new ResizeObserver(()=>{
   if(size.width===map.clientWidth && size.height===map.clientHeight) return
   const wasHome=camera.scale<=fit(size,city).scale*1.00001
   const framed=active
-  const fitted=selected&&!streetFocus&&!hasRoute&&!board&&Math.abs(camera.scale-areaView(selected).scale)<.00001
+  const fitted=selected&&!facility&&!streetFocus&&!hasRoute&&!board&&Math.abs(camera.scale-areaView(selected).scale)<.00001
   measureMap()
   if(selected&&fitted){go(areaView(selected),false);return}
   if(board&&framed){go(destination(framed),false);return}

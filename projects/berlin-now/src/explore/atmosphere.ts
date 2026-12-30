@@ -1,3 +1,5 @@
+import { twoHours } from './outdoor-data'
+import { departure,environment } from './outdoors-panel'
 import { lightScene } from './lights'
 import { berlin, berlinDay, isCurrent, watchWeather, type Reading, type Status, type Station } from '../weather'
 
@@ -23,8 +25,10 @@ export function atmosphere(conditions:(night:boolean,effect:WeatherEffect)=>void
   const winds=document.getElementById('wind-info')!
   const stage=document.getElementById('land')!
   const lights=document.getElementById('lights') as HTMLCanvasElement
+  const outdoors=environment()
+  const chance=document.getElementById('chance-key')!
   const hours=document.getElementById('outlook')!
-  let shown:Reading|null=null, first:number|undefined
+  let shown:Reading|null=null, first:number|undefined,quarter=-1,day=''
   let mode:Mode='off'
   let place:Site|undefined
   let stop:(()=>void)|undefined
@@ -81,8 +85,15 @@ export function atmosphere(conditions:(night:boolean,effect:WeatherEffect)=>void
     if(button.dataset.preview!==preview)button.dataset.preview=preview
     const dim=effect.sky==='cloudy'?(effect.breezy?.96:.99)-.09*effect.cloud/100:1
     if(stage.style.getPropertyValue('--overcast')!==String(dim))stage.style.setProperty('--overcast',String(dim))
-    sample.hidden=!(mode==='auto'&&place&&status==='fresh'&&!!sky)
-    if(!sample.hidden)sample.textContent=/^area-\d\d$/.test(place!.station.id)?t('District','Bezirk','구 대표 지점'):t('Local model','Modell','대표 지점')
+    sample.hidden=!valid||!place||!sky
+    const firstWet=twoHours(valid?.quarters,now)?.first
+    const coming=firstWet&&firstWet.end-900000>now&&sky!=='rain'&&sky!=='snow'
+    sample.classList.toggle('expected',!!coming)
+    if(!sample.hidden){
+      const hint=coming?t('Precip. ~','Niederschlag ~','강수 예상 ')+berlin(new Date(firstWet.end-900000)).time:
+        /^area-\d\d$/.test(place!.station.id)?t('District','Bezirk','구 대표 지점'):t('Local model','Modell','대표 지점')
+      if(sample.textContent!==hint)sample.textContent=hint
+    }
     if(info.textContent!==note) info.textContent=note
     if(stage.dataset.sky!==(sky??'')) stage.dataset.sky=sky??''
     const symbol=night && (!kind || kind==='clear')?'night':kind??'default'
@@ -111,7 +122,13 @@ export function atmosphere(conditions:(night:boolean,effect:WeatherEffect)=>void
     }
     const future=valid?.outlook?.filter(h=>h.at>now).slice(0,6)??[]
     hours.hidden=!future.length
-    if(shown!==valid||first!==future[0]?.at) {
+    outdoors(!panel.hidden&&mode==='auto'?place?.station.coords:undefined)
+    if(shown!==valid||first!==future[0]?.at||quarter!==Math.floor(now/900000)||day!==berlinDay(now)) {
+      quarter=Math.floor(now/900000)
+      day=berlinDay(now)
+      departure(valid,now)
+      chance.hidden=!future.some(h=>h.chance!==undefined)
+      chance.textContent=t('Chance of precipitation in the hour ending at each time','Niederschlagsrisiko in der Stunde vor der Uhrzeit','표시한 시각까지 한 시간 동안의 강수 확률')
       shown=valid
       first=future[0]?.at
       hours.replaceChildren(...future.map(h=>{
@@ -121,6 +138,11 @@ export function atmosphere(conditions:(night:boolean,effect:WeatherEffect)=>void
         at.dateTime=new Date(h.at).toISOString()
         temp.textContent=Math.round(h.temp)+'°C'
         el.append(at,temp,previews[h.sky]())
+        if(h.chance!==undefined){
+          const probability=document.createElement('span')
+          probability.textContent=Math.round(h.chance)+'%'
+          el.append(probability)
+        }
         return el
       }))
     }
@@ -148,6 +170,7 @@ export function atmosphere(conditions:(night:boolean,effect:WeatherEffect)=>void
   }
   function toggle(open:boolean) {
     panel.hidden=!open
+    outdoors(open&&mode==='auto'?place?.station.coords:undefined)
     button.setAttribute('aria-expanded',String(open))
   }
   button.onclick=()=>toggle(panel.hidden)
@@ -181,8 +204,8 @@ export function atmosphere(conditions:(night:boolean,effect:WeatherEffect)=>void
       history.replaceState(history.state,'',path+location.hash)
     }
     for(const choice of options) choice.setAttribute('aria-pressed',String(choice===item))
-    sync()
     toggle(false)
+    sync()
     button.focus({preventScroll:true})
   }
   function localize(){

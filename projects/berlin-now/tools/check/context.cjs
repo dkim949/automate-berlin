@@ -103,7 +103,7 @@ async function inspect(browser,width,height){
   const n=await labels.count()
   assert(n>0&&n<=(mobile?2:4))
   const overlap=await p.evaluate(()=>{
-    const others=[...document.querySelectorAll('#position,#coverage,#weather,#locator,#lookup,#reports,#controls,#measure')].map(e=>e.getBoundingClientRect())
+    const others=[...document.querySelectorAll('#position,#coverage,#weather,#locator,#lookup,#wc-shortcut,#reports,#controls,#measure')].map(e=>e.getBoundingClientRect())
     for(const node of document.querySelectorAll('.road-label')){
       const r=node.getBoundingClientRect()
       if(r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight)return true

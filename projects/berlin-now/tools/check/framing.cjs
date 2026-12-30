@@ -27,7 +27,7 @@ async function main(){
           const {x,y,scale,level,area}=map.dataset
           const bad=new Set()
           if(area!==a.code||level!=='streets')bad.add('scope')
-          const avoid=['position','coverage','lookup','reports','weather-button','controls','measure','playback','locator']
+          const avoid=['position','coverage','lookup','wc-shortcut','reports','weather-button','controls','measure','playback','locator']
             .map(key=>[key,el(key).getBoundingClientRect()]).filter(([,r])=>r.width&&r.height)
           const line=a.path.match(/-?[\d.]+/g).map(Number)
           for(let i=0;i<line.length;i+=2){

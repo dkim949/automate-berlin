@@ -1,14 +1,46 @@
+import { toiletSearch,type Facility } from './toilets'
+import type { Point } from './camera'
+import { metersPerUnit } from './cartography'
 import { language, t } from './locale'
 import { searchStreets, streetKey, type Street } from './streets'
 import type { Place } from './destinations'
 import { regionFor, korean, byCode, kind, matches, normalized, searchAreas, districtName, type Area } from './areas.ts'
 
-export function finder(places:Place[], chooseArea:(area:Area)=>void,choosePlace:(p:Place)=>void,chooseStreet:(road:Street)=>void){
+export function finder(places:Place[], chooseArea:(area:Area)=>void,choosePlace:(p:Place)=>void,chooseStreet:(road:Street)=>void,
+  listings:Facility[],center:()=>Point,chooseWC:(p:Facility)=>void){
   const button=document.querySelector<HTMLButtonElement>('#lookup')!
   const dialog=document.querySelector<HTMLDialogElement>('#finder')!
   const input=dialog.querySelector<HTMLInputElement>('#query')!
   const results=dialog.querySelector<HTMLDivElement>('#results')!
+  const normal=document.getElementById('place-search')!
+  const toilets=document.getElementById('wc-search')!
+  const wc=toiletSearch(listings,metersPerUnit,center,p=>{dialog.close();chooseWC(p)})
+  let placeholder=input.placeholder,searchLabel=input.getAttribute('aria-label')!
+  function switchTo(active:boolean){
+    if(wc.filters.hidden){
+      placeholder=input.placeholder
+      searchLabel=input.getAttribute('aria-label')!
+    }
+    normal.ariaPressed=String(!active)
+    toilets.ariaPressed=String(active)
+    wc.filters.hidden=!active
+    results.classList.toggle('wc-list',active)
+    input.value=''
+    const code=document.getElementById('atlas')!.dataset.area??''
+    if(active)wc.start(code)
+    input.placeholder=active?t('Street, area or facility','Straße, Gebiet oder WC','도로명, 동네 또는 시설명'):placeholder
+    input.setAttribute('aria-label',active?toilets.textContent!:searchLabel)
+    show()
+  }
+  normal.onclick=()=>switchTo(false)
+  toilets.onclick=()=>switchTo(true)
+  wc.area.onchange=()=>show()
+  for(const filter of wc.buttons)filter.onclick=()=>{
+    filter.ariaPressed=String(filter.ariaPressed!=='true')
+    show()
+  }
   function show() {
+    if(!wc.filters.hidden)return wc.show(input.value)
     const query=normalized(input.value)
     const groups=searchAreas(input.value)
     const sites=query?places.filter(p=>
@@ -59,15 +91,18 @@ export function finder(places:Place[], chooseArea:(area:Area)=>void,choosePlace:
     results.scrollTop=0
   }
   input.addEventListener('input',show)
-  button.onclick=()=>{
-    input.value=''
+  function launch(active:boolean){
+    switchTo(active)
     dialog.showModal()
-    show()
-    input.focus()
+    if(active)wc.area.focus()
+    else input.focus()
   }
+  button.onclick=()=>launch(false)
+  document.getElementById('wc-shortcut')!.onclick=()=>launch(true)
   dialog.querySelector<HTMLButtonElement>('.dismiss')!.onclick=()=>dialog.close()
   dialog.addEventListener('keydown',e=>{
     if(e.isComposing||e.keyCode===229) return
+    if(e.target!==input&&!results.contains(e.target as Node))return
     const entries=[...results.querySelectorAll('button')]
     if(e.key==='Enter'&&e.target===input){
       e.preventDefault()

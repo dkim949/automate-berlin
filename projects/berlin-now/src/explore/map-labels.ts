@@ -36,7 +36,7 @@ export function arrangeCounts(pins:{pin:HTMLElement,tally:HTMLElement}[],size:Si
   }
 }
 
-const obstacles='#position,#weather,#locator,#lookup,#coverage,#controls,#reports,#measure,#playback,#event-card'
+const obstacles='#position,#weather,#locator,#lookup,#wc-shortcut,#coverage,#controls,#reports,#measure,#playback,#event-card'
 const widthOf=(s:Size)=>s.width<=480?131:s.width<=820?153:185
 const height=45
 

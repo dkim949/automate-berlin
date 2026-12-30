@@ -1,10 +1,10 @@
-# Berlin Now 0.6.0
+# Berlin Now 0.7.0
 
 Explore all 12 districts and 97 localities, see a district in motion and check the public notices that concern it. The map opens in English. Choose Deutsch or 한국어 beside the weather button or in the news window. The choice applies to the map and reports and is saved in this browser when storage is available. The separate Alexanderplatz desktop pilot is still included.
 
 ## Open the map
 
-The standalone release **Berlin-Now-0.6.0-Map.html** starts offline. Open it in a browser. The weather menu can connect to Open-Meteo. The news panel can fetch German Weather Service (DWD) warnings and Berlin traffic notices. The optional local edition adds police and city releases.
+The standalone release **Berlin-Now-0.7.0-Map.html** starts offline. Open it in a browser. The weather menu can connect to Open-Meteo. The news panel can fetch German Weather Service (DWD) warnings and Berlin traffic notices. The optional local edition adds police and city releases, measured air quality and the regional pollen forecast. The WC directory works offline.
 
 For the local edition, extract the complete live archive first. On macOS open **Berlin-Now.command**. From a shell run `./Berlin-Now.command` in the extracted directory. The basic reader is also available with `python3 -B tools/briefing.py`. Python 3.10 or later with Europe/Berlin time zone data is required. The server listens only on 127.0.0.1. It opens the live view in the default browser. Close the terminal or press Ctrl+C to stop the server. No account is needed.
 
@@ -31,10 +31,19 @@ The build produces `dist/map/explore.html` and the separate pilot in `dist/index
 - Hover over a district or its card to see the same boundary highlighted. Select anywhere inside to open the whole district. Grey municipalities outside Berlin, including Potsdam, give orientation only.
 - Green counts summarize notices in a district. On the street map, colored lines show published road sections. Solid red means in effect and dashed violet means planned. Select a street label to read its notice. A headline preview opens the corresponding item in the list. When a traffic description has unfamiliar conditions, it stays in German to preserve dates, directions and exceptions. Police and district office announcements retain their district scope.
 - Each district has a representative scene. Select a locality in its inset or the adjacent list, or use the district map button for a map of the full district. A shared German name such as Mitte can represent a district or a smaller locality. Check **구** for districts and **동네** for localities.
-- Press `/` or select **Search Berlin**. Search by Korean area name, German name, locality code or street. Street results identify a representative segment in one locality. House numbers and navigation are outside the map's scope.
+- Press `/` or select **Search / WC**. Search by Korean area name, German name, locality code or street. Street results identify a representative segment in one locality. House numbers and navigation are outside the map's scope.
 - Drag, pinch or use the wheel. The arrow keys pan. The plus and minus keys zoom. Press 0 to see all of Berlin, or use browser Back to restore a previous selection. Example links are `#district-09`, `#area-09` and `#area-0910`.
 - For a quiet view, enter a scene and press F. Use the left and right arrow keys to visit other districts. Escape closes this view. The clock uses Berlin time. Space pauses or resumes visible motion when the map has focus. Reduced motion starts paused.
 - People, trains, boats and road traffic are animated simulations. The illustrations compress distance and perspective. The scale bar applies only to the geographic map.
+
+### Before heading out
+
+- Open the weather menu to see the apparent temperature, daylight window and the precipitation total over eight 15-minute intervals. Select a bar for its time range and amount. The current interval may already be underway. The percentages below the hourly temperatures describe the preceding hour. A model total of zero can coincide with a chance of precipitation.
+- In the local edition, open the live weather panel to check the nearest active air station to the area's forecast point. The time and station type apply to that instrument. Expand the pollen section to compare today's and tomorrow's forecasts for eight pollen types across Berlin and Brandenburg.
+- Use **WC** on a street map or **Search / WC** and **Public toilets** on the overview. Select a district, a neighbourhood or all Berlin. Combine free, accessible, changing table and 24-hour filters. Distances are straight lines from the map centre. Select a venue to show its published coordinates. **Google Maps** opens walking directions to that destination in a new tab only when requested. Hours and fees are directory entries. Check current access on site. Some exceptions remain in German.
+- Open the news panel and choose **District events** to see the relevant official calendar. Changing the area changes the link even when news feeds are off. A neighbourhood uses its parent district calendar.
+
+See [source choices, maintenance and verification](PHASE-7.md).
 
 ### Weather and public notices
 
@@ -126,6 +135,7 @@ node tools/check/shore.cjs
 node tools/check/seams.cjs
 node tools/check/tegel.cjs
 node tools/check/map-weather.cjs
+node tools/check/outdoors.cjs
 node tools/check/bulletin.cjs
 node tools/check/pilot.cjs --mock
 node tools/check/pilot.cjs --scenarios
@@ -136,6 +146,8 @@ node tools/check/zoom.cjs
 The map checks above use offline or intercepted requests. For an explicit network check, start `npm run live`, then pass its printed URL as the last argument to `node tools/check/live.cjs --live`. Without a URL, this checks the standalone file only. `node tools/check/map-weather.cjs --live` checks representative model requests. `node tools/check/pilot.cjs --weather` exercises the separate pilot. The live checks depend on upstream availability. See [Phase 6](PHASE-6.md) for what was verified.
 
 ## Verification history
+
+For Berlin Now 0.7.0 see the [outdoor information checks](PHASE-7.md#checks).
 
 For the separate weather pilot on 2026-12-25, the TypeScript build and 15 offline weather tests passed. Chromium opened the local single-file release. All five pilot browser checks also passed against the local build in headless Chrome on macOS with Node.js 26. The live test matched a 7.2°C model reading to 7°C in the badge and on the sign. Browser tests also covered a failed update and recovery, a three-day cache, simulated clock jumps, cloudy nights, the rain fallback, preview alignment, the paused state and the 390 × 844 locator. Actual Mac sleep, Safari and an eight-hour energy and memory run remain unverified. The traffic schedule can change abruptly at 23:00.
 

@@ -68,7 +68,7 @@ article footer a{font-size:13px;overflow-wrap:anywhere;padding-block:9px}
 #credits[open]{padding-bottom:10px}
 #credits summary{cursor:pointer;min-height:44px;padding:12px 0;font-size:13px}
 #credits p{margin-bottom:8px;font-size:12px}
-#bulletin:has(#connect[aria-pressed=false]) :is(#area-filter,#filters,#availability,#scope-note){display:none}
+#bulletin:has(#connect[aria-pressed=false]) :is(#filters,#availability,#scope-note){display:none}
 #bulletin:has(#connect[aria-pressed=false]){height:min(450px,100dvh - 58px)}
 @media(hover:hover){
   #results button:hover,dialog .dismiss:hover,#connect:hover,#filters button:hover,#story-list button:hover,#refresh:enabled:hover{background:#ffe183}
