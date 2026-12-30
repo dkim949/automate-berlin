@@ -1,0 +1,100 @@
+projects/berlin-now/src/explore/outdoor-data.ts
+  s_5e6d2a09af08b9::t_6041fe33e58ba5 1-68
+projects/berlin-now/src/explore/atmosphere.ts
+  s_5e6d2a09af08b9::t_ddfc003b732c61 208
+  s_5e6d2a09af08b9::t_f5be26cd923e34 1,88-96
+  s_5e6d2a09af08b9::t_40c79e2f8bcd89 2,28-29,31,125-131,141-145,173
+projects/berlin-now/tools/map/toilets.py
+  s_5e6d2a09af08b9::t_0657c1c3694f84 34,52-53
+  s_5e6d2a09af08b9::t_a027775b7506d1 1-33,35-51,54-59
+projects/berlin-now/package.json
+  s_5e6d2a09af08b9::t_3e6dfca70bf120 4
+projects/berlin-now/src/explore/bulletin.ts
+  s_5e6d2a09af08b9::t_f5be26cd923e34 11-12
+  s_5e6d2a09af08b9::t_3e6dfca70bf120 153-156
+projects/berlin-now/src/explore/main.ts
+  s_5e6d2a09af08b9::t_7217796fedc380 10
+  s_5e6d2a09af08b9::t_40c79e2f8bcd89 9
+  s_5e6d2a09af08b9::t_a638eda8c51451 21,69,197-209,283,333-339,372-373,408,413,416,441,464,473-474,476-477,498-501,508,673
+projects/berlin-now/explore.html
+  s_5e6d2a09af08b9::t_40c79e2f8bcd89 56,58,60-63,65,70-75
+  s_5e6d2a09af08b9::t_fead6691a24d4c 94,99,103
+  s_5e6d2a09af08b9::t_52c1e33d233155 64
+  s_5e6d2a09af08b9::t_3e6dfca70bf120 39,96,98,100-102,104-108,133,135-144,156
+projects/berlin-now/src/explore/finder.ts
+  s_5e6d2a09af08b9::t_996a862cffca69 18
+  s_5e6d2a09af08b9::t_a638eda8c51451 1-3,9-10,15-17,19,24-31,33-41,43,94-95,97-98,100-101,105
+  s_5e6d2a09af08b9::t_fead6691a24d4c 20-23,32
+projects/berlin-now/src/explore/outdoors-panel.ts
+  s_5e6d2a09af08b9::t_f5be26cd923e34 40-44,48-54
+  s_5e6d2a09af08b9::t_8102ec81c9e79f 116
+  s_5e6d2a09af08b9::t_d3d351819d66b7 1-32,35,37-39,45-47,55-60,63-66,88-115,118-119,121-123,126,128-165,167-169
+  s_5e6d2a09af08b9::t_40c79e2f8bcd89 166
+  s_5e6d2a09af08b9::t_52c1e33d233155 34,36,61-62,67-87,120,127
+  s_5e6d2a09af08b9::t_fead6691a24d4c 33,117,124-125
+projects/berlin-now/src/explore/toilets.css
+  s_5e6d2a09af08b9::t_fead6691a24d4c 24,31-32,58-59,61-62,68-69
+  s_5e6d2a09af08b9::t_4e9f1305142d60 1-17,19-23,25-30,33-57,63-67,70-71
+  s_5e6d2a09af08b9::t_28ea1d27a65388 18
+  s_5e6d2a09af08b9::t_8102ec81c9e79f 60
+projects/berlin-now/tools/briefing.py
+  s_5e6d2a09af08b9::t_f189948c738ed5 35-37,39-40,176-201,203,217-218,226-227,270-271,277-278,282
+projects/berlin-now/src/explore/toilets.json
+  s_5e6d2a09af08b9::t_596f185490f178 1-537
+projects/berlin-now/src/explore/map-labels.ts
+  s_5e6d2a09af08b9::t_f5be26cd923e34 39
+projects/berlin-now/tools/check/outdoors.cjs
+  s_5e6d2a09af08b9::t_28ea1d27a65388 97-101
+  s_5e6d2a09af08b9::t_0657c1c3694f84 7-8,53,56
+  s_5e6d2a09af08b9::t_45ce34fe162ff2 1-6,9-52,54-55,57-96,102-126
+projects/berlin-now/README.md
+  s_5e6d2a09af08b9::t_8102ec81c9e79f 1,7,34,39-47,138,150
+  s_5e6d2a09af08b9::t_41ccc13b3599ff 151
+projects/berlin-now/tools/check/context.cjs
+  s_5e6d2a09af08b9::t_bf1e8cdf943381 106
+projects/berlin-now/tests/outdoor.test.ts
+  s_5e6d2a09af08b9::t_4e9cceaaa1148d 1-4,6-58,65-74
+  s_5e6d2a09af08b9::t_0657c1c3694f84 5,59-64
+projects/berlin-now/src/weather.ts
+  s_5e6d2a09af08b9::t_36de84f6ff47a3 17-19,70,74,87-102,107,124-126,129,147,155-156,159-160,162
+projects/berlin-now/tests/test_outdoors.py
+  s_5e6d2a09af08b9::t_0657c1c3694f84 51
+  s_5e6d2a09af08b9::t_29982a4bde35bd 1-50,52-64
+projects/berlin-now/src/explore/toilets.ts
+  s_5e6d2a09af08b9::t_fead6691a24d4c 69-70,84-89
+  s_5e6d2a09af08b9::t_28ea1d27a65388 116-117
+  s_5e6d2a09af08b9::t_996a862cffca69 6-9
+  s_5e6d2a09af08b9::t_0657c1c3694f84 17-18,43,48-52
+  s_5e6d2a09af08b9::t_3c6297ba07db2f 1-5,10-16,19-42,57-67,71-83,90-114,121-141
+  s_5e6d2a09af08b9::t_52c1e33d233155 44-47,53-56,68,115,118-120
+projects/berlin-now/PHASE-7.md
+  s_5e6d2a09af08b9::t_7ebb57826c1269 1-48
+projects/berlin-now/src/explore/outside.css
+  s_5e6d2a09af08b9::t_52c1e33d233155 30-34
+  s_5e6d2a09af08b9::t_f5be26cd923e34 14-17
+  s_5e6d2a09af08b9::t_e00192afafaeb7 1-13,18-29,35-39
+projects/berlin-now/tools/check/framing.cjs
+  s_5e6d2a09af08b9::t_bf1e8cdf943381 30
+projects/berlin-now/src/explore/copy.ts
+  s_5e6d2a09af08b9::t_3e6dfca70bf120 23-31
+projects/berlin-now/src/explore/panels.css
+  s_5e6d2a09af08b9::t_52c1e33d233155 71
+projects/berlin-now/package-lock.json
+  s_5e6d2a09af08b9::t_301c5a838ddc69 3,9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "b42d9efef71c443ab2f77571b414992a51778887",
+  "prompts": {},
+  "sessions": {
+    "s_5e6d2a09af08b9": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2b479-da99-7760-ba29-713ff074320a",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Dongin Kim <149898045+dkim949@users.noreply.github.com>"
+    }
+  }
+}
