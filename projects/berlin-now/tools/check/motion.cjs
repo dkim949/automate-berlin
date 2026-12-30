@@ -8,7 +8,7 @@ const url=pathToFileURL(path.resolve('dist/map/explore.html')).href
 async function run(){
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
   try {
-    for(const place of ['alexanderplatz','tegel','charlottenburg','tempelhof']) for(const width of [1280,390]) {
+    for(const place of Object.keys(require('../../src/explore/berlin.json').anchors)) for(const width of [1280,390]) {
       const p=await browser.newPage({viewport:{width,height:width===390?844:720},offline:true})
       p.setDefaultTimeout(4000)
       await p.goto(url+'#'+place)
@@ -36,12 +36,14 @@ async function run(){
       await settle(s/1.5)
       await p.evaluate(()=>{for(const id of ['plus','minus','plus'])document.getElementById(id).click()})
       await settle(s)
+      const rect=await p.locator('#map').boundingBox()
+      const cx=rect.x+rect.width/2,cy=rect.y+rect.height/2
+      await p.mouse.move(cx,cy)
       await p.keyboard.press('-')
       await p.waitForFunction(s=>+document.getElementById('map').dataset.scale<s,s)
-      await p.mouse.move(width/2,360)
       await p.mouse.down()
       const [a,b,t]=await camera()
-      await p.mouse.move(width/2+45,360,{steps:4})
+      await p.mouse.move(cx+45,cy,{steps:4})
       await p.mouse.up()
       await p.waitForTimeout(300)
       const [u,v,z]=await camera()

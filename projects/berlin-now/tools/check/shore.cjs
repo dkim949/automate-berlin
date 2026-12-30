@@ -13,7 +13,7 @@ const {water}=require(path.resolve('src/explore/context.json'))
    const proto=CanvasRenderingContext2D.prototype
    const restore=proto.restore
    proto.restore=function(){
-     if(this.canvas.id==='lake' && this.globalCompositeOperation==='destination-out')
+     if(this.canvas.id==='shore' && this.globalCompositeOperation==='destination-out')
        window.ground=this.getImageData(0,0,this.canvas.width,this.canvas.height)
      return restore.call(this)
    }
@@ -21,7 +21,7 @@ const {water}=require(path.resolve('src/explore/context.json'))
  await p.goto(pathToFileURL(path.resolve('dist/map/explore.html')).href+'#tegel')
  await p.locator('#map[data-level=tegel]').waitFor({timeout:5000})
  const sample=await p.evaluate(({anchor,water})=>{
-   const ctx=document.querySelector('#lake').getContext('2d')
+   const ctx=document.querySelector('#shore').getContext('2d')
    const coast=new Path2D(water)
    const {data}=window.ground
    const samples=[]

@@ -1,0 +1,65 @@
+#weather{display:flex;align-items:center;gap:8px}
+.language{
+  flex:0 0 auto;position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-width:49px;min-height:44px;
+  padding:0 8px;border:2px solid var(--ink);border-radius:7px;box-shadow:0 3px var(--ink);
+  color:var(--ink);background:var(--paper);font:750 13px/1 system-ui,sans-serif
+}
+.language::after{content:"";width:6px;height:6px;border-right:2px solid;border-bottom:2px solid;transform:translateY(-2px) rotate(45deg)}
+.language select{position:absolute;inset:0;cursor:pointer;width:100%;height:100%;opacity:0;font:500 16px system-ui,sans-serif}
+.language:focus-within{outline:3px solid #236fcd;outline-offset:3px}
+.language:hover{background:var(--gold)}
+#bulletin header{gap:8px}
+#bulletin header h2{flex:1;min-width:0;overflow-wrap:anywhere}
+#bulletin .language{min-height:36px;border-width:1px;box-shadow:0 1px var(--ink)}
+#weather-button{min-width:0}
+#weather-label{overflow-wrap:anywhere}
+:root:not(:lang(ko)) #atlas #cards button .text strong{overflow-wrap:anywhere}
+:root:not(:lang(ko)) #atlas #cards button .text span{letter-spacing:-.02em}
+#atlas #weather-panel #presets button{font-size:12px}
+#atlas #weather-panel #outlook li{overflow-wrap:anywhere}
+#atlas:not(.all-markers) .pin span{max-width:none}
+:root:not(:lang(ko)) #atlas:not(.all-markers) .pin span{letter-spacing:-.05em}
+@media(min-width:761px) and (max-width:1180px){
+  #atlas.region-board:not(.viewing) #ambient span{display:none}
+  #atlas.region-board:not(.viewing) #weather-button{max-width:164px}
+  #atlas.region-board:not(.viewing) #weather-button svg{display:none}
+}
+@media(max-width:760px),(max-height:430px){
+  #weather{gap:5px}
+  .language{min-width:42px;padding:0 5px;font-size:12px;gap:4px}
+  #atlas[data-level=city] #weather-button{max-width:clamp(97px,32vw,145px);padding:3px 6px;font-size:12px}
+  #atlas[data-level=city] #weather-button svg{display:none}
+  #atlas:not(.region-board):not([data-level=city]) #weather{flex-direction:row-reverse}
+  #atlas:not(.region-board):not([data-level=city]) #weather-button{max-width:180px}
+  #atlas[data-level=city] #brand h1{width:min(38vw,164px)}
+  #atlas.region-board:not(.viewing) #weather{max-width:155px}
+  #atlas.region-board:not(.viewing) #weather-button{max-width:105px;font-size:11px;line-height:1.2}
+  #atlas.region-board:not(.viewing) #sample{display:none}
+  #atlas.region-board:not(.viewing) #position h2{overflow-wrap:anywhere}
+  :root:not(:lang(ko)) #atlas #cards button .text strong{font-size:12px;line-height:1.05}
+  :root:not(:lang(ko)) #atlas #cards button .text span{font-size:10px}
+  #atlas #filters{gap:4px}
+  #atlas #filters button{font-size:12px;padding:3px;overflow-wrap:anywhere}
+}
+@media(max-width:760px) and (orientation:portrait),(max-width:609px){
+  #atlas.region-board:not(.viewing){grid-template-columns:minmax(0,1fr) clamp(118px,37vw,154px)}
+  #atlas.region-board:not(.viewing) #position{gap:7px}
+  #atlas.region-board:not(.viewing) #position h2{font-size:14px}
+  #atlas.region-board:not(.viewing) #position p{font-size:11px}
+  .region-board #scope-name{font-size:13px}
+  .region-board #scope-count{font-size:11px}
+  #atlas.region-board:not(.viewing) #weather{width:100%;justify-content:end}
+  #atlas.region-board:not(.viewing) #weather-panel{right:1px}
+  #atlas.region-board:not(.viewing) #lookup{display:none}
+  :root:not(:lang(ko)) .region-board #scope-name{display:none}
+  :root:not(:lang(ko)) .region-board #scope-count{font-size:13px}
+}
+@media(max-width:380px),(max-height:430px){
+  .language{min-height:36px}
+  #atlas[data-level=city] #weather-button{max-width:112px;font-size:11px}
+  #atlas[data-level=city] #brand h1{width:min(36vw,151px)}
+  #atlas[data-level=city] #lookup{line-height:1.08;gap:4px;padding-inline:5px}
+  :root:not(:lang(ko)) #atlas:not(.all-markers) .pin span{letter-spacing:-.055em;font-size:9.6px}
+  :root:not(:lang(ko)) #atlas #cards button .text strong{font-size:11px}
+  :root:not(:lang(ko)) #atlas #cards button .text span{font-size:9px}
+}

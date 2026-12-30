@@ -39,7 +39,17 @@ function sample({id, anchor, width, height, u, v}) {
     const fail=reason=>result.failures.push(reason+' at scale '+s)
     result.frames++
     if (!m || !visible(base)) return fail('missing base')
-    if (!visible(art)) return fail('missing illustration')
+    if (!visible(art)) {
+      const fx=u+(Number(camera.x)-anchor[0])/width
+      const fy=v+(Number(camera.y)-anchor[1])/height
+      if(s>22&&fx>0&&fx<1&&fy>0&&fy<1)return fail('missing centred illustration')
+      if(document.querySelector('#atlas').classList.contains('region-board'))return fail('missing scene on board')
+      if(document.querySelector('#map').dataset.level!=='streets')return fail('wrong geographic layer')
+      if(base.getContext('2d').getImageData(base.width/2,base.height/2,1,1).data[3]===0)return fail('empty street')
+      const position=[camera.x,camera.y,s].join(',')
+      if(last!==position) {last=position; result.changes++; result.exposed++}
+      return requestAnimationFrame(frame)
+    }
     const b=base.getBoundingClientRect()
     const scaleX=b.width/base.width, scaleY=b.height/base.height
     const px=(m.a*anchor[0]+m.e)*scaleX+b.left
@@ -56,7 +66,10 @@ function sample({id, anchor, width, height, u, v}) {
       probe.clearRect(0,0,1,1)
       probe.drawImage(base,Math.floor(base.width/2),Math.floor(base.height/2),1,1,0,0,1,1)
       if (!probe.getImageData(0,0,1,1).data[3]) return fail('empty base pixel')
-      if (r.left>0 || r.top>0 || r.right<innerWidth || r.bottom<innerHeight) result.exposed++
+      if (r.left>0 || r.top>0 || r.right<innerWidth || r.bottom<innerHeight) {
+        if (getComputedStyle(art).maskImage==='none') return fail('exposed rectangular edge')
+        result.exposed++
+      }
       else result.covered++
     }
     requestAnimationFrame(frame)
@@ -74,9 +87,13 @@ async function check(browser, place, touch) {
   await page.addInitScript(observe)
   await page.goto(url+'#'+place)
   await page.waitForSelector('#map[data-level='+place+']')
+  await page.keyboard.press('f')
+  await page.waitForSelector('#atlas.viewing')
+  await page.waitForFunction(()=>document.querySelector('#map').clientWidth===innerWidth)
+  await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
   const spec = place==='tegel' ? {id:'lake',width:16,height:9,u:.45,v:.52}
     : place==='alexanderplatz' ? {id:'blocks',width:10.4,height:10.4*941/1672,u:.737,v:.455}
-    : {id:place==='tempelhof'?'field':'palace',width:16,height:19,u:.5,v:.5}
+    : {id:({tempelhof:'field',charlottenburg:'palace'})[place]??'art-'+place,width:16,height:9,u:.5,v:.5}
   await page.evaluate(sample,{...spec,anchor:anchors[place]})
   const read = ()=>page.locator('#map').evaluate(({dataset:d})=>[+d.x,+d.y,+d.scale])
   const settle = ()=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))))
@@ -86,8 +103,7 @@ async function check(browser, place, touch) {
   const fingers = (type,...xs)=>client.send('Input.dispatchTouchEvent',{
     type,touchPoints:xs.map((x,i)=>({x,y:cy,id:i+1})),
   })
-  // Taller art needs a wider excursion to expose the underlying map.
-  const factor=spec.height===19?8:4
+  const factor=4
   async function zoom(out, capture) {
     const sign=out?1:-1
     const span=i=>Math.round((160/factor)*factor**((out?10-i:i)/10))
@@ -151,7 +167,7 @@ async function run(){
     args:process.env.CHROMIUM_PATH ? [] : bundled.args.filter(x=>/^(--in-process-gpu|--use-(gl|angle)=|--enable-unsafe-swiftshader)/.test(x)),
   })
   try {
-    for(const place of ['alexanderplatz','tegel','charlottenburg','tempelhof']) for (const touch of [false,true]) await check(browser,place,touch)
+    for(const place of Object.keys(anchors)) for (const touch of [false,true]) await check(browser,place,touch)
   } finally {await browser.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

@@ -7,22 +7,23 @@ const bundled = require('@sparticuz/chromium')
 
 const file = process.argv.includes('--release') ? 'Berlin-Now-Map.html' : 'dist/map/explore.html'
 const url = pathToFileURL(path.resolve(__dirname, '../..', file)).href
-const places = ['alexanderplatz', 'charlottenburg', 'tegel', 'tempelhof']
-
-const { localities } = require('../../src/explore/berlin.json')
+const { localities, stations } = require('../../src/explore/berlin.json')
+const places = Object.keys(stations)
+const hashFor = id => '#district-'+stations[id].code.slice(0,2)
 const captures = require('node:fs').mkdtempSync(path.join(require('node:os').tmpdir(), 'berlin-now-explore-'))
 
-// Pick a painted part of the map away from the destination controls.
+// Use a part of Brandenburg outside the interactive Berlin boundary.
 async function grayPoint(map) {
   return map.evaluate(el => {
     const canvas = el.querySelector('#cartography')
     const ctx = canvas.getContext('2d')
-    for (const fx of [0.64, 0.4, 0.55, 0.32]) {
-      for (const fy of [0.55, 0.45, 0.35, 0.65]) {
+    for (const fx of [0.95, 0.94, 0.96, 0.04, 0.97]) {
+      for (const fy of [0.2, 0.24, 0.28, 0.31]) {
         const x = innerWidth * fx, y = innerHeight * fy
         const hit = document.elementFromPoint(x, y)
         if (!el.contains(hit) || hit.closest('button,a')) continue
-        if (ctx.getImageData(fx * canvas.width, fy * canvas.height, 1, 1).data[3]) return {x, y}
+        const [r,g,b,a]=ctx.getImageData(fx * canvas.width,fy * canvas.height,1,1).data
+        if(a && Math.max(r,g,b)-Math.min(r,g,b)<9 && r>=200)return {x,y}
       }
     }
   })
@@ -51,22 +52,23 @@ async function check(browser, mobile) {
   // The camera is persisted only when a shortcut flight or a detail zoom ends.
   // Wait for that rendered pose instead of sleeping for the animation duration.
   async function settled(level, min = 0, max = Infinity) {
-    await page.waitForFunction(([level, min, max]) => {
+    await page.waitForFunction(([level, min, max, hash]) => {
       const d = document.querySelector('#map').dataset
       const pose = history.state?.view
       return d.level === level && +d.scale >= min && +d.scale <= max &&
         pose?.scale === +d.scale && pose.x === +d.x && pose.y === +d.y &&
-        (level === 'city' ? ['', '#map'].includes(location.hash) : location.hash === '#' + level)
-    }, [level, min, max])
+        location.hash===hash
+    }, [level, min, max,level==='city'?'':hashFor(level)])
   }
 
   async function scene(place) {
     await settled(place)
-    const art = page.locator({tegel:'#lake',alexanderplatz:'#blocks',charlottenburg:'#palace',tempelhof:'#field'}[place])
+    const art = page.locator({tegel:'#lake',alexanderplatz:'#blocks',charlottenburg:'#palace',tempelhof:'#field'}[place]??'#art-'+place)
     assert.ok(await art.evaluate(canvas => {
       const rect = canvas.getBoundingClientRect()
+      const frame=document.getElementById('map')
       if (!canvas.checkVisibility({opacityProperty:true}) ||
-          rect.width < innerWidth / 2 || rect.height < innerHeight * .4) return false
+          rect.width < frame.clientWidth*.91 || rect.height < frame.clientHeight*.86) return false
       const sample = document.createElement('canvas')
       sample.width = sample.height = 16
       const ctx = sample.getContext('2d')
@@ -90,12 +92,14 @@ async function check(browser, mobile) {
   await settled('city')
   for (const selector of ['#map .pin[data-place]', '#places button[data-place]']) {
     const controls = page.locator(selector)
-    assert.deepEqual(await controls.evaluateAll(els => els.map(el => el.dataset.place).sort()), places)
-    for (const control of await controls.all()) {
+    assert.deepEqual(await controls.evaluateAll(els => els.map(el => el.dataset.place)), places)
+    const shown=page.locator(selector+':visible')
+    assert.equal(await shown.count(),selector.includes('.pin')?12:4)
+    for (const control of await shown.all()) {
       const box = await control.boundingBox()
       assert.ok(box && box.x >= 0 && box.y >= 0 && box.x + box.width <= viewport.width + 1 &&
-        box.y + box.height <= viewport.height + 1, 'Destination must fit on screen')
-      await control.click({trial: true})
+        box.y + box.height <= viewport.height + 1, 'District must fit on screen')
+      if(!selector.includes('.pin'))await control.click({trial:true})
     }
   }
   await page.mouse.move(1,1)
@@ -115,7 +119,7 @@ async function check(browser, mobile) {
     })
   }, localities.map(l => l.label)), 'All 97 locality centers are painted')
   const land = await grayPoint(map)
-  assert.ok(land, 'Expected a visible, inactive part of Berlin')
+  assert.ok(land, 'Expected a visible, inactive part of Brandenburg')
   if (mobile) await page.touchscreen.tap(land.x, land.y)
   else await page.mouse.click(land.x, land.y)
   await settled('city')
@@ -138,10 +142,11 @@ async function check(browser, mobile) {
   const saved = await camera()
   if (!mobile) assert.ok(await page.evaluate(() => window.mapLabels.size > 0))
   await capture('zoom')
-  for (const place of places) {
+  for (const [i,place] of places.entries()) {
+    if(i>0&&i%4===0)await page.click('#next')
     const pin = place === 'alexanderplatz'
     const source = page.locator((pin ? '#map .pin' : '#places button') + '[data-place="' + place + '"]')
-    if (pin || mobile) await activate(source)
+    if (!pin && mobile) await activate(source)
     else await source.press('Enter')
     const artwork = await scene(place)
     const detail = page.locator('#detail')
@@ -209,7 +214,7 @@ async function check(browser, mobile) {
   assert.deepEqual(requests, [], 'Static route attempted an external HTTP request')
   assert.deepEqual(errors, [], 'Browser errors')
   await page.close()
-  console.log(viewport.width, 'offline map, zoom, four scenes, return and direct link passed')
+  console.log(viewport.width, 'offline map, zoom, twelve district scenes, return and direct link passed')
 }
 
 async function run() {

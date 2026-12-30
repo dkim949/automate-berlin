@@ -124,7 +124,7 @@ export function animatePlaza(canvas:HTMLCanvasElement,art:HTMLImageElement) {
   const cab=carSprite('#fff4d7','#bea894',false)
   const railCut=new Path2D('M866 724L963 668L1171 907L1160 941L1020 941L866 750Z')
   const road=new Path2D('M1048 781L1104 743L1127 765L1127 809L1217 914L1190 941L1173 941Z')
-  return (g:Pen, seconds:number, night:boolean)=>{
+  return (g:Pen, seconds:number, night:boolean, sky?:string)=>{
     g.save()
     g.clip(railCut)
     const trainX=((seconds+3.45)%8.8)*76-262
@@ -155,7 +155,7 @@ export function animatePlaza(canvas:HTMLCanvasElement,art:HTMLImageElement) {
     g.restore()
 
     for(const [i,person] of passengers.entries()) {
-      if(!night || i%3!==0) person(g,seconds)
+      if(!night || i%3!==0) person(g,seconds,sky)
     }
     // A few glints on the moving surface of the fountain.
     g.fillStyle=night?'#aaf4ff':'#fffde4'

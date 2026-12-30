@@ -11,14 +11,15 @@ export function fit(size: Size, area: Size): View {
   const {width:w, height:h} = size
   const portrait = w <= 760 && h >= w
   const side = h <= 560 ? 176 : h <= 700 ? 230 : clamp(w*.23,246,350)
-  const left = portrait ? 16 : side
-  const top = portrait ? 84 : 30
-  const bottom = portrait ? clamp(.18*h,110,186)+123 : (h <= 560 ? 52 : 76)
-  const scale = Math.max(.05,Math.min((w-left-(portrait?16:36))/area.width,(h-top-bottom)/area.height))
+  const left = portrait ? 18 : side
+  const compact = portrait && h<680
+  const top = portrait ? compact ? 104 : 125 : h<650?28:56
+  const bottom = portrait ? compact?216:clamp(.2*h,112,196)+177 : (h <= 560 ? 66 : 76)
+  const scale = Math.max(.05,Math.min((w-left-(portrait?18:44))/area.width,(h-top-bottom)/area.height))
   // On the first screen the cards and controls reserve margins. Map input is
   // always in full viewport coordinates, including when those cards recede.
   return {
-    x: area.width/2 - (left-(portrait?16:36))/(2*scale),
+    x: area.width/2 - (left-(portrait?18:44))/(2*scale),
     y: area.height/2 + (bottom-top)/(2*scale),
     scale,
   }
@@ -32,19 +33,20 @@ export function unproject(view:View,size:Size,x:number,y:number):Point {
   return {x:view.x+(x-size.width/2)/view.scale,y:view.y+(y-size.height/2)/view.scale}
 }
 
-export function constrain(view:View,size:Size,area:Size):View {
+export function constrain(view:View,size:Size,area:Size,selected=false):View {
   const home=fit(size,area)
   const scale=clamp(view.scale,home.scale,limit)
   if (scale<=home.scale*1.00001) return home
   // Expand the allowed centre continuously from "fit" to the full extent.
-  const extent = mix(scale/home.scale,1,1.7)
+  // A selected outline may need almost the home scale on wide, short screens.
+  const extent = selected?1:mix(scale/home.scale,1,1.7)
   const bound = (value:number, start:number, length:number) =>
     clamp(value,start*(1-extent),start*(1-extent)+length*extent)
   return {x:bound(view.x,home.x,area.width), y:bound(view.y,home.y,area.height), scale}
 }
 
 export function move(view:View, size:Size, area:Size, dx:number, dy:number,
-  ratio:number, origin?:Point):View {
+  ratio:number, origin?:Point,selected=false):View {
   const scale=clamp(view.scale*ratio,fit(size,area).scale,limit)
   const ox=origin ? origin.x-size.width/2 : 0
   const oy=origin ? origin.y-size.height/2 : 0
@@ -52,7 +54,7 @@ export function move(view:View, size:Size, area:Size, dx:number, dy:number,
   return constrain({
     x:view.x+ox/view.scale-(ox+dx)/scale,
     y:view.y+oy/view.scale-(oy+dy)/scale,scale,
-  }, size, area)
+  }, size, area, selected)
 }
 
 // Interpolate centre and scale in screen space. A short automatic trip looks

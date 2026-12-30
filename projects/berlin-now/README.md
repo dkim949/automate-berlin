@@ -1,24 +1,50 @@
-# Berlin Now 0.5.0
+# Berlin Now 0.6.0
 
-Watch trains leave Alexanderplatz, follow the sailing boats at Tegel, stroll through the palace garden or watch cyclists on the old runway. All four scenes share one offline map. People, traffic and wind are simulated. Weather is optional. The original Alexanderplatz desktop pilot is also available. Neither page needs an account or a backend.
+Explore all 12 districts and 97 localities, see a district in motion and check the public notices that concern it. The map opens in English. Choose Deutsch or 한국어 beside the weather button or in the news window. The choice applies to the map and reports and is saved in this browser when storage is available. The separate Alexanderplatz desktop pilot is still included.
+
+## Open the map
+
+The standalone release **Berlin-Now-0.6.0-Map.html** starts offline. Open it in a browser. The weather menu can connect to Open-Meteo. The news panel can fetch German Weather Service (DWD) warnings and Berlin traffic notices. The optional local edition adds police and city releases.
+
+For the local edition, extract the complete live archive first. On macOS open **Berlin-Now.command**. From a shell run `./Berlin-Now.command` in the extracted directory. The basic reader is also available with `python3 -B tools/briefing.py`. Python 3.10 or later with Europe/Berlin time zone data is required. The server listens only on 127.0.0.1. It opens the live view in the default browser. Close the terminal or press Ctrl+C to stop the server. No account is needed.
+
+### Local translation
+
+Run **Install-Translations.command** once for on-device translation of free text from German to English or Korean. Reopen **Berlin-Now.command** after installation. On macOS, use Python 3.12 to 3.14 and a C++ build toolchain. The installer uses a private virtual environment and downloads a [Hy-MT2 model](https://huggingface.co/tencent/Hy-MT2-1.8B-GGUF) of about 1.13 GB plus the runtime. Neither is included in the release. No external translation service or account is used. Known terms and some headline patterns work with just the basic reader. Unavailable or rejected translations keep the German text. Open **Original in German** to compare a translation with its source.
+
+### Build from source
+
+For a source checkout, use Node.js 24 or 26, npm and the same Python installation. Run these commands in `projects/berlin-now`.
+
+```sh
+npm ci
+npm test
+npm run test:reader
+npm run build
+npm run live
+```
+
+The build produces `dist/map/explore.html` and the separate pilot in `dist/index.html`. The two files work independently. Run `npm run dev` and open `/explore.html` for frontend development. Use the Python reader to access the Berlin.de indexes and optional local translator. There is no deployed service.
 
 ## Explore Berlin
 
-Open **Berlin-Now-Map.html** from the release. In a source checkout, run `npm ci` once and then `npm run build:map`. Open `dist/map/explore.html` in a browser. During development, visit `/explore.html` on the local Vite server.
+- Hover over a district or its card to see the same boundary highlighted. Select anywhere inside to open the whole district. Grey municipalities outside Berlin, including Potsdam, give orientation only.
+- Green counts summarize notices in a district. On the street map, colored lines show published road sections. Solid red means in effect and dashed violet means planned. Select a street label to read its notice. A headline preview opens the corresponding item in the list. When a traffic description has unfamiliar conditions, it stays in German to preserve dates, directions and exceptions. Police and district office announcements retain their district scope.
+- Each district has a representative scene. Select a locality in its inset or the adjacent list, or use the district map button for a map of the full district. A shared German name such as Mitte can represent a district or a smaller locality. Check **구** for districts and **동네** for localities.
+- Press `/` or select **Search Berlin**. Search by Korean area name, German name, locality code or street. Street results identify a representative segment in one locality. House numbers and navigation are outside the map's scope.
+- Drag, pinch or use the wheel. The arrow keys pan. The plus and minus keys zoom. Press 0 to see all of Berlin, or use browser Back to restore a previous selection. Example links are `#district-09`, `#area-09` and `#area-0910`.
+- For a quiet view, enter a scene and press F. Use the left and right arrow keys to visit other districts. Escape closes this view. The clock uses Berlin time. Space pauses or resumes visible motion when the map has focus. Reduced motion starts paused.
+- People, trains, boats and road traffic are animated simulations. The illustrations compress distance and perspective. The scale bar applies only to the geographic map.
 
-Select Alexanderplatz. On a tall phone the camera opens on the station and world clock. Pan west to see the TV tower. Zoom out until the streets are visible, move northwest toward Tegel, then zoom into the landing. The camera stays on the same map. Visit the palace garden west of the station or the former airfield to the south. The four gold markers and illustrated cards are shortcuts.
+### Weather and public notices
 
-- Use the wheel or pinch to zoom. Drag or use arrow keys to pan. Plus and minus ease around the center ring over 210 ms. Drag to interrupt, or enable reduced motion for immediate changes. Press 0 or use the locator to fit Berlin.
-- The gold detail button alternates between a close view and the scene. After a shortcut, Back or Escape restores the previous view. Direct links use `#alexanderplatz`, `#tegel`, `#charlottenburg` and `#tempelhof`.
-- Gray areas show the base map. The street scale disappears inside an illustration because the landmarks, perspective and details are stylized. Use a navigation service for directions.
-- Select **움직임 멈춤** in the lower left or press Space with the map focused to pause the scene and precipitation. Select **움직임 재생** to resume. Reduced motion starts with a still scene. Zoom out or switch tabs to suspend animation. The weather menu still shows Berlin time.
-- See [motion and artwork](PHASE-5.md), [weather and new places](PHASE-4.md), [camera design](PHASE-3.md), [city boundary](tools/map/README.md) and [street and water data](tools/map/CONTEXT.md).
+Use **Use current weather** for model conditions and up to six hourly entries. An area uses one fixed representative coordinate. The overview in the local live edition uses central Berlin. The app never asks for device location. **Preview effects** changes the artwork locally. Try `/?preview=rain#district-12` for the Tegel promenade, `/?preview=snow#district-04` for the palace gardens or `/?preview=wind#district-07` for the airfield. These links open without contacting public feeds. Snow, wet surfaces, ripples and moving leaves are visual simulations. A failed refresh or a model time at least 30 minutes old hides the temperature and removes precipitation. Daylight follows local time when automatic weather is enabled. The weather control is separate from the public notice connection.
 
-### Map weather
+Open **Berlin news** or an area's news bar to filter by source, district or locality. **Connect feeds** turns on periodic checks. **Disconnect** stops them. The local link with `?live=1` starts both connections immediately. The same loopback address without the query starts offline.
 
-The map opens with weather off. **날씨** opens a menu. Choose **현재 날씨 반영** and visit a landmark for its temperature, conditions and lighting. Reopen the menu to see the model time in Berlin. Choose **끄기** to stop. Escape closes the menu before it leaves the scene. **오프라인 미리보기** shows illustrative clear, cloudy, rain, snow or night effects without fetching data.
+The local reader uses public indexes and traffic and warning feeds. Publication dates describe releases. Police locations are shown at the reported district level. A road restriction may have a surveyed line and point. Check the original source for changes. This is a partial view of public notices and cannot replace emergency alerts or provide a neighborhood safety rating.
 
-Only the current weather option requests data. It sends a fixed landmark coordinate to [Open-Meteo DWD ICON](https://open-meteo.com/en/docs/dwd-api) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The map never asks for device location. These are modeled conditions. Each place keeps one latest reading. Changing landmarks cancels pending work. A failed refresh or a model time at least 30 minutes old hides the temperature and removes weather effects until a successful update. The map stays usable. See the pilot data section for shared service terms and retry timing.
+See [coverage, public sources and checks](PHASE-6.md), [boundaries](tools/map/README.md) and [streets, water and land cover](tools/map/CONTEXT.md).
 
 ## Alexanderplatz weather pilot
 
@@ -71,6 +97,9 @@ Source and terms checked 2026-12-25. The project maintainer should repeat the li
 - `src/camera.ts` projects one station viewport onto the main scene and locator.
 - `src/scene.ts` assembles the PixiJS stage, render layers, textures, rain and snow.
 - `src/walking-atlas.ts` builds the walking poses shared by both pages. `src/people.ts` positions the pilot characters.
+- `src/explore/main.ts` coordinates area selection, projection and history. `cartography.ts` and `coverage.ts` render the map and its inset.
+- `src/explore/reports.ts`, `feed.ts` and `bulletin.ts` interpret notices, manage their age and present them. `tools/briefing.py` serves the two local index endpoints.
+- `src/explore/destinations.ts`, `scenes.ts` and `art/` supply the district illustrations, paths and animation layers.
 - `src/explore/motion.ts` schedules the map animation. `src/explore/plaza-life.ts` provides the station paths and vehicles.
 - `src/transit.ts` draws a yellow tram, an elevated train and passing cars. The routes use local pixels.
 - `src/lighting.ts` controls lit windows, the fountain, lamps, foreground occlusion and clock band.
@@ -80,19 +109,16 @@ Source and terms checked 2026-12-25. The project maintainer should repeat the li
 
 PixiJS uses WebGL with Canvas fallback. Development dependencies and exact versions are pinned in the lockfile. See THIRD-PARTY.txt for bundled dependency notices.
 
-## Optional browser smoke checks
+## Browser checks
 
-The `tools/check` directory is independent of the app. It uses Playwright Core with a Linux test browser. On macOS, run `export CHROMIUM_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'` if Chrome is installed at that path. The regular app does not require the test dependencies.
+Use an installed Chrome or Chromium browser. On macOS set `export CHROMIUM_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'` if Chrome is there. The testing dependencies are separate from the map.
 
 ```sh
 npm run build
 npm ci --prefix tools/check
-node tools/check/pilot.cjs --mock
-node tools/check/pilot.cjs --scenarios
-node tools/check/pilot.cjs --no-filter
-node tools/check/pilot.cjs --weather
-node tools/check/zoom.cjs
 node tools/check/explore.cjs
+node tools/check/regions.cjs --all
+node tools/check/framing.cjs
 node tools/check/continuous.cjs --stress
 node tools/check/motion.cjs
 node tools/check/life.cjs
@@ -100,24 +126,26 @@ node tools/check/shore.cjs
 node tools/check/seams.cjs
 node tools/check/tegel.cjs
 node tools/check/map-weather.cjs
-node tools/check/map-weather.cjs --live
+node tools/check/bulletin.cjs
+node tools/check/pilot.cjs --mock
+node tools/check/pilot.cjs --scenarios
+node tools/check/pilot.cjs --no-filter
+node tools/check/zoom.cjs
 ```
 
-The five pilot checks cover controls and presets, weather failure and recovery with a simulated clock, rain without Canvas blur support, a live network reading and viewport alignment. Only the pilot weather check and the map check with the live flag require internet access. It checks model age, temperature, the weather icon, text drawn on the sign and visible motion. The sixth check exercises the offline map controls and history. The seventh performs the plaza to lake round trip in three input modes. Its stress option repeats 50 drags and 50 pinches on a marker. Append `--release` to use `Berlin-Now.html` or `Berlin-Now-Map.html` in the project root. The map check prints its temporary screenshot directory. Pilot checks write screenshots under tools/check.
-
-The map animation check uses an offline browser. It inspects the rendered traffic, checks pedestrian positions against selected obstacles and verifies pause, resume, precipitation, reduced motion and visibility changes. See [Phase 5](PHASE-5.md) for the visual checks and remaining device limits.
+The map checks above use offline or intercepted requests. For an explicit network check, start `npm run live`, then pass its printed URL as the last argument to `node tools/check/live.cjs --live`. Without a URL, this checks the standalone file only. `node tools/check/map-weather.cjs --live` checks representative model requests. `node tools/check/pilot.cjs --weather` exercises the separate pilot. The live checks depend on upstream availability. See [Phase 6](PHASE-6.md) for what was verified.
 
 ## Verification history
 
 For the separate weather pilot on 2026-12-25, the TypeScript build and 15 offline weather tests passed. Chromium opened the local single-file release. All five pilot browser checks also passed against the local build in headless Chrome on macOS with Node.js 26. The live test matched a 7.2°C model reading to 7°C in the badge and on the sign. Browser tests also covered a failed update and recovery, a three-day cache, simulated clock jumps, cloudy nights, the rain fallback, preview alignment, the paused state and the 390 × 844 locator. Actual Mac sleep, Safari and an eight-hour energy and memory run remain unverified. The traffic schedule can change abruptly at 23:00.
 
-The [Phase 2 prototype](PHASE-2.md) passed headless Chrome checks at 1440 × 900 and 390 × 844 with networking disabled. Both views opened and returned to the previous map position, including browser Back, keyboard and touch input. The test recorded zero external HTTP requests. Phone and touch checks used browser emulation. The Tegel composition still needs visual approval before final artwork.
+The [Phase 2 prototype](PHASE-2.md) passed headless Chrome checks at 1440 × 900 and 390 × 844 with networking disabled. Both views opened and returned to the previous map position, including browser Back, keyboard and touch input. The test recorded zero external HTTP requests. Phone and touch checks used browser emulation. The original Tegel composition was superseded in Phase 6.
 
 The [Phase 3 local build](PHASE-3.md) passed 20 tests including five camera checks. The map passed offline desktop, emulated touch and keyboard round trips. Physical phone and Safari verification remain open.
 
 
-## Phase 3.1
+## Historical Phase 3.1
 
 The approved C illustration is embedded at its native 1672 by 941 resolution in the offline map. The scene uses the same camera as the lake and street layer. It covers the illustrated core of the square, with a tighter footprint than the procedural study in blocks.ts. Its edges and landmark positions are approximate. This historical build predates the optional map weather in Phase 4.
 
-Wheel zoom starting on a marker retains the ground anchor across pauses and direction reversals. Moving at least eight CSS pixels from the initial pointer location or changing navigation mode releases it. Run node tools/check/tegel.cjs after building to exercise two viewport sizes, five pause durations and intentional pointer movement.
+Phase 3.1 used marker snapping. In Phase 6 the geographic point under the pointer stays fixed during wheel zoom. The Tegel check uses the pier coordinates at two viewport sizes and five pause durations.

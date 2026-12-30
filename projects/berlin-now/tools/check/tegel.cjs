@@ -1,6 +1,11 @@
 const assert=require('node:assert/strict')
 const {chromium}=require("playwright-core")
 const url=require("node:url").pathToFileURL(require("node:path").resolve(__dirname, "../..", process.argv.includes("--release")?"Berlin-Now-Map.html":"dist/map/explore.html")).href
+const {tegel}=require('../../src/explore/berlin.json').anchors
+// An illustrated district label is not a map coordinate. Anchor this check
+// to the actual pier, even when the district label is somewhere else.
+const pier=page=>page.locator('#map').evaluate(({dataset:d,clientWidth:w,clientHeight:h},[x,y])=>
+  [Math.round(w/2+(x-d.x)*d.scale),Math.round(h/2+(y-d.y)*d.scale)],tegel)
 async function main(){
 const chrome = await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true})
 try {
@@ -11,8 +16,8 @@ try {
   for (const pause of [0,300,550,850,5000]) {
    await page.goto("about:blank")
    await page.goto(url)
-   const {x,y,width,height}=await page.locator('.pin[data-place="tegel"] canvas').boundingBox()
-   const [px,py]=w===1440 ? [660,158]: [Math.round(x+width/2),Math.round(y+height/2)]
+   await page.waitForSelector('#map[data-level=city]')
+   const [px,py]=await pier(page)
    await page.mouse.move(px,py)
    await page.waitForTimeout(170)
    for(let i=1;i<=10;i++){
@@ -32,8 +37,8 @@ try {
    console.log(w,pause,'pier reached')
   }
   await page.goto("about:blank");await page.goto(url)
-  const pin=await page.locator('.pin[data-place="tegel"] canvas').boundingBox()
-  let ax=Math.round(pin.x+pin.width/2),ay=Math.round(pin.y+pin.height/2)
+  await page.waitForSelector('#map[data-level=city]')
+  let [ax,ay]=await pier(page)
   const wheel=async(n)=>{await page.mouse.wheel(0,-200);await page.waitForFunction(n=>window.wt.length>=n,n)}
   for(let n=1;n<=3;n++){await page.mouse.move(ax,ay);await wheel(n)}
   for(let n=4;n<=5;n++){ax+=3;await page.mouse.move(ax,ay);await wheel(n)}

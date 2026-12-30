@@ -1,0 +1,157 @@
+#road-updates{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pin span{position:relative}
+.pin .tally{
+  font:750 11px/1.05 ui-monospace,monospace;font-variant-numeric:tabular-nums;
+  letter-spacing:0;border-radius:3px;color:#fff;background:#195c5b;padding:3px 4px;
+  position:absolute;top:-16px;left:calc(100% - 8px);box-shadow:0 0 0 1px #fffae9
+}
+.pin:is(.highlight,:focus-visible) .tally{background:var(--gold);color:var(--ink)}
+#cards button[data-updates] .photo{position:relative}
+#cards button[data-updates] .photo::before{
+  content:attr(data-updates);position:absolute;right:2px;top:3px;z-index:1;
+  background:#154b4b;color:#fffef0;border:1px solid #fffef0;border-radius:3px;font:700 11px/1.35 ui-monospace,monospace;padding:1px 5px
+}
+#area-stories{
+  grid-column:1/-1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);
+  border-top:1px solid #bac9c6;margin-top:3px;padding-top:3px
+}
+#area-stories button{width:100%;text-align:left;padding:10px 5px;line-height:1.3}
+#area-stories button+button{border-top:1px solid #c7d2ca}
+#area-stories button:hover,#area-stories button:focus-visible{background:#ffefb0;border-radius:4px}
+#area-stories button>span{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#1c645e;font-weight:720;gap:4px}
+#area-stories [data-source=road]>span{color:#953622}
+#area-stories [data-planned=true]>span{color:#504682}
+#area-stories button span span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#area-stories em{font-style:normal;flex:none}
+#area-stories b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:14px;letter-spacing:-.02em;margin:4px 0}
+:root:lang(ko) #area-stories b{word-break:keep-all;overflow-wrap:anywhere}
+#area-stories time{font:500 11px/1.35 system-ui;color:#50606c;display:block}
+#area-stories>div{display:flex;gap:12px;font:600 11px/1.1 system-ui;padding:9px 5px 1px;border-top:1px solid #c7d2ca}
+#area-stories>div span::before{content:'';display:inline-block;width:15px;margin-right:5px;border-top:3px solid #b03724;vertical-align:middle}
+#area-stories>div span[data-planned=true]::before{border-top:3px dashed #504682}
+#atlas:not([data-level=city]):not(.region-board) #coverage{max-height:calc(100dvh - var(--above) - 255px);overflow-y:auto;overscroll-behavior:contain}
+#atlas #reports.has-preview .report-title{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;flex:1}
+#atlas #reports.has-preview .report-title b{flex:none!important;font-size:12px;max-width:100%;color:#226259}
+#atlas #reports.has-preview .report-title b:has(time){display:flex;flex-wrap:wrap;width:100%;align-items:center;justify-content:space-between;gap:1px 6px}
+#reports .report-title b span{overflow:hidden;text-overflow:ellipsis}
+#reports .report-title b time{flex:none;font:550 11px/1.2 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#atlas #reports.has-preview #teaser{display:block;flex:none;font-size:14px;font-weight:680;max-width:100%;color:inherit}
+#atlas #reports.has-preview{min-height:62px;padding-block:7px}
+#atlas[data-level=streets] #reports.has-preview{width:clamp(300px,37vw,570px)}
+#places .has-counts::before{content:'';display:inline-block;width:11px;height:11px;border-radius:2px;background:#195c5b;margin-right:6px;vertical-align:1px}
+#road-labels{position:absolute;inset:0;pointer-events:none}
+.road-label{
+  position:absolute;pointer-events:auto;display:flex;flex-direction:column;justify-content:center;
+  padding:4px 9px;gap:2px;text-align:left;background:#fffdf2;color:var(--ink);
+  border:1.5px solid var(--ink);border-left:5px solid #b03724;border-radius:5px;
+  box-shadow:0 2px 0 #152c39bb;touch-action:none
+}
+.road-label[data-planned=true]{border-left:5px dashed #504682}
+.road-label :is(b,span){display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.15}
+.road-label b{font-size:13px;font-weight:720;letter-spacing:-.02em}
+.road-label span{font-size:11.5px;font-weight:620;color:#9a3826}
+.road-label[data-planned=true] span{color:#504682}
+.road-label:is(:focus-visible,[data-emphasis=active]){background:#ffebb0}
+.road-label[data-emphasis=dim]{opacity:.76}
+#map.dragging .road-label{cursor:grabbing}
+@media(max-width:480px){
+  .road-label b{font-size:12px}
+  .road-label span{font-size:11px}
+  .road-label{padding-inline:6px}
+}
+#atlas[data-level=streets] #reports.has-preview .go{display:block}
+#reports .report-title #teaser[data-prefix]:not([data-prefix=""])::before{content:attr(data-prefix);font-weight:550}
+#atlas[data-level=streets] #reports[data-state=warning] .report-title{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+#atlas[data-level=streets] #reports[data-state=warning] #teaser{display:block;color:var(--ink);max-width:100%}
+#atlas:has(#land.night) #reports.has-preview:not(:hover) .report-title b{color:#90e0ce}
+#atlas #reports.has-preview .go{display:block}
+#story-list .scope-group{font-size:13px;font-weight:700;color:#38645f;margin:18px 0 0}
+#story-list .original{margin:8px 0;font-size:12px;color:#465768}
+#story-list .original p{font-size:13px;font-weight:450;line-height:1.4;overflow-wrap:anywhere;word-break:normal}
+#story-list .original summary{cursor:pointer;line-height:1.8}
+#story-list article{outline-offset:-3px}
+#story-list article:focus{outline:2px solid #397f78;background:#f4f6e8;padding-inline:10px}
+#story-list article :is(h3,p){overflow-wrap:anywhere}
+#story-list [data-translation]::before{
+  content:attr(data-translation);display:inline-block;margin-right:6px;color:#425969;
+  background:#e4eeec;border-radius:3px;padding:2px 6px;font:600 11px/1.35 system-ui,sans-serif;vertical-align:middle
+}
+#area-stories [data-translation]::before,#digest [data-translation]::before,#event-open b[data-translation]::before,#teaser[data-translation]::before{
+  content:attr(data-short);margin-right:6px;font:600 10.5px/1 system-ui,sans-serif;opacity:.86
+}
+#filters button{white-space:normal}
+#story-list article strong{flex-shrink:1;overflow-wrap:anywhere}
+@media(min-width:761px) and (max-height:675px){
+  #area-stories{max-height:150px;overflow-y:auto}
+  #area-stories button{padding:5px}
+  #area-stories b{-webkit-line-clamp:1}
+}
+@media(max-width:760px),(max-height:540px){
+  #area-stories{display:none}
+  #atlas:not(.region-board):not([data-level=city]) #coverage{max-height:none;overflow:visible}
+  #atlas:not(.all-markers) .pin .tally{font-size:9px;padding:2px 3px;top:-13px}
+  #atlas[data-level=streets]:not(.region-board) #reports.has-preview{
+    width:calc(100vw - var(--pad)*2);max-width:calc(100vw - var(--pad)*2);min-height:58px
+  }
+  #atlas[data-level=streets]:has(#reports.has-preview) #measure{bottom:calc(var(--safe) + 132px)}
+  #atlas:not(.region-board) #reports.has-preview #teaser{font-size:12px}
+  #atlas:not(.region-board) #reports.has-preview .report-title b{font-size:11px}
+  #reports .report-title b time{font-size:10px}
+  #atlas[data-level=streets] #playback{
+    display:grid;grid-template-columns:16px auto;grid-template-rows:auto auto;
+    gap:0 6px;padding:4px 8px;line-height:1.15
+  }
+  #atlas[data-level=streets] #playback svg{grid-row:1/3}
+  #atlas[data-level=streets] #playback span{border:none;padding:0}
+  #atlas[data-level=streets] #playback em{display:block;font-size:10px}
+  #atlas:has(#land.night) #playback:not(:hover) em{color:#e0e5e2}
+  #atlas #digest span{-webkit-line-clamp:3}
+  #atlas #digest button[data-status=ready]{overflow:hidden}
+  #atlas[data-level=city] #reports.has-preview{min-height:50px;padding-block:4px}
+  #atlas #bulletin header{padding:6px 7px 6px 12px;gap:5px}
+  #bulletin h2{font-size:17px}
+  #atlas #filters{grid-template-columns:repeat(5,minmax(0,1fr))}
+  #atlas #filters button{font-size:11px;word-break:normal}
+  #atlas #connect,#atlas #refresh{font-size:12px;padding:0 6px}
+  #checked{font-size:11px}
+  #availability{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));font-size:10.5px;line-height:1.25}
+  #scope-note{font-size:11px;line-height:1.34;overflow-y:auto;max-height:4.15em}
+  #atlas:not(.region-board)[data-level=streets] #reports.has-preview #teaser{display:block;font-size:13px}
+  #atlas:not(.region-board)[data-level=streets] #reports.has-preview{padding-block:6px}
+  #atlas #filters{grid-template-columns:.75fr 1.3fr 1fr .85fr 1.08fr}
+  #atlas #filters button{padding-inline:1px}
+  #atlas[data-level=streets] #reports[data-state=warning]{width:calc(100vw - var(--pad)*2);max-width:calc(100vw - var(--pad)*2)}
+  #atlas #places .has-counts{font-size:12px;line-height:1.1}
+  #places .has-counts::before{width:9px;height:9px;vertical-align:0}
+  #story-list article footer{gap:4px}
+  #story-list article button{padding-inline:6px}
+}
+@media(max-height:500px){
+  #atlas[data-level=streets]:not(.region-board) #reports.has-preview{width:min(50vw,365px);max-width:none;bottom:var(--safe)}
+  #atlas[data-level=streets]:has(#reports.has-preview) #measure{display:none}
+  #scope-note{display:none}
+}
+@media(max-width:760px) and (orientation:portrait) and (max-height:679px),(max-height:560px) and (orientation:landscape){
+  #atlas[data-level=city] #cards button[data-updates]{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  #atlas[data-level=city] #cards button[data-updates] svg{display:none}
+  #atlas[data-level=city] #cards button[data-updates]::after{
+    content:attr(data-updates);padding:3px 4px;margin-right:4px;
+    background:#195c5b;color:white;border-radius:3px;font:700 10px/1.1 ui-monospace,monospace
+  }
+  #atlas[data-level=city] #reports.has-preview{min-height:46px;padding:4px 8px;gap:6px}
+}
+@media(max-height:560px) and (orientation:landscape){
+  #atlas[data-level=city] #reports{right:auto;bottom:var(--safe)}
+  #atlas[data-level=city] #reports.has-preview .go{display:none}
+  #atlas[data-level=streets]:not(.region-board):has(#playback:not([hidden])) #reports{
+    left:calc(var(--pad) + 154px);width:calc(100% - 2*var(--pad) - 345px);transform:none
+  }
+}
+@media(max-width:460px),(max-height:360px){
+  :root:not(:lang(ko)) #atlas:not(.all-markers) .pin[data-area="06"]{margin-left:calc(-1.6vw - 7px)}
+  :root:not(:lang(ko)) #atlas:not(.all-markers) .pin[data-area="07"]{margin-left:calc(-.29 * var(--radius) + 4px)}
+}
+@media(max-width:360px),(max-height:340px){
+  :root:not(:lang(ko)) #atlas:not(.all-markers) .pin[data-area="04"]{margin-left:-8px}
+  :root:not(:lang(ko)) #atlas:not(.all-markers) .pin[data-area="10"]{margin-left:8px}
+}

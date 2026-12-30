@@ -19,6 +19,14 @@ PLACES = {
     "tegel": ("Tegel", 13.2733066, 52.5864839),
     "charlottenburg": ("Charlottenburg", 13.2957, 52.5209),
     "tempelhof": ("Tempelhof", 13.401389, 52.473306),
+    "spandau": ("Haselhorst", 13.212778, 52.541111),
+    "oberbaum": ("Friedrichshain", 13.445556, 52.501944),
+    "kulturbrauerei": ("Prenzlauer Berg", 13.413611, 52.538889),
+    "botanischer-garten": ("Lichterfelde", 13.306653, 52.45414),
+    "britz": ("Britz", 13.433611, 52.431944),
+    "friedrichsfelde": ("Friedrichsfelde", 13.5236, 52.5047),
+    "marzahn": ("Marzahn", 13.576667, 52.539444),
+    "koepenick": ("Köpenick", 13.572778, 52.443889),
 }
 WIDTH = 1000
 
@@ -103,9 +111,52 @@ def build(directory: Path | None) -> dict:
         marker = project(point)
         if not (city.contains(point) and localities[name].contains(point)
                 and display[names.index(name)].contains(marker)):
-            raise ValueError(f"{key} falls outside {name}")
+            raise ValueError(f"{key} falls outside {name}, in {[n for n in names if localities[n].contains(point)]}")
         anchors[key] = [marker.x, marker.y]
 
+    # Validate district membership spatially, including the names shared by
+    # a district and a smaller locality. Keep identifiers distinct in URLs.
+    districts = features("bezirke", "bezirksgrenzen", directory)
+    if len(districts) != 12:
+        raise ValueError("Check district count")
+    codes = {row["properties"]["nam"]: row["properties"]["sch"][-4:] for row in rows}
+
+    def location(name: str, area: geo.Geometry, code: str | None = None) -> dict:
+        label = label_position(area)
+        lon, lat = transform.transform(west + label[0]/scale, north - label[1]/scale,
+                                       direction="INVERSE")
+        return {"name": name, "code": code or codes[name], "path": path_data(area),
+                "label": label, "bounds": list(area.bounds),
+                "coords": [round(lat, 6), round(lon, 6)]}
+
+    district_rows = []
+    for row in sorted(districts, key=lambda x: x["properties"]["gem"]):
+        code = row["properties"]["gem"][-2:]
+        members = [i for i, name in enumerate(names) if codes[name][:2] == code]
+        original = shape(row["geometry"])
+        if not members or any(not original.contains(polygons[i].representative_point()) for i in members):
+            raise ValueError("Locality outside expected district")
+        district = geo.coverage_union_all([display[i] for i in members])
+        district_rows.append(location(row["properties"]["namgem"], district, code))
+    if {codes[n][:2] for n, _, _ in PLACES.values()} != {d["code"] for d in district_rows}:
+        raise ValueError("Check landmark coverage")
+
+    # Interpolate source WGS84 points without shipping a projection library.
+    # Measure midpoint error against PROJ across an envelope containing Berlin.
+    def grid_point(i: float, j: float) -> list[float]:
+        x, y = transform.transform(13 + i * .05, 52.3 + j * .05)
+        return [round((x-west)*scale, 4), round((north-y)*scale, 4)]
+
+    grid = [[grid_point(i, j) for i in range(17)] for j in range(9)]
+    errors = []
+    for j in range(8):
+        for i in range(16):
+            mid = grid_point(i + .5, j + .5)
+            interpolated = [sum(grid[j+v][i+u][k] for u in (0, 1) for v in (0, 1))/4 for k in (0, 1)]
+            errors.append(sum((a-b)**2 for a, b in zip(mid, interpolated))**.5/scale)
+    print(f"Maximum sampled projection error {max(errors):.2f} m")
+    if max(errors) > 1:
+        raise ValueError("Check interpolation accuracy")
     print(f"{len(names)} localities, {len(geo.get_parts(outline))} city polygons, "
           f"{delta:.2f} m² source difference. Verified anchors {anchors}")
     return {
@@ -113,16 +164,20 @@ def build(directory: Path | None) -> dict:
         "height": round((north - south) * scale, 2),
         "outline": path_data(outline),
         "localities": [
-            {"name": name, "path": path_data(polygon), "label": label_position(polygon)}
+            location(name, polygon)
             for name, polygon in zip(names, display, strict=True)
         ],
         "anchors": anchors,
+        "districts": district_rows,
+        "grid": grid,
+        "stations": {key: {"code": codes[name], "coords": [lat, lon]}
+                     for key, (name, lon, lat) in PLACES.items()},
     }
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--from-directory", type=Path, help="Reuse land.json and ortsteile.json")
+    parser.add_argument("--from-directory", type=Path, help="Reuse land.json, bezirke.json and ortsteile.json")
     parser.add_argument("--output", type=Path, default=OUTPUT)
     args = parser.parse_args()
     payload = build(args.from_directory)

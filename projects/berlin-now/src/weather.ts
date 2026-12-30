@@ -11,6 +11,10 @@ export type Reading = {
   sunset: number
   observed: number
   fetched: number
+  wind?:{speed:number,from:number,gust?:number}
+  cloud?:number
+  precipitation?:number
+  outlook?: {at:number,temp:number,sky:Sky}[]
 }
 
 const clock = new Intl.DateTimeFormat('en-GB', {
@@ -54,15 +58,18 @@ const stations = {
 } as const
 export type WeatherPlace = keyof typeof stations
 
-function endpoint(place: WeatherPlace) {
-  const [latitude, longitude] = stations[place]
+export type Station={id:string,coords:number[]}
+type Target=WeatherPlace|Station
+function endpoint(place: Target) {
+  const [latitude, longitude] = typeof place==='string'?stations[place]:place.coords
   return 'https://api.open-meteo.com/v1/dwd-icon?' + new URLSearchParams({
     latitude: String(latitude),
     longitude: String(longitude),
-    current: 'temperature_2m,weather_code',
+    current: 'temperature_2m,weather_code'+(typeof place==='string'?'':',wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation,cloud_cover'),
     daily: 'sunrise,sunset',
     timezone: 'Europe/Berlin',
-    forecast_days: '1',
+    forecast_days: typeof place==='string'?'1':'2',
+    ...(typeof place==='string'?{}:{hourly:'temperature_2m,weather_code'}),
     timeformat: 'unixtime',
   })
 }
@@ -74,6 +81,16 @@ function skyFor(code: number): Sky | undefined {
   if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99].includes(code)) return 'rain'
 }
 
+const within=(value:number,min:number,max:number)=>Number.isFinite(value)&&value>=min&&value<=max
+export function weatherDetails(current:Record<string,number>) {
+  const {wind_speed_10m:speed,wind_direction_10m:from,wind_gusts_10m:gust,cloud_cover:cloud,precipitation}=current
+  return {
+    ...(within(speed,0,500)&&within(from,0,360)?{wind:{speed,from,...(within(gust,0,500)?{gust}:{})}}:{}),
+    ...(within(cloud,0,100)?{cloud}:{}),
+    ...(within(precipitation,0,500)?{precipitation}:{}),
+  }
+}
+
 // Reject malformed model responses and corrupted or future-dated cache entries.
 function valid(data: Reading, now: number): boolean {
   return Number.isFinite(data?.temp) && Math.abs(data.temp) < 70
@@ -81,6 +98,13 @@ function valid(data: Reading, now: number): boolean {
     && [data.fetched, data.observed, data.sunrise, data.sunset].every(Number.isSafeInteger)
     && data.fetched <= now && data.fetched > 0
     && data.observed > 0 && data.observed <= data.fetched + REFRESH
+    && (data.wind===undefined||!!data.wind&&within(data.wind.speed,0,500)&&within(data.wind.from,0,360)
+      &&(data.wind.gust===undefined||within(data.wind.gust,0,500)))
+    && (data.cloud===undefined||within(data.cloud,0,100))
+    && (data.precipitation===undefined||within(data.precipitation,0,500))
+    && (!data.outlook || (Array.isArray(data.outlook) && data.outlook.length <= 8 && data.outlook.every(
+      h=>Number.isSafeInteger(h.at)&&h.at>data.observed&&h.at-data.observed<=9*3600000&&
+        Number.isFinite(h.temp)&&Math.abs(h.temp)<70&&['clear','cloudy','rain','snow'].includes(h.sky))))
     && data.sunrise < data.sunset
     && Math.abs(data.sunrise - data.observed) < 24 * 60 * MINUTE
     && Math.abs(data.sunset - data.observed) < 24 * 60 * MINUTE
@@ -95,14 +119,23 @@ function cached(key: string): Reading | null {
   }
 }
 
-async function download(place: WeatherPlace, signal: AbortSignal): Promise<Reading> {
+async function download(place: Target, signal: AbortSignal): Promise<Reading> {
   const response = await fetch(endpoint(place), { signal, cache: 'no-store', referrerPolicy: 'no-referrer' })
   if (!response.ok) throw new Error('DWD ICON HTTP ' + response.status)
-  const { current, daily } = await response.json()
+  const { current, daily, hourly } = await response.json()
   const sky = skyFor(current.weather_code)
   if (!sky) throw new Error('Unknown weather code')
   const ms = (value: number) => Number.isFinite(value) ? value * 1000 : NaN
+  const outlook:NonNullable<Reading['outlook']>=[]
+  if(Array.isArray(hourly?.time)) {
+    for(let i=0;i<hourly.time.length && outlook.length<8;i++){
+      const at=ms(hourly.time[i]), temp=hourly.temperature_2m?.[i], sky=skyFor(hourly.weather_code?.[i])
+      if(at>ms(current.time)&&at-ms(current.time)<=9*3600000&&Number.isFinite(temp)&&sky) outlook.push({at,temp,sky})
+    }
+  }
   const data = {
+    ...(typeof place==='string'?{}:weatherDetails(current)),
+    ...(outlook.length?{outlook}:{}),
     temp: current.temperature_2m, code: current.weather_code, sky,
     observed: ms(current.time), fetched: Date.now(),
     sunrise: ms(daily.sunrise[0]), sunset: ms(daily.sunset[0]),
@@ -112,8 +145,8 @@ async function download(place: WeatherPlace, signal: AbortSignal): Promise<Readi
 }
 
 export function watchWeather(cb: (reading: Reading | null, status: Status) => void,
-  place: WeatherPlace = 'alexanderplatz'): () => void {
-  const key = `berlin-now:${place}:dwd-icon:v1`
+  place: Target = 'alexanderplatz'): () => void {
+  const key = `berlin-now:${typeof place==="string"?place:place.id}:dwd-icon:v1`
   let latest = cached(key)
   let stopped = false
   let pending: AbortController | null = null

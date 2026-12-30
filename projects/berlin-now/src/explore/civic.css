@@ -1,0 +1,251 @@
+/* The atlas and paintings share a stage. Map controls stay on the paper layer. */
+#commute,#highlight,#route,#shore,.painting,#hover{position:absolute;left:0;top:0;pointer-events:none;transform-origin:top left}
+#commute,#highlight,#route{width:100%;height:100%}
+#route,#hover{z-index:2}
+#hover{font:650 13px system-ui,sans-serif;background:var(--ink);color:var(--paper);padding:5px 9px;border-radius:4px;max-width:185px}
+#atlas{--safe:calc(var(--pad) + env(safe-area-inset-bottom));--above:calc(var(--pad) + env(safe-area-inset-top))}
+#atlas:has(#land.night){background:radial-gradient(#9bb4c422 1px,transparent 1.2px) center/18px 18px,#20374c}
+#atlas:has(#land.night) :is(#brand,#legend,#places h2,#page,small,#tip,#compass){color:var(--paper)}
+#land .painting{image-rendering:auto}
+#playback em{font-size:11px;color:#51616d;font-style:normal;font-weight:500;white-space:nowrap}
+#playback:has(em){flex-wrap:nowrap}
+#atlas:is([data-level=streets]) #measure{bottom:calc(var(--safe) + 60px)}
+.paper,#near,.page-head button{
+  background:var(--paper);border:2px solid var(--ink);border-radius:7px;box-shadow:0 3px var(--ink)
+}
+#lookup,#near,#reports,#event-card{position:absolute;z-index:3;display:flex;align-items:center;gap:10px;font-size:14px}
+#lookup{left:var(--pad);top:calc(var(--above) + var(--column)*.196 + 17px);width:var(--column);padding:0 12px;min-height:44px;font-weight:650;letter-spacing:-.02em}
+#lookup kbd{margin-left:auto;border:1px solid #aeb8bf;color:#50616d;font:600 12px ui-monospace,monospace;padding:2px 6px;border-radius:3px}
+#atlas:not([data-level=city]) #lookup{left:var(--pad);top:calc(var(--above) + 80px);width:46px;justify-content:center;padding:0}
+#atlas:not([data-level=city]) #lookup :is(span,kbd){display:none}
+#near{left:calc(var(--pad) + 56px);top:calc(var(--above) + 80px);min-height:44px;padding:0 12px;background:var(--gold);font-size:13px;font-weight:700}
+#reports,#event-card{
+  bottom:var(--safe);left:50%;transform:translateX(-50%);width:clamp(280px,38vw,600px);padding:0 13px;min-height:50px;
+  max-width:calc(100% - var(--pad)*2);text-align:left;
+}
+#reports svg{flex:none}
+#reports b{flex:none;max-width:44%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#teaser{display:block;color:#4f5c64;flex:1;overflow:hidden;text-overflow:ellipsis;font-size:13px;white-space:nowrap}
+#reports .go{width:17px}
+#reports[data-state=on] svg:first-child{color:#137451}
+#reports[data-state=partial] svg:first-child{color:#9e4b16}
+#reports[data-state=warning]{background:#ffd264}
+#reports[data-state=warning] #teaser{color:var(--ink)}
+#event-card{overflow:hidden;padding-right:2px;gap:4px}
+#event-open{display:flex;flex-direction:column;justify-content:center;min-height:54px;min-width:0;flex:1;gap:3px;text-align:left}
+#event-open :is(span,b){width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#event-open span{font-size:12px;color:#465768}
+#event-dismiss,.dismiss{min-height:44px;min-width:44px;font-size:25px;line-height:1}
+#atlas:has(#event-card:not([hidden])) #reports{display:none}
+#event-card button:focus-visible,#cards button:focus-visible,.page-head button:focus-visible{outline-offset:-4px}
+#legend span+span::before{background:#ffcb3930;border:2px solid #164c53}
+#tip{left:auto;right:var(--pad);bottom:calc(var(--safe) + 62px);transform:none}
+#outlook{display:grid;grid-template-columns:repeat(6,1fr);padding:9px 0;margin:13px 0 0;list-style:none;border-block:1px solid #c9cfc5}
+#outlook li{display:grid;text-align:center;gap:4px;font-size:11px}
+#weather-panel #outlook time{font-size:11px;color:#4b606c}
+#outlook b{font-size:13px}
+#weather-panel{max-height:calc(100dvh - var(--above) - 78px - env(safe-area-inset-bottom))}
+#places{display:flex;flex-direction:column;transform:none;top:calc(var(--above) + var(--column)*.196 + 79px);bottom:calc(var(--safe) + 60px)}
+.page-head{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+#places h2{display:block;margin:0 auto 0 0;white-space:nowrap;font-size:14px}
+.page-head button{width:35px;height:34px;display:grid;place-items:center}
+.page-head button svg{width:16px}
+#prev svg{transform:rotate(180deg)}
+#page{font:700 12px ui-monospace,monospace;white-space:nowrap}
+#cards{grid-template-rows:repeat(4,minmax(0,1fr));min-height:0;flex:1;max-height:888px}
+#cards button{grid-template-rows:minmax(0,1fr) auto;min-height:0;grid-template-columns:minmax(0,1fr) 24px}
+#cards .photo{height:100%;min-height:0;overflow:hidden}
+.text{min-width:0}
+.text strong{line-height:1.15}
+#cards .text span{line-height:1.4}
+
+@media(min-width:761px) and (max-width:1120px){
+  #playback em{display:none}
+  #atlas[data-level=city] #reports{left:calc(50% + 33px);width:min(37vw,380px)}
+  #directions{display:none}
+  #position{max-width:calc(100vw - 383px)}
+  #legend{bottom:calc(var(--safe) + 30px)}
+  small{max-width:var(--column);font:10px/1.2 system-ui,sans-serif}
+  #atlas[data-level=streets] #reports{left:calc(50% - 15px)}
+}
+@media(min-width:761px) and (max-height:800px){
+  :root{--pad:21px}
+  .text{padding:5px 0 6px 9px}
+  .text strong{font-size:15px}
+  #places{top:calc(var(--above) + var(--column)*.196 + 72px)}
+  #cards{gap:12px}
+}
+@media(min-width:761px) and (max-height:690px){
+  #cards button{grid-template-rows:1fr;grid-template-columns:32% 1fr}
+  #cards .photo{grid-column:1;border:0;border-right:1px solid var(--ink)}
+  #cards svg{display:none}
+  #cards .text strong{font-size:13px;overflow-wrap:anywhere}
+  #cards .text{padding:0 4px 0 7px}
+  #cards .text span{font-size:11px}
+}
+@media(hover:hover){
+  #lookup:hover,#reports:hover,.page-head button:hover{background:#ffe183}
+  #near:hover{background:var(--paper)}
+}
+@media(max-width:760px){
+  #atlas:not([data-level=city]) #lookup{right:var(--pad);left:auto;top:calc(var(--above) + 69px);width:44px}
+  #atlas:not([data-level=city]) #weather-panel{max-height:calc(100dvh - var(--above) - 140px)}
+  #near{top:calc(var(--above) + 126px);left:var(--pad);padding:0 10px;font-size:12px;min-height:40px}
+  #position{max-width:calc(100% - var(--pad)*2 - 78px)}
+  #position h2{font-size:14px}
+  #position p{font-size:10px}
+  #atlas:not(.region-board):not([data-level=city]) #reports{bottom:calc(var(--safe) + 62px);left:var(--pad);transform:none;max-width:calc(100vw - 2*var(--pad) - 152px);width:fit-content;min-height:43px;gap:6px;padding:0 10px;font-size:12px}
+  #atlas:not(.region-board):not([data-level=city]) #reports b{flex:1;max-width:100%}
+  #atlas:not(.region-board):not([data-level=city]) #reports:not(.has-preview):not([data-state=warning]) :is(span,.go){display:none}
+  #event-card{width:100%;bottom:calc(var(--safe) + 118px)}
+  #atlas:is([data-level=streets]) #measure{bottom:calc(var(--safe) + 65px);right:var(--pad);left:auto}
+  #playback{gap:7px;padding:0 10px}
+  #playback em,#directions{display:none}
+  #playback span{padding-left:6px}
+  #controls #scale{width:40px}
+}
+@media(max-width:760px) and (orientation:portrait){
+  :root{--cards:clamp(112px,20dvh,196px)}
+  #atlas[data-level=city] #lookup{top:calc(var(--above) + var(--column)*.196 + 17px);padding:0 9px;gap:6px;font-size:13px;width:calc(100% - 2*var(--pad) - 188px);max-width:240px;min-height:48px}
+  #lookup kbd,#legend,#tip{display:none}
+  #atlas[data-level=city] #controls{top:calc(var(--above) + var(--column)*.196 + 17px);bottom:auto}
+  #places{top:auto;bottom:calc(var(--safe) + 19px)}
+  #places h2{font-size:14px}
+  .page-head{height:40px;margin-bottom:10px;gap:10px}
+  .page-head button{width:42px;height:38px}
+  #cards{flex:none;grid-template-rows:1fr 1fr;grid-template-columns:repeat(2,minmax(0,1fr));height:var(--cards)}
+  #cards button{grid-template-columns:29% 1fr;grid-template-rows:1fr;height:auto}
+  #cards .text{padding:0 5px}
+  #cards .text strong{font-size:clamp(11px,3.27vw,15px);overflow-wrap:anywhere}
+  #cards .text span{font-size:clamp(10px,2.7vw,12px);word-break:keep-all}
+  #atlas[data-level=city] #reports{bottom:calc(var(--safe) + 84px + var(--cards));width:100%;gap:8px;font-size:13px;padding:0 10px}
+  #teaser{font-size:12px}
+  small{font-size:10px}
+}
+@media(max-width:370px){
+  #atlas[data-level=city] #lookup{width:calc(100% - 2*var(--pad) - 146px);font-size:12px}
+  #cards button{grid-template-columns:1fr}
+  #cards .text{padding-left:9px}
+  #weather-button{font-size:11px;padding:0 7px;gap:4px}
+  #weather-button svg{display:none}
+  #controls #scale{display:none}
+  #brand h1{width:145px}
+  #detail{padding-inline:7px}
+  #atlas:not(.region-board):not([data-level=city]) #reports{max-width:calc(100vw - 2*var(--pad) - 137px)}
+}
+@media(max-height:560px) and (orientation:landscape){
+  :root{--pad:13px;--column:154px}
+  #places{top:calc(var(--above) + 92px);bottom:var(--safe)}
+  #places h2,#legend,small,#lookup kbd,#playback em,#directions,#compass{display:none}
+  .page-head{justify-content:space-between;margin-bottom:9px}
+  #cards{gap:8px}
+  #cards button{grid-template-rows:1fr;grid-template-columns:1fr 18px;min-height:32px}
+  #cards .text strong{font-size:12px}
+  #cards .text{padding:3px 6px}
+  #cards .photo{display:none}
+  #lookup{top:calc(var(--above) + 40px);font-size:12px;min-height:40px}
+  #atlas[data-level=city] #weather{right:var(--pad)}
+  #atlas[data-level=city] #reports{left:calc(var(--pad) + 168px);width:calc(100% - 2*var(--pad) - 375px);min-height:44px;transform:none}
+  #atlas[data-level=city] #reports b{max-width:100%}
+  #teaser,#reports .go{display:none}
+  #weather-panel{right:0}
+}
+@media(max-height:560px) and (max-width:620px) and (orientation:landscape){
+  #atlas[data-level=city] #reports{width:calc(100% - 2*var(--pad) - 318px);font-size:12px}
+  #atlas[data-level=city] #weather-button{min-height:36px}
+  #controls #scale{display:none}
+}
+@media(max-height:385px) and (orientation:landscape){
+
+  #cards{gap:6px}
+}
+#ambient{position:absolute;z-index:3;top:calc(var(--above) + 80px);left:calc(var(--pad) + 56px);min-height:44px;padding:0 12px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:650}
+#detail{padding-inline:13px}
+#atlas.viewing>:is(#position,#lookup,#weather,#ambient,#locator,#controls,#detail,#playback,#near,#reports:not([data-state=warning])){display:none}
+#atlas.viewing #reports[data-state=warning]{bottom:auto;left:var(--pad);top:var(--above);transform:none}
+#atlas.viewing #map:focus-visible{outline:none}
+#viewing{
+  position:absolute;bottom:var(--safe);left:50%;transform:translateX(-50%);z-index:4;
+  color:#fffbee;background:#132339ed;border-radius:8px;padding:1px 5px;
+  max-width:calc(100vw - 20px);display:flex;align-items:center;transition:opacity .32s ease;
+}
+#viewing.idle:not(:hover):not(:has(:focus-visible)){opacity:0}
+#viewing>div{display:grid;text-align:center;padding:5px 10px;gap:2px;min-width:105px}
+#watch-label{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#watch-time{color:var(--gold);font:700 15px ui-monospace,monospace}
+#viewing button{display:grid;place-items:center;min-height:44px;min-width:44px;border-radius:5px}
+#viewing button:focus-visible{outline-color:var(--gold);outline-offset:-2px}
+#before svg{transform:rotate(180deg)}
+#exit-view{font-size:25px}
+#watch-pause svg{height:15px;width:15px;stroke-width:4}
+#watch-pause path+path{fill:currentColor;stroke:none}
+#atlas:has(#playback[data-paused=false]) #watch-pause path+path,#atlas:has(#playback[data-paused=true]) #watch-pause path:first-child{display:none}
+@media(hover:hover){
+  #ambient:hover{background:#ffe183}
+  #viewing button:hover{background:#344963}
+}
+#tip{gap:7px;flex-direction:column;align-items:flex-end;font-size:12px}
+#tip i{display:none}
+@media(max-width:850px) and (min-width:761px) and (min-height:561px){
+  #atlas[data-level=city] #reports{width:calc(100vw - 516px);left:calc(50% + 24px)}
+
+}
+@media(max-width:760px){
+  #ambient{top:calc(var(--above) + 69px);left:auto;right:calc(var(--pad) + 53px);padding:0 10px;gap:6px}
+}
+@media(max-width:410px){
+  #ambient span{display:none}
+  #ambient{width:44px;justify-content:center}
+}
+@media(max-width:760px) and (orientation:portrait) and (min-height:700px){
+  #tip{display:flex;top:calc(var(--above) + var(--column)*.196 + 78px);left:50%;transform:translateX(-50%);align-items:center;color:#45535d}
+  #tip #zoomTip{display:none}
+}
+
+.photo .symbol{display:none}
+#cards .text strong{letter-spacing:-.03em;word-break:keep-all}
+#cards .text span{font-size:clamp(12px,.95vw,14px)}
+
+#position h2{word-break:keep-all}
+@media(min-width:761px){
+  #atlas:not(.region-board):not([data-level=city]):not([data-level=streets]) #reports:not([data-state=warning]){
+    bottom:var(--safe);width:auto;max-width:38vw;min-height:44px
+  }
+  #atlas:not(.region-board):not([data-level=city]):not([data-level=streets]) #reports:not([data-state=warning]) b{max-width:100%}
+  #atlas:not(.region-board):not([data-level=city]):not([data-level=streets]) #reports:not([data-state=warning]) #teaser{display:none}
+}
+@media(max-width:760px) and (orientation:portrait){
+  #atlas[data-level=city] #lookup{font-size:12px}
+  #cards .text strong{font-size:clamp(12px,3.3vw,16px)}
+  #cards .text span{font-size:clamp(10px,2.8vw,13px)}
+  #cards .photo{background:#e8f4eb}
+  .photo canvas:not(.symbol){display:none}
+  .photo .symbol{display:block;object-fit:contain;image-rendering:pixelated;padding:2px}
+}
+@media(max-width:1020px) and (min-width:761px){
+  #lookup kbd{display:none}
+}
+@media(max-height:690px) and (min-width:761px){
+  #cards .text span{font-size:10px}
+}
+
+#local-time{position:absolute;bottom:var(--safe);left:var(--pad);pointer-events:none;opacity:0;padding:7px 12px;color:#fff4d8;background:#12243cc7;border-radius:4px;font:650 13px ui-monospace,system-ui,sans-serif}
+#atlas.quiet #local-time,#atlas.viewing:has(#viewing.idle:not(:hover)) #local-time{opacity:1}
+#atlas #local-time{display:flex;align-items:center;gap:8px;max-width:calc(100% - var(--pad)*2)}
+#local-time svg{fill:var(--gold);stroke:var(--paper);stroke-width:2;width:31px;height:29px;flex:none}
+#local-time span{font-size:clamp(11px,2.7vw,13px);line-height:1.32}
+#atlas.quiet>:is(#position,#lookup,#weather,#ambient,#locator,#controls,#detail,#playback,#near,#reports:not([data-state=warning])){
+  opacity:0;pointer-events:none;transition:opacity .55s ease
+}
+#atlas.quiet #map{cursor:none;outline:none}
+#atlas.quiet #reports[data-state=warning]{bottom:auto;left:var(--pad);top:var(--above);transform:none}
+#atlas:has(#land.night) :is(.paper,#position,#playback,#locator,#controls,#measure,#directions,#weather-button):not([data-state=warning]):not(:hover){
+  background:#243748f5;color:#fffbeb;border-color:#102337;box-shadow:0 3px #102337
+}
+#atlas:has(#land.night) :is(#position:not(:hover) p,#reports:not(:hover):not([data-state=warning]) span,#playback:not(:hover) em,#event-open span){color:#e0e5e2}
+#atlas:has(#land.night) #reports[data-state=on]:not(:hover) svg:first-child{color:#8edfc8}
+#atlas:has(#land.night) #reports[data-state=partial]:not(:hover) svg:first-child{color:#ffb764}
+#atlas:has(#land.night) #brand svg{color:#fffbeb}
+#atlas:has(#land.night) #legend span+span::before{border-color:#9bd2cd}
+#atlas:has(#land.night) #lookup kbd{color:inherit}
+#land .painting{filter:saturate(.88) contrast(.97)}

@@ -6,7 +6,7 @@ What changed in your neighborhood, where did that information come from, and wha
 
 ## Projects
 
-- [Berlin Now](projects/berlin-now/) brings four places to life on one offline pixel-art map with simulated people and traffic. Turn on weather to see the local forecast model, or try a scene offline.
+- [Berlin Now](projects/berlin-now/) covers all 12 districts and 97 localities with an animated map in English, German and Korean. The optional local edition connects weather, road restrictions and official releases to each area.
 - [Berlin Crime Map](projects/crime-map/) — explore the former standalone map locally with synthetic records. Follow the [official publications](https://www.berlin.de/polizei/polizeimeldungen/) for actual reports. Counts on this map do not measure personal safety.
 
 ## Project structure

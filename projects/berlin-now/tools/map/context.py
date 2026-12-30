@@ -6,6 +6,7 @@
 
 import argparse
 import json
+import math
 from collections.abc import Iterator
 from pathlib import Path
 from urllib.request import urlopen
@@ -17,11 +18,9 @@ from import_berlin import OUTPUT as ATLAS
 from import_berlin import WIDTH, features, path_data, validate
 
 OUTPUT = ATLAS.with_name("context.json")
-# EPSG:25833 rectangle around all scenes. Major streets cover the whole city.
-DETAIL_BOUNDS = "381400,5813100,394000,5829300,EPSG:25833"
 
 
-def fetch(service: str, layer: str, directory: Path | None, bbox: str = "") -> list[dict]:
+def fetch(service: str, layer: str, directory: Path | None) -> list[dict]:
     """Read a complete projected WFS response, refusing partial pages."""
     if directory:
         raw = (directory / f"{layer}.json").read_bytes()
@@ -31,7 +30,7 @@ def fetch(service: str, layer: str, directory: Path | None, bbox: str = "") -> l
             f"?service=WFS&version=2.0.0&request=GetFeature&typeNames={service}:{layer}"
             "&srsName=EPSG:25833&outputFormat=application/json"
         )
-        with urlopen(url + (f"&bbox={bbox}" if bbox else ""), timeout=90) as response:
+        with urlopen(url, timeout=90) as response:
             raw = response.read()
     collection = json.loads(raw)
     if collection["crs"]["properties"]["name"].split(":")[-1] != "25833":
@@ -99,6 +98,55 @@ def street_path(lines: geo.Geometry) -> str:
     return "".join(paths)
 
 
+def vegetation(rows: list[dict], city: geo.Geometry, kinds: set[str]) -> geo.Geometry:
+    """Merge contiguous patches. Preserve islands and large clearings."""
+    surfaces = [shape(f["geometry"]) for f in rows if f["properties"]["grz_name"] in kinds]
+    merged = geo.union_all(geo.make_valid(surfaces)).intersection(city)
+    patches = [p for p in polygons(merged) if p.area >= 1500]
+    simplified = geo.simplify(geo.multipolygons(patches), tolerance=6)
+    if not simplified.is_valid or simplified.area < merged.area * .96:
+        raise ValueError(f"Check simplified vegetation layer for {kinds}")
+    return simplified
+
+
+def street_names(rows: list[dict], main_ids: set, directory: Path | None,
+                 west: float, north: float, unit: float) -> list[str]:
+    """Place one label on a long link of each named street in each locality."""
+    districts = features("ortsteile", "ortsteile", directory)
+    areas = geo.coverage_simplify([shape(d["geometry"]) for d in districts], tolerance=22)
+    index = geo.STRtree(areas)
+    names = {}
+    for row in rows:
+        meta = row["properties"]
+        name = (meta.get("strassenname") or "").strip()
+        if not name or "|" in name or name.lower() in {"ohne namen", "unbenannt", "unbekannt"}:
+            continue
+        line = shape(row["geometry"])
+        length = line.length
+        if length < 15:
+            continue
+        pos = length / 2
+        point = line.interpolate(pos)
+        matches = index.query(point, predicate="within")
+        if len(matches) != 1:
+            continue
+        area = districts[matches[0]]["properties"]["sch"][-4:]
+        major = int(meta["element_nr"] in main_ids)
+        rank = (major, round(length, 1))
+        key = (name, area)
+        if key in names and names[key][0] >= rank:
+            continue
+        step = min(pos, 24)
+        a, b = line.interpolate(pos-step), line.interpolate(pos+step)
+        angle = round(math.degrees(math.atan2(a.y-b.y, b.x-a.x)) + 90) % 180 - 90
+        x, y = round((point.x-west)/unit, 2), round((north-point.y)/unit, 2)
+        names[key] = (rank, f"{name}|{area}|{x}|{y}|{angle}|{major}")
+    if len({key[1] for key in names}) != 97:
+        raise ValueError("Check street labels for all localities")
+    print(f"{len(names)} street labels in all 97 localities")
+    return [label for _, label in sorted(names.values(), reverse=True)]
+
+
 def build(directory: Path | None) -> dict:
     """Transform Geoportal Berlin features into the same local space as berlin.json."""
     atlas = json.loads(ATLAS.read_text(encoding="utf-8"))
@@ -111,7 +159,7 @@ def build(directory: Path | None) -> dict:
         return geo.set_precision(local, 0.01)
 
     main = fetch("strnetz", "uebergeordnetes_strnetz", directory)
-    extra = fetch("detailnetz", "c_strassenabschnitte", directory, DETAIL_BOUNDS)
+    extra = fetch("detailnetz", "c_strassenabschnitte", directory)
     hydro = fetch("gewaesserkarte", "e_gew_gewaesser_fl", directory)
     print(len(extra), "detail records")
     major_ids = {row["properties"]["element_nr"] for row in main}
@@ -123,6 +171,12 @@ def build(directory: Path | None) -> dict:
     roads = project(streets(main, city))
     minor = project(streets(secondary, city))
     water = project(waterbodies(hydro, city))
+    # A missing outer district cannot pass merely because the center has roads.
+    geo.prepare(minor)
+    for row in features("ortsteile", "ortsteile", directory):
+        if not minor.intersects(project(shape(row["geometry"]))):
+            raise ValueError(f"No street detail in {row['properties']['nam']}")
+    print("All 97 locality outlines intersect street detail")
     for place, coords in atlas["anchors"].items():
         marker = Point(coords)
         print(place, "major and local distances (m)", roads.distance(marker) * unit, minor.distance(marker) * unit)
@@ -132,6 +186,8 @@ def build(directory: Path | None) -> dict:
             if not (600 < roads.distance(marker) * unit < 1000
                     and 700 < minor.distance(marker) * unit < 1100):
                 raise ValueError("Check airfield perimeter and road coverage")
+            continue
+        if place not in {"tegel", "charlottenburg", "alexanderplatz"}:
             continue
         if roads.distance(marker) * unit > 500 or minor.distance(marker) * unit > 200:
             raise ValueError(f"Missing street detail near {place}")
@@ -143,7 +199,16 @@ def build(directory: Path | None) -> dict:
         raise ValueError("Check the water polygon hierarchy and Tegel pier")
     print(f"{len(main)} major, {len(secondary)} local links, {len(hydro)} water features")
     print(f"West {west}, north {north}, {unit} m per unit")
+    green = fetch("ua_flaechennutzung", "b_gruen_und_freiflaechenbestand_2024", directory)
+    forest = vegetation(green, city, {"Wald"})
+    park = vegetation(green, city, {"Park / Grünfläche", "Kleingartenanlage", "Friedhof"})
+    meadow = vegetation(green, city, {"Grünland", "Ackerland", "Sportnutzung"})
+    print("Forest, parks and open areas (km²)", *(round(p.area / 1e6, 2) for p in (forest, park, meadow)))
     return {
+        "names": street_names(main + secondary, major_ids, directory, west, north, unit),
+        "forest": path_data(project(forest)),
+        "parks": path_data(project(park)),
+        "meadows": path_data(project(meadow)),
         "roads": street_path(roads),
         "water": path_data(water),
         "minor": street_path(minor),

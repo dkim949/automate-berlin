@@ -91,6 +91,13 @@ async function check(browser, mode) {
     }, true)
   })
   assert.equal((await camera()).level,'alexanderplatz')
+  // Pointer continuity is measured on the full map, including the moment
+  // the immersive view returns to the streets. Keyboard starts in the inset.
+  if(mode!=='keyboard'){
+    await key('f')
+    await page.waitForSelector('#atlas.viewing')
+    await settle()
+  }
   if (mode==='wheel') {
     const start=await camera()
     const canvas=await page.locator('#land canvas#blocks').elementHandle()
@@ -151,17 +158,19 @@ async function check(browser, mode) {
   console.log(mode, 'plaza → streets → Tegel → streets → plaza without place controls')
 
   if (mode==='wheel') {
-    for (const id of ['alexanderplatz','tegel','charlottenburg','tempelhof']) {
+    for (const [id,[gx,gy]] of Object.entries(anchors)) {
       await key('0')
-      const pin=await page.locator('.pin[data-place="'+id+'"]').boundingBox()
-      await page.mouse.move(pin.x+pin.width/2,pin.y+pin.height/2)
+      const start=await camera()
+      const x=w/2+(gx-start.x)*start.scale
+      const y=h/2+(gy-start.y)*start.scale
+      await page.mouse.move(Math.round(x),Math.round(y))
       for(let step=0;step<9;step++){
         await page.mouse.wheel(0,-200)
         await settle()
       }
-      assert.equal((await camera()).level,id,'Zooming over a marker should enter its painting')
+      assert.equal((await camera()).level,id,'Zooming at the geographic coordinate should enter its painting: '+id)
     }
-    console.log('Wheel over all overview markers passed')
+    console.log('Wheel directly over all 12 geographic artwork coordinates passed')
   }
   if (mode!=='keyboard') {
     for(let i=0;i<attempts;i++) {
@@ -169,22 +178,22 @@ async function check(browser, mode) {
       await key('+')
       await settle()
       const pin=await page.locator('.pin[data-place="tegel"]').boundingBox()
-      assert.ok(pin, 'Tegel pin required at first zoom step')
+      assert.ok(pin, 'Area name should remain visible at the first zoom step')
       const x=pin.x+pin.width/2, y=pin.y+pin.height*.7
-      assert.equal(await page.evaluate(([x,y])=>document.elementFromPoint(x,y)?.closest('.pin')?.dataset.place,[x,y]),'tegel')
+      assert(await page.evaluate(([x,y])=>!!document.elementFromPoint(x,y)?.closest('#map'),[x,y]))
       const before=await camera()
       if (touch) await pinch([x,y],[x+65,y],[x,y],[x+130,y])
       else await drag(x,y,42,0)
       await settle()
       const after=await camera()
-      assert.notEqual(after.level,'tegel','Pin gesture opened the destination')
-      if (touch) assert.ok(after.zoom>1.5*before.zoom,'Pinch on pin failed to zoom')
+      assert.notEqual(after.level,'tegel','Gesture on a district label opened a scene')
+      if (touch) assert.ok(after.zoom>1.5*before.zoom,'Pinch on district name failed to zoom')
       else {
         assert.equal(after.zoom,before.zoom)
-        assert.ok(after.x<before.x,'Drag on pin failed to pan')
+        assert.ok(after.x<before.x,'Drag on district name failed to pan')
       }
     }
-    console.log(attempts,touch?'pin-start pinches passed':'pin-start drags passed')
+    console.log(attempts,touch?'pinches over a district name passed':'drags over a district name passed')
   }
   if (touch) {
     await key('0')
@@ -203,7 +212,7 @@ async function check(browser, mode) {
     await key('0')
     await page.locator('.pin[data-place="tegel"]').focus()
     for(let i=0;i<15;i++) await key('+')
-    assert.ok(await map.evaluate(el=>document.activeElement===el),'Offscreen marker must yield focus')
+    assert.ok(await map.evaluate(el=>document.activeElement===el),'Offscreen district name must yield focus')
     assert.ok(await page.locator('#directions').isVisible())
     await key('0')
     await page.evaluate(()=>location.hash='tegel')
@@ -211,7 +220,7 @@ async function check(browser, mode) {
     await key('Escape')
     await page.waitForFunction(()=>document.activeElement?.dataset.place==='tegel')
     assert.ok(await page.locator('#cards [data-place="tegel"]').evaluate(el=>el===document.activeElement))
-    console.log('Keyboard focus after leaving a marker and changing the hash passed')
+    console.log('Keyboard focus after leaving a district name and changing the hash passed')
   }
   assert.equal(await page.evaluate(()=>window.placeActivations),0)
   assert.deepEqual(errors,[])

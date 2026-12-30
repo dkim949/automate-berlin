@@ -5,7 +5,9 @@ const { pathToFileURL }=require('node:url')
 const path=require('node:path')
 const file=process.argv.includes('--release')?'Berlin-Now-Map.html':'dist/map/explore.html'
 const url=pathToFileURL(path.resolve(file)).href
-const sites={alexanderplatz:'blocks',tegel:'lake',charlottenburg:'palace',tempelhof:'field'}
+const { stations }=require('../../src/explore/berlin.json')
+const sites=Object.fromEntries(Object.keys(stations).map(id=>[id,'art-'+id]))
+Object.assign(sites,{alexanderplatz:'blocks',tegel:'lake',charlottenburg:'palace',tempelhof:'field'})
 
 async function inspect(browser,width,site,art) {
   const page=await browser.newPage({offline:true,viewport:{width,height:width===390?844:900},

@@ -1,0 +1,349 @@
+/* Every hit target on the overview represents an area. Its artwork is a
+   decorative key. No leaders or point markers are used for districts. */
+#atlas{background:#e2e4e3;scroll-padding-top:env(safe-area-inset-top);scroll-padding-bottom:env(safe-area-inset-bottom)}
+.pin{
+  position:absolute;display:flex;flex-direction:column;align-items:center;
+  transform:translate(-50%,-50%);pointer-events:none;z-index:1;min-width:40px;
+  max-width:9em;line-height:1.16;font-size:clamp(12px,1.56vh,16px);
+  letter-spacing:-.04em;font-weight:770;
+}
+.pin canvas{
+  width:clamp(36px,min(var(--radius) * 1.4,7.5vh),84px);height:auto;
+  image-rendering:pixelated;filter:drop-shadow(0 1px 0 #fffef4);
+}
+.pin span{
+  width:max-content;white-space:pre;word-break:keep-all;
+  padding:3px 6px;border-radius:4px;color:#182a38;background:#fffdf1e8;
+  box-shadow:0 1px 2px #1c364033;
+}
+.pin:is(.highlight,:focus-visible){z-index:2}
+.pin:is(.highlight,:focus-visible) span{background:var(--ink);color:var(--paper)}
+.pin[data-area="07"]{margin-left:calc(-.29 * var(--radius))}
+.pin[data-area="08"]{margin-left:calc(.12 * var(--radius));margin-top:calc(.18 * var(--radius))}
+#atlas:not(.all-markers) .pin{font-size:clamp(10px,2.85vw,12px)}
+#atlas:not(.all-markers) .pin canvas{width:clamp(29px,var(--radius) * 1.25,52px)}
+#atlas:not(.all-markers) .pin span{padding:2px 3px}
+@media(max-width:500px),(max-height:430px){
+  #atlas:not(.all-markers) .pin canvas{display:none}
+  #atlas:not(.all-markers) .pin span{max-width:8.6em;background:#fffdf1ce;box-shadow:none;padding:2px 3px}
+  #atlas:not(.all-markers) .pin:is(.highlight,:focus-visible) span{background:var(--ink)}
+}
+#sample{display:none}
+.region-board #sample{display:block;font:550 11px/1.1 system-ui,sans-serif;opacity:.85}
+.region-board #weather-button{height:auto;min-height:44px}
+#atlas[data-level=streets] #map[data-hover]:not([data-hover=""]):not(.dragging){cursor:pointer}
+#atlas #cards button .text strong{font-size:clamp(14px,1.12vw,18px)}
+#atlas #cards button .text span{font-size:clamp(11px,.88vw,14px)}
+#atlas #cards button.highlight{transform:none}
+#atlas small{pointer-events:none;max-width:calc(var(--column) + 60px);font:10.5px/1.26 system-ui,sans-serif}
+#atlas small a{color:inherit;pointer-events:auto}
+#legend span::before{background:#f0d7b1;border:2px solid #264353}
+#legend span+span::before{background:#efebd8;border:1px dashed #476768}
+#atlas:has(#land.night)[data-level=city] #land{--light:.99;--color:.92}
+#atlas:has(#land.night)[data-level=city] #land::after{background:#10244908}
+#atlas[data-level=city]:has(#land.night) :is(#brand,#legend,#places h2,#page,small,#tip,#compass){color:var(--ink)}
+#atlas[data-level=city]:has(#land.night) #brand svg{color:var(--ink)}
+#atlas[data-level=city]:has(#land.night) #legend span+span::before{border-color:#324251}
+#atlas #land.night #cartography{opacity:1}
+#atlas[data-level=city] #map{cursor:default}
+#atlas[data-level=city] #map[data-hover]:not([data-hover=""]){cursor:pointer}
+#atlas[data-level=city] #map.dragging{cursor:grabbing}
+.report-title{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.report-title b{flex:none}
+#atlas:not([data-level=city]) #reports .report-title{display:flex;min-width:0}
+#atlas:not(.region-board):not([data-level=city]) #reports .report-title{display:flex}
+#atlas:not(.region-board):not([data-level=city]) #reports b{flex:1}
+#atlas:not(.region-board):not([data-level=city]) #reports:not(.has-preview):not([data-state=warning]) #teaser{display:none}
+#atlas:not(.region-board)[data-level=streets] #reports{width:fit-content}
+#atlas .page-head button:disabled{opacity:.52;background:#e8e8df;color:#435261;cursor:default;box-shadow:none}
+#atlas #digest span:lang(de){hyphens:auto;word-break:normal;overflow-wrap:break-word}
+#atlas:not(.all-markers) .pin{font-size:clamp(9.8px,2.77vw,12px);max-width:9em}
+@media(min-width:970px){
+  #atlas[data-level=city] #tip{right:var(--pad);bottom:calc(var(--safe) + 60px);font-size:11px;width:175px}
+  #tip #zoomTip{display:none}
+}
+@media(max-width:760px) and (orientation:portrait) and (max-height:679px){
+  #atlas[data-level=city]{--cards:88px;--pad:10px;--column:147px}
+  #atlas[data-level=city] #cards{gap:7px}
+  #atlas[data-level=city] .page-head{height:34px;margin-bottom:8px}
+  #atlas[data-level=city] .page-head button{height:33px;width:39px}
+  #atlas[data-level=city] #reports{bottom:calc(var(--safe) + 160px);min-height:39px}
+  #atlas[data-level=city] #places{bottom:calc(var(--safe) + 16px)}
+  #atlas[data-level=city] #weather-button{min-height:35px}
+  #atlas[data-level=city] #controls{top:calc(var(--above) + 45px)}
+  #atlas[data-level=city] #controls button{min-height:35px;min-width:40px}
+  #atlas[data-level=city] #lookup{top:calc(var(--above) + 45px);min-height:39px}
+  #atlas[data-level=city] #cards .text strong{font-size:11px;line-height:1.13}
+  #atlas[data-level=city] #cards .text span{display:none}
+  #atlas[data-level=city] #cards .text strong{font-size:11.5px;text-wrap:balance;word-break:keep-all}
+  #atlas[data-level=city] #cards button{grid-template-columns:1fr}
+  #atlas[data-level=city] #cards .photo{display:none}
+  #atlas[data-level=city] #cards .text{padding:1px 5px}
+  #atlas[data-level=city] .pin{font-size:9.6px}
+}
+@media(max-height:500px) and (orientation:landscape){
+  #atlas[data-level=city] .pin{font-size:10px}
+}
+#atlas:not(.all-markers) .pin span{line-height:1.13}
+.pin span em{font-style:normal}
+#atlas:not(.all-markers) .pin span em{display:none}
+#atlas:not(.all-markers) .pin[data-area="01"]{margin-top:-.38em}
+#atlas:not(.all-markers) .pin[data-area="02"] span{letter-spacing:-.07em;font-size:.95em}
+
+@media(max-width:610px),(max-height:490px){
+  #atlas:not(.all-markers) .pin canvas{display:none}
+  #atlas:not(.all-markers) .pin span{white-space:pre;line-height:1.13;letter-spacing:-.065em;padding:1px 2px}
+  #atlas:not(.all-markers) .pin[data-area="06"]{margin-left:-1.6vw}
+  #atlas:not(.all-markers) .pin[data-area="08"]{margin-top:5px;margin-left:4px}
+  #atlas:not(.all-markers) .pin[data-area="02"]{margin-left:-.6vw;margin-top:3px}
+}
+#atlas #reports .report-title b{display:block;max-width:100%}
+#locator path{fill:#b5c3c4;stroke:#50626a;stroke-width:1}
+#locator path.selected{fill:#ffce3c;stroke:#182a38;stroke-width:2}
+#outline path{fill:#a3d8c9;stroke:#497677;stroke-width:1.1;stroke-linejoin:round}
+#outline path.extent{fill:none;stroke:#173946;stroke-width:2.6}
+#outline path.extent{pointer-events:none}
+#outline text{
+  fill:#153744;stroke:#fffdf0;paint-order:stroke;stroke-linejoin:round;
+  text-anchor:middle;dominant-baseline:central;font-weight:700;pointer-events:none
+}
+.region-board #outline{display:grid;grid-template:minmax(0,1fr) / minmax(0,1fr)}
+.region-board #outline :is(svg,canvas){grid-area:1/1;min-width:0;min-height:0;width:100%;height:100%}
+.region-board #outline canvas{pointer-events:none}
+.region-board #outline path:not(.extent){cursor:pointer;fill:transparent;pointer-events:all;stroke:#375963}
+.region-board #position h2{text-wrap:balance;word-break:keep-all}
+.region-board #outline path:not(.extent):hover{fill:#ffca39;stroke:#143f52;stroke-width:2}
+#atlas:not(.region-board) #outline{pointer-events:none}
+#outline path.extent[data-locality=true]{fill:#ffca39;stroke-width:3}
+#outline svg{width:100%;height:100%;max-height:100%;display:block}
+#outline{min-height:0;min-width:0}
+#coverage{
+  display:grid;grid-template-columns:66px 1fr;grid-template-rows:auto auto 38px;align-items:center;
+  gap:6px 12px;width:255px;position:absolute;left:var(--pad);top:calc(var(--above) + 137px);
+  padding:10px 12px 12px;z-index:3;background:var(--paper);border:2px solid var(--ink);
+  box-shadow:0 3px var(--ink);border-radius:8px;
+}
+#coverage .scope-summary{display:grid;gap:2px}
+#scope-name{font-weight:750;font-size:15px;word-break:keep-all}
+#scope-count{font-size:12px;color:#4e606e}
+#outline{grid-row:1/3;align-self:stretch}
+#coverage #near{
+  position:static;grid-column:2;min-height:35px;font-size:12px;justify-content:center;
+  padding:3px 4px;box-shadow:none;border-width:1px;border-radius:4px
+}
+#members{grid-column:1/-1;width:100%;min-width:0;color:var(--ink);font:600 13px system-ui,sans-serif;background:#f6f5ee;border:1px solid #849693;border-radius:5px;padding:0 7px;height:100%}
+#members:focus-visible{outline:3px solid #0457ba}
+#atlas:not(.region-board):not([data-level=city]):not([data-level=streets]) #coverage{display:none}
+#digest{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#digest button{
+  display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto 1fr;align-content:start;align-items:center;
+  min-width:0;min-height:0;gap:4px;border:1.5px solid var(--ink);border-radius:7px;
+  padding:clamp(8px,1.18vh,13px) 15px;text-align:left;background:var(--paper);box-shadow:0 2px var(--ink);
+}
+#digest strong{font-size:14px;white-space:nowrap;letter-spacing:-.025em}
+#digest time{word-break:keep-all;text-wrap:balance;font:500 11.5px system-ui,sans-serif;font-variant-numeric:tabular-nums;text-align:right;color:#51636e}
+#digest em{grid-column:1/-1;font:650 12px/1.3 system-ui,sans-serif;font-style:normal;color:#28665e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#digest em:has(i){display:flex;gap:4px}
+#digest em i{font-style:normal;text-overflow:ellipsis;overflow:hidden}
+#digest #edition{grid-column:1/-1;grid-row:1/-1;display:flex;gap:12px;align-items:center;padding:12px 18px}
+#digest #edition b{flex:none;padding:8px 13px;border:1.5px solid var(--ink);border-radius:4px;background:var(--gold);color:var(--ink)}
+#digest #edition span{align-self:center;font-weight:500;line-height:1.5;-webkit-line-clamp:3}
+#digest button:is([data-status=error],[data-status=stale]) em{color:inherit}
+#digest span{
+  grid-column:1/-1;font-size:14px;font-weight:550;word-break:keep-all;overflow-wrap:anywhere;line-height:1.35;
+  align-self:start;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+}
+#digest button[data-local=false] em{color:#51636e}
+#digest span b{display:block;font-weight:750;color:inherit}
+@media(min-width:960px) and (min-height:830px){
+  #atlas #digest span{-webkit-line-clamp:3}
+}
+#digest button.alert{background:#ffcf56}
+#digest button:is([data-status=error],[data-status=stale]) time{color:#a1341c}
+#digest button[data-status=ready] strong::before{content:"";display:inline-block;width:7px;height:7px;background:#1a7554;margin:0 7px 2px 0;border-radius:2px}
+#atlas.region-board:not(.viewing){
+  --gutter:clamp(16px,2.1vw,36px);
+  --gap:clamp(11px,1.1vw,20px);
+  display:grid;grid-template-columns:clamp(290px,27vw,455px) minmax(0,1fr);
+  grid-template-rows:62px minmax(0,1fr) 40px clamp(107px,13.4vh,128px);
+  grid-template-areas:"head tools" "region art" "news news" "digest digest";
+  gap:var(--gap);padding:var(--gutter);padding-top:calc(var(--gutter) + env(safe-area-inset-top));
+  padding-bottom:calc(var(--gutter) + env(safe-area-inset-bottom));
+  background:radial-gradient(#87909730 1px,transparent 1.2px) center/18px 18px,#f2f1e9;
+}
+#atlas.region-board:not(.viewing) :is(#position,#map,#coverage,#weather,#ambient,#playback,#detail,#controls,#lookup,#reports,#measure,#directions,#digest){
+  position:relative;inset:auto;transform:none;width:auto;height:auto;min-width:0;max-width:none;min-height:0;margin:0;
+}
+#atlas.region-board:not(.viewing) #position{
+  grid-area:head;display:flex;align-items:center;border:0;box-shadow:none;background:none;gap:14px;padding:0
+}
+#atlas.region-board:not(.viewing) #back{display:grid;place-items:center;min-width:44px;min-height:44px;background:var(--paper);border:2px solid var(--ink);border-radius:7px;box-shadow:0 2px var(--ink)}
+#atlas.region-board:not(.viewing) #position>div{border:0;padding:0;min-width:0}
+#atlas.region-board:not(.viewing) #position h2{font-size:clamp(17px,1.6vw,25px);letter-spacing:-.04em;line-height:1.16}
+#atlas.region-board:not(.viewing) #position p{font-size:13px;margin-top:3px}
+#atlas.region-board:not(.viewing) #weather{grid-area:tools;justify-self:end;align-self:center}
+#atlas.region-board:not(.viewing) #lookup{grid-area:tools;justify-self:start;align-self:center;width:44px;height:44px}
+#atlas.region-board:not(.viewing) #ambient{grid-area:tools;justify-self:start;align-self:center;margin-left:56px;height:44px}
+#atlas.region-board:not(.viewing) #coverage{
+  grid-area:region;z-index:2;display:grid;grid-template-rows:auto minmax(0,1fr) 44px 44px;grid-template-columns:1fr;
+  align-items:stretch;padding:clamp(14px,1.5vw,25px);gap:14px;
+}
+.region-board #coverage .scope-summary{grid-row:1;display:flex;flex-direction:row;align-items:center;justify-content:space-between;overflow:hidden;white-space:nowrap}
+.region-board #coverage .scope-summary span{overflow:hidden;text-overflow:ellipsis}
+.region-board #scope-name{flex:none;max-width:76%;overflow:hidden;text-overflow:ellipsis}
+.region-board #scope-name{font-size:18px}
+.region-board #scope-count{font-weight:600;font-size:14px}
+.region-board #outline{grid-row:2;grid-column:1;border-radius:6px;background:radial-gradient(#87909728 1px,transparent 1px) center/15px 15px,#f4f4eb;padding:6%}
+.region-board #members{grid-row:3;grid-column:1;font-size:15px}
+#atlas.region-board:not(.viewing) #near{grid-row:4;grid-column:1;min-height:42px;font-size:15px;box-shadow:0 2px var(--ink);border:2px solid var(--ink)}
+#atlas.region-board:not(.viewing) #map{
+  grid-area:art;align-self:stretch;box-shadow:0 0 0 2px var(--ink),0 4px var(--ink);border-radius:8px;
+  margin:2px;isolation:isolate
+}
+#atlas.region-board:not(.viewing) #map:focus-visible{outline:none}
+#atlas.region-board:not(.viewing) :is(#playback,#detail,#controls){grid-area:art;align-self:end;justify-self:end;min-height:43px;margin:0 16px 18px 0}
+#atlas.region-board:not(.viewing) #playback{justify-self:start;margin:0 0 18px 16px}
+#atlas.region-board:not(.viewing) #detail{margin-right:166px}
+#atlas.region-board:not(.viewing) #reports{
+  grid-area:news;display:flex;justify-content:flex-start;background:none;align-self:stretch;box-shadow:none;border:none;
+  padding:0;gap:12px;font-size:18px;max-width:100%
+}
+.region-board #reports .report-title{display:flex;flex-direction:row;align-items:center;justify-content:flex-start}
+#atlas.region-board:not(.viewing) #reports #teaser{display:block;text-align:right;flex:1;font-size:14px;font-weight:550}
+#atlas.region-board:not(.viewing) #reports b{max-width:78%}
+#atlas.region-board:not(.viewing) #reports[data-state=warning] #teaser{text-align:left}
+#atlas.region-board:not(.viewing) #near{color:var(--ink);background:var(--paper)}
+.region-board #reports .go{display:block;width:24px}
+#atlas.region-board:not(.viewing) #digest{grid-area:digest}
+#atlas.region-board:not(.viewing) #local-time{grid-area:art;left:auto;bottom:auto;position:relative;align-self:end;justify-self:start;margin:0 0 16px 16px}
+#atlas.region-board.quiet:not(.viewing)>:is(#position,#lookup,#weather,#ambient,#reports){opacity:1;pointer-events:auto}
+#atlas.region-board:not(.viewing):has(#land.night){background:#1c3143}
+#atlas.region-board:not(.viewing):has(#land.night) :is(#position,#position p,#reports,#reports #teaser){color:var(--paper)}
+#atlas.region-board:not(.viewing):has(#land.night) #back{color:var(--ink)}
+#atlas.region-board:not(.viewing):has(#land.night) #outline path.extent{stroke:#90c7cd}
+#atlas.region-board:not(.viewing):has(#land.night) :is(#position,#reports:not([data-state=warning])){background:none;box-shadow:none}
+#atlas.region-board:not(.viewing):has(#land.night) #digest button:not(.alert) em{color:#c8d6dc}
+#atlas.region-board:not(.viewing):has(#land.night) #digest button[data-local=true] em{color:#92ddca}
+#atlas.region-board:not(.viewing):has(#land.night) #digest button[data-status=ready]:not(.alert) strong::before{background:#92ddca}
+#atlas.region-board:not(.viewing):has(#land.night) #reports[data-state=warning] :is(span,b){color:var(--ink)}
+#atlas.region-board:not(.viewing):has(#land.night) :is(#coverage,#digest button:not(.alert)){background:#273e51;color:var(--paper)}
+#atlas.region-board:not(.viewing):has(#land.night) :is(#scope-count,#digest button:not(.alert) time){color:#c8d6dc}
+#atlas.region-board:not(.viewing):has(#land.night) #digest button:is([data-status=error],[data-status=stale]):not(.alert) time{color:#ffb89a}
+#atlas.region-board:not(.viewing) #digest .alert :is(em,span,strong,time){color:var(--ink)}
+#atlas.region-board:not(.viewing):has(#land.night) #outline{background:#203649}
+#atlas.region-board:not(.viewing) #reports[data-state=warning]{background:#ffd264;color:var(--ink);padding:0 8px}
+#atlas.region-board:not(.viewing) #reports[data-state=warning] #teaser{color:var(--ink)}
+#atlas.viewing #coverage,#atlas.viewing #digest{display:none}
+@media(hover:hover){
+  #digest button:hover,#atlas.region-board:not(.viewing) #back:hover,#atlas.region-board:not(.viewing) #near:hover{background:#ffe486}
+}
+@media(max-width:950px){
+
+  #atlas #cards button .text strong{font-size:13px}
+  #atlas #cards button .text span{font-size:11px;overflow-wrap:anywhere}
+  #digest time{font-size:10px}
+  #digest button{padding:10px 9px;gap:5px}
+  #digest span{font-size:13px}
+}
+@media(min-width:761px) and (max-width:1180px) and (orientation:portrait){
+  #atlas.region-board:not(.viewing){
+    overflow-y:auto;overscroll-behavior:contain;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);
+    grid-template-rows:62px minmax(295px,41dvh) minmax(200px,1fr) 40px clamp(107px,13.4vh,128px);
+    grid-template-areas:"head tools" "art art" "region region" "news news" "digest digest";
+  }
+  #atlas.region-board:not(.viewing) #coverage{
+    grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+    grid-template-rows:minmax(28px,1fr) 44px 44px minmax(0,1fr);gap:10px 24px
+  }
+  .region-board #coverage .scope-summary{grid-column:2;align-self:end}
+  .region-board #outline{grid-column:1;grid-row:1/5;padding:6px}
+  .region-board #members{grid-column:2;grid-row:2}
+  #atlas.region-board:not(.viewing) #near{grid-column:2;grid-row:3}
+  #atlas #digest span:has(b){-webkit-line-clamp:3}
+}
+@media(max-width:760px) and (orientation:portrait){
+  #atlas small{max-width:calc(100vw - 32px);font-size:10px}
+  #atlas #cards button .text strong{font-size:clamp(10px,3vw,15px)}
+  #atlas #cards button .text span{font-size:clamp(10px,2.65vw,12px);overflow-wrap:anywhere;letter-spacing:-.025em}
+
+}
+@media(max-width:760px) and (orientation:portrait), (max-width:609px){
+  #atlas.region-board:not(.viewing){
+    --gutter:12px;--gap:10px;overflow-y:auto;overscroll-behavior:contain;
+    grid-template-columns:minmax(0,1fr) 111px;
+    grid-template-rows:auto clamp(184px,62vw,33dvh) minmax(146px,1fr) 35px minmax(232px,auto);
+    grid-template-areas:"head tools" "art art" "region region" "news news" "digest digest";
+  }
+  #atlas.region-board:not(.viewing) #position{min-height:57px;gap:9px}
+  #atlas.region-board:not(.viewing) #position h2{font-size:16px}
+  #atlas.region-board:not(.viewing) #position p{font-size:11px}
+  #atlas.region-board:not(.viewing) #lookup{display:none}
+  #atlas.region-board:not(.viewing) #weather{grid-area:tools;max-width:112px}
+  #atlas.region-board:not(.viewing) #weather-button{min-height:43px;font-size:12px;padding:2px 6px;gap:4px}
+  #atlas.region-board:not(.viewing) #weather-button svg{display:none}
+  #atlas.region-board:not(.viewing) #weather-panel{left:auto;right:2px;max-height:calc(100dvh - 100px)}
+  #atlas.region-board:not(.viewing) #coverage{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:minmax(22px,1fr) 40px 40px minmax(0,1fr);gap:8px 11px;padding:10px;align-content:center}
+  .region-board #coverage .scope-summary{grid-column:2;align-self:end}
+  .region-board #scope-name{font-size:15px}
+  .region-board #scope-count{font-size:12px}
+  .region-board #members{grid-column:2;grid-row:2;font-size:12px}
+  .region-board #outline{grid-column:1;grid-row:1/5;padding:2px}
+  #atlas.region-board:not(.viewing) #near{grid-column:2;grid-row:3;font-size:13px;min-height:37px}
+  #atlas.region-board:not(.viewing) #reports{font-size:15px;gap:6px}
+  #atlas.region-board:not(.viewing) #reports #teaser{display:none}
+  #atlas.region-board:not(.viewing) #reports .go{display:block}
+  #atlas.region-board:not(.viewing) #digest{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(min-content,auto))}
+  #atlas.region-board:not(.viewing) #digest button[data-feed]{min-height:min-content}
+  #atlas.region-board:not(.viewing) #digest button[data-feed] span{display:block;-webkit-line-clamp:unset}
+  #digest button{grid-template-rows:auto auto 1fr;gap:3px;padding:8px}
+  #digest em{font-size:11px}
+  #atlas.region-board:not(.viewing):has(#reports[data-state=off]){grid-template-rows:auto clamp(178px,63vw,36dvh) minmax(150px,1fr) 36px 86px}
+  #atlas.region-board:not(.viewing) #reports b{max-width:100%}
+  #digest span{font-size:12px;line-height:1.28}
+  #digest time{font-size:10px;letter-spacing:-.025em}
+  #digest strong{font-size:12px}
+  #atlas.region-board:not(.viewing) #controls{display:none}
+  #atlas.region-board:not(.viewing) :is(#playback,#detail,#ambient){grid-area:art;align-self:end;justify-self:end;min-height:36px;margin:0 8px 9px 0;gap:5px;font-size:12px}
+  #atlas.region-board:not(.viewing) #ambient{height:36px;width:38px;padding:0 7px}
+  #atlas.region-board:not(.viewing) #ambient span{display:none}
+  #atlas.region-board:not(.viewing) #playback{margin-left:8px;justify-self:start}
+  #atlas.region-board:not(.viewing) #detail{margin-right:55px;min-height:36px}
+}
+@media(max-height:660px) and (orientation:landscape) and (min-width:610px){
+  #atlas.region-board:not(.viewing){
+    --gutter:10px;--gap:9px;overflow-y:auto;
+    grid-template-columns:clamp(190px,29vw,220px) 1fr;
+    grid-template-rows:48px minmax(198px,1fr) 32px 91px;
+  }
+  #atlas.region-board:not(.viewing) #coverage{grid-template-rows:auto minmax(70px,1fr) 36px 36px;gap:6px;padding:7px}
+  .region-board #outline{padding:0}
+  .region-board #scope-name,.region-board #scope-count{font-size:13px}
+  .region-board #members{font-size:12px}
+  #atlas.region-board:not(.viewing) #reports{font-size:14px}
+  #atlas.region-board:not(.viewing) #ambient{width:44px;padding:0 10px}
+  #atlas.region-board:not(.viewing) #ambient span{display:none}
+  #atlas.region-board:not(.viewing) #weather-panel{left:auto;right:0;max-height:calc(100dvh - 75px)}
+  #atlas.region-board:not(.viewing) #near{min-height:35px;font-size:13px}
+  #atlas.region-board:not(.viewing) #controls{display:none}
+  #atlas.region-board:not(.viewing) #detail{margin-right:14px}
+  #atlas.region-board:not(.viewing) #position h2{font-size:14px}
+  #atlas.region-board:not(.viewing) #position p{font-size:11px}
+  #atlas.region-board:not(.viewing) #position{gap:6px}
+  #digest button{gap:3px;padding:5px}
+  #digest em{font-size:11px}
+  #digest strong{font-size:12px}
+  #digest span{font-size:12px}
+}
+
+@media(max-height:430px) and (orientation:landscape){
+
+  #atlas #cards button .text strong{font-size:11.5px}
+}
+@media(max-width:760px){
+  #atlas:not(.region-board) #coverage{grid-template-columns:38px 1fr;grid-template-rows:36px;gap:8px;top:calc(var(--above) + 123px);padding:4px;width:min(52vw,215px)}
+  #atlas:not(.region-board) #coverage :is(#scope-name,#scope-count,#members){display:none}
+  #atlas:not(.region-board) #coverage .scope-summary{display:none}
+  #atlas:not(.region-board) #outline{grid-row:1}
+  #atlas:not(.region-board) #coverage #near{grid-row:1;font-size:11px;min-height:34px}
+}

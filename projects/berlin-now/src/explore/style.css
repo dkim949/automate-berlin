@@ -35,21 +35,6 @@ button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2
 #map{position:absolute;overflow:hidden;touch-action:none;cursor:grab}
 #map.dragging{cursor:grabbing}
 #land,#pins{pointer-events:none}
-.pin{position:absolute;pointer-events:auto;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-100%);height:clamp(78px,11vw,142px);width:clamp(94px,12vw,158px)}
-.pin canvas{position:absolute;bottom:16px;width:86%;image-rendering:pixelated;filter:drop-shadow(0 3px 0 #152c4b35);transition:transform .15s ease}
-.pin span{
-  position:absolute;bottom:7px;display:block;padding:6px 12px;
-  background:var(--gold);font-size:clamp(14px,1.25vw,19px);font-weight:770;
-  letter-spacing:-.03em;line-height:1.15;
-  border:2px solid var(--ink);border-radius:5px;box-shadow:0 3px var(--ink);white-space:nowrap;
-}
-.pin::after,.pin::before{content:"";position:absolute;bottom:-3px;border:9px solid transparent;border-top:11px solid var(--ink);border-bottom:0}
-.pin::after{border-width:7px;border-top-width:9px;border-bottom-width:0;bottom:2px;border-top-color:var(--gold)}
-.pin.highlight,.pin:focus-visible{z-index:2}
-.pin.highlight canvas{transform:translateY(-5px)}
-.pin.highlight span{background:var(--gold);box-shadow:0 3px var(--ink),0 0 0 4px var(--paper)}
-
-.pin:focus-visible{outline-offset:5px;border-radius:4px}
 #places{left:var(--pad);width:var(--column);top:50%;transform:translateY(-50%)}
 #places h2{font-size:14px;letter-spacing:-.02em;margin-bottom:12px}
 #cards{display:grid;gap:21px}
@@ -123,9 +108,7 @@ small span{color:#959da0}
   #legend span{gap:4px}
   #legend span::before{width:10px;height:10px}
   #scale{width:40px;font-size:12px}
-  .pin{width:86px;height:78px}
-  .pin span{font-size:13px;bottom:7px;padding:4px 7px}
-  .pin canvas{width:83%;bottom:21px}
+
   #position{padding:5px 10px 5px 2px;gap:5px}
   #position h2{font-size:16px}
   #position p{font-size:11px}
@@ -142,9 +125,7 @@ small span{color:#959da0}
   .text strong{font-size:14px}
   .photo{height:15vh}
   #legend{bottom:14px;font-size:11px;gap:8px}
-  .pin{width:73px;height:65px}
-  .pin span{font-size:12px;padding:3px 6px}
-  .pin canvas{width:85%;bottom:17px}
+
   #compass svg{width:26px;height:28px}
 }
 @media(max-width:360px) {
@@ -158,22 +139,12 @@ small span{color:#959da0}
 
 #pins{z-index:1}
 
-@media(min-width:761px) and (max-height:650px){
-  .pin{height:83px;width:104px}
-  .pin span{font-size:14px}
-}
-@media(max-height:705px) and (orientation:portrait){
-  .pin{height:68px;width:75px}
-}
-
-/* The map and both scenes occupy one stage at every zoom level. */
+/* The map and paintings occupy one stage at every zoom level. */
 #map{inset:0}
 #land,#pins,#cartography{position:absolute;inset:0;width:100%;height:100%}
-#blocks,#lake,#plaza-edge{position:absolute;top:0;left:0;transform-origin:top left}
+#blocks,#lake,#plaza-edge,#plaza-frost{position:absolute;top:0;left:0;transform-origin:top left}
 #pins button{touch-action:none}
-.pin.compact{width:120px;height:44px}
-.pin.compact canvas{display:none}
-.pin.compact span{font-size:13px;padding:4px 8px;white-space:nowrap}
+
 #brand,#places,#legend,#tip,#compass{opacity:var(--rest,1)}
 #tip{
   position:absolute;bottom:calc(var(--pad) + 14px);left:50%;transform:translateX(-50%);
@@ -242,17 +213,14 @@ small span{color:#959da0}
 
 #palace,#field{position:absolute;top:0;left:0;transform-origin:top left}
 #land canvas:not(#cartography){image-rendering:pixelated}
-.stem{position:absolute;height:2px;background:var(--ink);transform-origin:left center}
-.stem::before{content:"";position:absolute;top:-4px;left:-5px;width:7px;height:7px;border:2px solid var(--ink);background:var(--gold);border-radius:50%}
-.pin{z-index:1}
+
 #directions{max-width:calc(100% - 32px);width:max-content;justify-content:center;flex-wrap:wrap;row-gap:5px}
 @media(min-width:761px) and (min-height:561px){
   #cards{gap:clamp(10px,1.65vh,20px)}
   .photo{height:clamp(38px,calc(19vh - 83px),151px)}
   .text{padding:7px 0 8px 11px;gap:1px}
   .text strong{font-size:clamp(15px,1.22vw,19px)}
-  .pin{width:clamp(94px,15vh,151px);height:clamp(80px,13vh,135px)}
-  .pin span{font-size:clamp(13px,1.8vh,18px);padding:5px 9px}
+
 }
 @media(max-height:560px) and (orientation:landscape){
   .photo,#legend{display:none}
@@ -271,8 +239,7 @@ small span{color:#959da0}
   .text strong{font-size:clamp(11px,3.4vw,16px)}
   .text span{font-size:clamp(10px,2.7vw,12px);word-break:keep-all}
   #cards svg{display:none}
-  .pin span{font-size:12px;padding:4px 6px}
-  .pin{width:80px;height:73px}
+
   #legend{gap:8px}
 }
 @media(max-width:370px){
@@ -281,9 +248,7 @@ small span{color:#959da0}
 }
 @media(max-height:690px) and (orientation:portrait){
   #tip{display:none}
-  .pin{height:49px;width:64px}
-  .pin canvas{width:70%;bottom:16px}
-  .pin span{font-size:11px;padding:3px 5px}
+
 }
 
 #weather{position:absolute;z-index:5;right:calc(var(--pad) + 60px);top:calc(var(--pad) + env(safe-area-inset-top))}
@@ -302,17 +267,33 @@ small span{color:#959da0}
 #weather-panel button{background:#e2e8e7;border:1px solid #aeb8bf;border-radius:4px;font-size:13px;font-weight:650;min-height:44px}
 #weather-panel button[aria-pressed=true],#weather-button:hover,#weather-panel button:hover{background:var(--gold);border-color:var(--ink)}
 #atlas:not([data-level=city]) #weather{right:calc(var(--pad) + 112px)}
-#precipitation{position:absolute;inset:0;pointer-events:none}
+#precipitation,#haze{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#weather-panel #presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#presets button{overflow-wrap:anywhere;padding:3px}
+#weather-panel #wind-info{padding:7px 8px;background:#d9ece9;color:#20364a;font-weight:650;border-radius:4px}
+#weather-panel #simulation-note{border-bottom:1px solid #bdc5cc;padding-bottom:10px}
 #land{--light:1;--color:1}
+:is(.soft-edge,#shore){
+  mask-image:radial-gradient(ellipse closest-side,#000 52%,#000e 64%,#0009 78%,transparent 100%)
+}
+#atlas:is([data-level=streets],[data-level=city]) #land{--contrast:1}
+#atlas:is([data-level=streets],[data-level=city]) #land.night{--light:.97;--color:.94}
+#atlas:is([data-level=streets],[data-level=city]) #land.night::after{background:linear-gradient(#14375a21,#0c204b09 62%,#14375a1e)}
 #land[data-sky=clear]{--light:1.04;--color:1.13}
-#land[data-sky=cloudy]{--light:.88;--color:.58}
-#land[data-sky=rain]{--light:.74;--color:.66}
-#land[data-sky=snow]{--light:1.02;--color:.73}
-#land:not([data-sky=""]),#land.night{filter:saturate(var(--color)) brightness(var(--light))}
-#land.night{--light:.63}
-#land.night::after,#land[data-sky=rain]::after,#land[data-sky=snow]::after{content:"";position:absolute;inset:0;background:#163e7533}
-#land[data-sky=snow]::after{background:#e9f8ff25}
-#atlas #land.night::after{background:linear-gradient(#071c5b88,#19367944 70%,#1c204e88)}
+#land[data-sky=cloudy]{--light:var(--overcast,1);--color:.78;--contrast:.96}
+#atlas:not([data-level=streets]):not([data-level=city]) #land[data-sky=cloudy]:not(.night)::after{
+  content:"";position:absolute;inset:0;background:linear-gradient(#2b508b29,#7d9bb617)
+}
+#atlas:is([data-level=streets],[data-level=city]) #land[data-sky=cloudy]{--light:.98}
+#land[data-sky=rain]{--light:.94;--color:.81;--contrast:.92}
+#land[data-sky=snow]{--light:.98;--color:.58;--contrast:.97}
+#land[data-effect=fog]{--color:.68}
+#land[data-effect=storm]{--light:.86;--color:.78}
+#land:not([data-sky=""]),#land.night{filter:saturate(var(--color)) brightness(var(--light)) contrast(var(--contrast,1))}
+#land.night{--light:.70;--color:1.04}
+#land.night::after,#land[data-sky=rain]::after,#land[data-sky=snow]::after{content:"";position:absolute;inset:0;background:linear-gradient(#16417140,#33547e0d 72%,#142b5017)}
+#land[data-sky=snow]::after{background:linear-gradient(#c0dcfd23,#9ab5d223 75%,#5f83ba1d)}
+#atlas #land.night::after{background:linear-gradient(#071c5b80,#19367931 66%,#1c204e6b)}
 @media(max-width:760px){
   #weather{right:calc(var(--pad) + 42px)}
   #weather-button{font-size:12px;padding:0 9px;gap:5px}

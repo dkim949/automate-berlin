@@ -1,9 +1,9 @@
 import { glow } from '../lighting'
-import type { WeatherPlace } from '../weather'
+import { illustrations, type SiteId } from './scenes'
 
 // One reusable transparent canvas. Light sources are attached to the artwork,
 // so dragging the scene also moves the lit windows and their reflections.
-export function lightScene(canvas:HTMLCanvasElement, id:WeatherPlace, art:HTMLCanvasElement) {
+export function lightScene(canvas:HTMLCanvasElement, id:SiteId, art:HTMLCanvasElement) {
   canvas.width=art.width
   canvas.height=art.height
   const g=canvas.getContext('2d')!
@@ -11,19 +11,6 @@ export function lightScene(canvas:HTMLCanvasElement, id:WeatherPlace, art:HTMLCa
     glow(g,x,y,r,'#ffb74c',.68)
     g.fillStyle='#ffefac'
     g.fillRect(Math.round(x)-1,Math.round(y)-2,3,4)
-  }
-  if(id==='tegel') {
-    for(const [x,y] of [[479,74],[503,132],[524,186],[565,288],[589,348],[612,408]]) {
-      lamp(x,y,20)
-      glow(g,x+1,y+39,19,'#ffbc47',.52,.38)
-    }
-    for(let i=0;i<20;i++) {
-      const u=-104+i*10
-      const x=382+(u+25)*.8, y=309+(25-u)*.32-33
-      lamp(x,y,7)
-      glow(g,x+27,y+51,5,'#ffbc47',.46,3)
-    }
-    return
   }
   if(id==='alexanderplatz') {
     // The station canopy and fountain in the C study use their own perspective.
@@ -58,35 +45,95 @@ export function lightScene(canvas:HTMLCanvasElement, id:WeatherPlace, art:HTMLCa
     return
   }
 
-  // Tint only glass pixels so the stonework, frames and flags stay sharp.
-  const palace=id==='charlottenburg'
-  const top=300+(palace?154:90), height=palace?135:113
-  const source=art.getContext('2d')!.getImageData(0,top,960,height)
-  const lit=g.createImageData(960,height)
-  const glass=palace ? new Set([0x4887a4,0x356280,0x476788,0x638aa0,0xa8decd]) :
-    new Set([0x84b2bd,0x89b3ba,0x8ba0a2,0x64b3cb,0x41748c])
-  for(let i=0;i<source.data.length;i+=4) {
-    const d=source.data
-    if(!glass.has((d[i]<<16)+(d[i+1]<<8)+d[i+2])) continue
-    const x=(i/4)%960,y=Math.floor(i/3840)
-    if((Math.floor(x/24)+Math.floor(y/41)*5)%7===0) continue
-    lit.data.set([255,191+(x%3)*20,120,225],i)
-  }
-  g.putImageData(lit,0,top)
-  g.translate(0,300)
-  if(palace) {
-    for(const x of [458,480,502]) glow(g,x,282,29,'#ffc347',.5,1.3)
-    for(const x of [357,603,314,646]) glow(g,x,280,28,'#ffb338',.49,1.8)
-    glow(g,480,405,76,'#65f2ff',.54,.5)
-    glow(g,480,375,20,'#a4ffff',.48,2.4)
-    glow(g,480,70,26,'#ffcb41',.45)
-  } else {
-    for(const x of [88,168,315,606,766,850]) lamp(x,150-26*((x-461)/371)**2,17)
-    glow(g,355,72,8,'#ff5241',.84)
-    for(let i=0;i<84;i++){
-      const x=(i*173)%960, y=(i*67)%327-280
-      g.fillStyle=i%3?'#dceeff99':'#ffffde'
-      g.fillRect(x,y,1+i%2,1+i%2)
+  const scene=illustrations[id]
+  // Preserve the artwork's window frames, light only small clusters of amber
+  // glass in the built part of each composition. Vegetation remains dark.
+  const source=art.getContext('2d')!.getImageData(0,0,art.width,art.height)
+  const lit=g.createImageData(art.width,art.height)
+  const maxY=id==='britz'||id==='tegel'?670:id==='tempelhof'?433:535
+  for(let y=55;y<maxY;y++) for(let x=2;x<art.width-2;x++){
+    // The wheat behind the windmill and gold foliage above the castle
+    // have the same hue as a lit window. Exclude them spatially.
+    if(id==='britz'&&(x>1070||(y<275&&x>455)))continue
+    if(id==='koepenick'&&(x<408||x>1350))continue
+    if(id==='spandau'&&(y>510||x<332))continue
+    const i=4*(y*art.width+x),p=source.data
+    if(p[i]<225||p[i+1]<130||p[i+1]>222||p[i+2]>91||!p[i+3]) continue
+    if(p[i-8]>210&&p[i+8]>210&&p[i+1]-p[i+2]>108) {
+      lit.data[i]=255
+      lit.data[i+1]=184
+      lit.data[i+2]=72
+      lit.data[i+3]=155
     }
+  }
+  // Light through a few of the actual panes. Retain the source mullions.
+  // Rectangles delimit pieces of glazing, never the whole building.
+  const panes:Partial<Record<SiteId,number[][]>>={
+    britz:[[849,296,19,30],[849,405,20,34],[749,605,27,48],[951,606,27,48],
+      [679,593,16,34],[211,454,28,58],[273,316,18,28],[353,298,18,30]],
+    koepenick:[[626,360,20,35],[687,427,20,35],[748,351,22,40],[805,422,19,36],
+      [874,418,24,43],[951,344,33,51],[1028,333,20,37],[1107,398,21,34],
+      [1198,320,20,36],[1198,389,20,36],[1253,314,20,35],[1312,306,18,35],
+      [665,274,15,28],[952,218,18,33],[1124,248,14,24],[1274,230,14,24]],
+    spandau:[[524,311,15,27],[527,425,24,37],[649,305,15,25],[945,366,19,29],
+      [1006,274,17,26],[1072,285,15,25],[1117,391,16,28],[1186,411,15,27]],
+    tegel:[[993,235,39,68],[1073,261,40,69],[1137,218,28,53],[1192,254,31,66],
+      [1263,298,37,62],[1097,371,39,66]],
+    tempelhof:[[946,81,39,17],[1000,77,51,17],[1048,75,29,17]],
+  }
+  const windows=panes[id]??[]
+  for(const [cx,cy,w,h] of windows){
+    for(let x=Math.round(cx-w/2);x<cx+w/2;x++)for(let y=Math.round(cy-h/2);y<cy+h/2;y++){
+      const i=4*(y*art.width+x),p=source.data
+      const blue=p[i+2]>p[i]+20&&p[i+2]>p[i+1]+4
+      const dark=id==='britz'&&p[i]<55&&p[i+1]<53&&p[i+2]<65
+      if((!blue&&!dark)||!p[i+3])continue
+      const warmth=Math.max(0,1-Math.abs(x-cx)/w-Math.abs(y-cy)/h)
+      lit.data[i]=255
+      lit.data[i+1]=158+71*warmth
+      lit.data[i+2]=58+86*warmth
+      lit.data[i+3]=167+50*warmth
+    }
+  }
+  g.putImageData(lit,0,0)
+  for(const [x,y,w,h] of windows)glow(g,x,y,w*1.25,'#ffc156',.24,h/w*.87)
+  if(id==='koepenick'){
+    glow(g,897,100,61,'#ffb52e',.67,.88)
+    glow(g,952,541,101,'#ffc05b',.48,.29)
+    glow(g,1506,350,68,'#77dcff',.6,.53)
+    for(const x of [615,752,876,948,1106,1191,1233]){
+      glow(g,x,784-(x-880)*.11,19,'#ffba43',.49,3.8)
+    }
+  }
+  if(id==='botanischer-garten'){
+    for(const [x,y,r] of [[307,277,187],[616,275,116],[971,370,125],[1290,260,134]])
+      glow(g,x,y,r,'#c6eb8e',.23,.84)
+  }
+  if(id==='britz')glow(g,844,679,97,'#ffb144',.5,.28)
+  for(const [x,y] of scene.lights){
+    lamp(x,y,46)
+    glow(g,x,y+64,56,'#ffb644',.38,.47)
+  }
+  if(id==='spandau'){
+    glow(g,581,108,66,'#ffb438',.58,.65)
+    glow(g,1030,491,47,'#ffa834',.48,1.5)
+  }
+  if(id==='kulturbrauerei'){
+    for(const [x,y] of [[839,118],[882,134],[931,142],[982,146],[1027,142],[1074,129],
+      [1135,141],[1177,158],[1226,164],[1258,226],[1302,209],[1348,181],[68,315],
+      [115,316],[158,316],[198,308],[232,298],[255,281]])lamp(x,y,18)
+    glow(g,279,466,133,'#ffdad0',.18,.79)
+    for(const x of [690,782,856])glow(g,x,349,69,'#ffaf3c',.48)
+  }
+  if(id==='marzahn'){
+    for(const [x,y] of [[995,614],[1098,586],[1156,567],[1251,550]]){
+      glow(g,x,y,18,'#ff943c',.62,2.4)
+    }
+  }
+  if(id==='tempelhof')glow(g,1080,473,223,'#e1cc91',.27,.24)
+  if(id==='charlottenburg') glow(g,836,693,163,'#38deff',.63,.43)
+  if(id==='oberbaum') for(const x of [324,643,1084,1389]){
+    glow(g,x,468,68,'#ffc347',.52)
+    glow(g,x,756,19,'#ffb651',.47,5)
   }
 }

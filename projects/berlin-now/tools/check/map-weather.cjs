@@ -5,12 +5,12 @@ const { pathToFileURL }=require('node:url')
 const path=require('node:path')
 const url=pathToFileURL(path.resolve('dist/map/explore.html')).href
 const live=process.argv.includes('--live')
-const places=[
-  ['charlottenburg',52.5209,13.2957,61,'rain'],
-  ['tempelhof',52.473306,13.401389,73,'snow'],
-  ['tegel',52.5864839,13.2733066,3,'cloudy'],
-  ['alexanderplatz',52.5219,13.4132,0,'clear'],
-]
+const {districts,stations}=require('../../src/explore/berlin.json')
+const preset=[[61,'rain'],[73,'snow'],[3,'cloudy'],[0,'clear']]
+const places=Object.keys(stations).slice(0,live?4:12).map((id,i)=>{
+  const area=districts.find(a=>stations[id].code.startsWith(a.code))
+  return [id,...area.coords,...preset[i%4]]
+})
 
 async function check(browser,width) {
   const page=await browser.newPage({viewport:{width,height:width===390?844:900},
@@ -41,6 +41,7 @@ async function check(browser,width) {
     })
     page.on('requestfailed',r=>console.log(r.failure()?.errorText))
   }
+  await page.addInitScript(()=>localStorage.setItem('berlin-now:language','ko'))
   await page.goto(url)
   const button=page.locator('#weather-button')
   const label=page.locator('#weather-label')
@@ -69,6 +70,7 @@ async function check(browser,width) {
   await choose('auto')
   assert.equal(requests.length,0)
   for(const [i,[id,lat,lon,,effect]] of places.entries()){
+    if(i>0&&i%4===0)await page.click('#next')
     await page.locator('#cards [data-place='+id+']').click()
     await page.waitForSelector('#map[data-level='+id+']')
     await page.waitForFunction(()=>document.querySelector('#weather-label').textContent.includes('°C'),null,{timeout:16000})
@@ -83,8 +85,8 @@ async function check(browser,width) {
       assert.equal(parseInt(await label.innerText()),Math.round(sample.temperature_2m))
     } else {
       assert.equal(await sky(),effect)
-      assert.equal(await falling(),i<2)
-      if(i<2)assert.ok(await page.locator('#precipitation').evaluate(c=>{
+      assert.equal(await falling(),i%4<2)
+      if(i%4<2)assert.ok(await page.locator('#precipitation').evaluate(c=>{
         const ctx=c.getContext('2d')
         return new Uint32Array(ctx.getImageData(0,0,c.width,c.height).data.buffer).some(v=>v)
       }))
@@ -95,7 +97,7 @@ async function check(browser,width) {
       await page.keyboard.press('+')
       const anchored=await page.evaluate(()=>{
         const layer=document.querySelector('#lights')
-        const id={charlottenburg:'palace',tempelhof:'field',tegel:'lake',alexanderplatz:'blocks'}[layer.dataset.site]
+        const id={charlottenburg:'palace',tempelhof:'field',tegel:'lake',alexanderplatz:'blocks'}[layer.dataset.site]??'art-'+layer.dataset.site
         const art=document.getElementById(id)
         return layer.checkVisibility() && layer.style.transform===art.style.transform &&
           layer.width===art.width && layer.height===art.height
@@ -110,19 +112,22 @@ async function check(browser,width) {
     await page.keyboard.press('Escape')
     assert.equal(await page.locator('#map').getAttribute('data-level'),id)
     await page.keyboard.press('Escape')
+    await page.waitForSelector('#atlas[data-level=city]')
     assert.equal(await sky(),'')
     assert.equal(await falling(),false)
     assert.ok(!(await label.innerText()).includes('°C'))
   }
-  assert.equal(requests.length,4)
+  assert.equal(requests.length,places.length)
   if(!live) {
-    await page.locator('#cards [data-place=charlottenburg]').click()
+    await page.click('#prev')
+    await page.click('#prev')
+    await page.locator('#cards [data-place=alexanderplatz]').click()
     await page.waitForSelector('#land[data-sky=rain]')
-    assert.equal(requests.length,4,'Revisit should reuse the right local cache')
+    assert.equal(requests.length,places.length,'Revisit should reuse the right local cache')
     await choose('night')
     await capture('night')
     await choose('off')
-    await page.evaluate(()=>localStorage.removeItem('berlin-now:charlottenburg:dwd-icon:v1'))
+    await page.evaluate(()=>localStorage.removeItem('berlin-now:area-01:dwd-icon:v1'))
     failure=true
     await choose('auto')
     await page.getByText('날씨 미확인',{exact:true}).waitFor()

@@ -1,7 +1,7 @@
 // A hand-composed illustration of the Tegeler See landing, not a navigational chart.
 // Projected north-up map coordinates for the ground, oblique local coordinates
 // for the boat and street furniture. Heights and object sizes are illustrative.
-import { walk } from './walkers'
+
 
 type Point = [number, number]
 type Paint = string
@@ -131,25 +131,6 @@ export function drawTegel(canvas: HTMLCanvasElement) {
 
   // Rasterize each hull once on the still-empty canvas. Keep reflections
   // separate so their phase follows the water instead of the mast.
-  function sail(x:number, y:number, size:number, accent:string, dir:number, range:number) {
-    const p = (a: number,b: number):Point => [36+a*size*dir,84+b*size]
-    poly(ink,p(-35,-15),p(32,3),p(21,9),p(-28,-4))
-    poly(white,p(-34,-15),p(34,3),p(24,7),p(-28,-6))
-    poly(accent,p(-33,-12),p(27,4),p(23,5),p(-32,-9))
-    line(ink,p(0,0),p(0,-83),2)
-    poly(sun,p(-2,-80),p(-2,-10),p(-32,-19),p(-22,-45))
-    poly(accent,p(-3,-63),p(-3,-53),p(-19,-50),p(-12,-63))
-    poly(china,p(3,-76),p(31,-3),p(3,-9))
-    poly(white,p(3,-76),p(26,-6),p(8,-10))
-    poly(coral,p(0,-83),p(-13,-79),p(0,-77))
-    const sprite=document.createElement('canvas')
-    sprite.width=72
-    sprite.height=96
-    sprite.getContext('2d')!.drawImage(canvas,0,0,72,96,0,0,72,96)
-    g.clearRect(0,0,72,96)
-    return {sprite,x,y,size,dir,range}
-  }
-
   function railing(u: number, v: number, z: number, length: number, height: number,
                    step: number, c: Paint, across = false) {
     const pt=(i:number,h:number) => at(u+(across?0:i),v+(across?i:0),z+h)
@@ -424,12 +405,6 @@ export function drawTegel(canvas: HTMLCanvasElement) {
     }
   }
 
-  const sails=[
-    sail(307,151,.75,'#2754aa',1,34),
-    sail(213,215,.54,'#ffb634',1,29),
-    sail(173,352,.82,'#e85631',-1,39),
-    sail(445,455,.84,'#2754aa',-1,62),
-  ]
   lake()
   promenade()
   // Swans and silvery trails on the open water to either side of the boat.
@@ -445,53 +420,4 @@ export function drawTegel(canvas: HTMLCanvasElement) {
   passengerBoat()
   jetty()
   promenadeDetails()
-
-  // Two short walks share the lakeside lane on opposite sides of the
-  // entrance. The third visitor follows the continuous lane by the trees.
-  function lane(offset:number, start:number, end:number): Point[] {
-    const bends=path.filter(([,y])=>y>start && y<end).map(([,y])=>y)
-    return [start,...bends,end].map(y=>[xAt(path,y)+offset,y])
-  }
-  const north=walk(6,21,5,...lane(-5,76,240))
-  const south=walk(12,21,7,...lane(-5,278,438))
-  const avenue=walk(2,21,14,...lane(5,80,440))
-  // Keep feet on the center planks behind the front rail at v=76.
-  const pier=walk(1,19,12,at(-92,51,16),at(128,51,16))
-  return (ctx:CanvasRenderingContext2D, seconds:number, night:boolean, sky?:string)=>{
-    ctx.save()
-    ctx.imageSmoothingEnabled=false
-    for(const [i,boat] of sails.entries()) {
-      // These short, staggered reaches leave both the ferry and the swans clear.
-      const {size,dir,sprite}=boat
-      const phase=seconds*(.134+.014*i)+i*2.1
-      const drift=boat.range*sin(phase)
-      const x=round(boat.x+drift)
-      const y=round(boat.y+drift*.19*dir+1.3*sin(seconds*1.9+i))
-      const forward=cos(phase)>=0?1:-1
-      for(let j=0;j<57;j++) {
-        const u=(j*31%57-28)*size
-        const wave=seconds*2.4+i+j*.75
-        ctx.fillStyle=j%4?'#b8faf09c':'#26698b94'
-        ctx.fillRect(x+round(u+sin(wave)*3),y+round(u*dir*.24+(j*19%23)*size+cos(wave)),2+j%5,1)
-      }
-      ctx.globalAlpha=Math.abs(cos(phase))*.8
-      ctx.fillStyle='#ddfffb'
-      for(let j=0;j<14;j++) {
-        const d=19+(j*2+seconds*7)%28
-        ctx.fillRect(x-round(d*forward*size),y+round((5-d*.21*dir*forward+sin(j*3)*4)*size),3+j%3,1)
-      }
-      ctx.globalAlpha=1
-      ctx.drawImage(sprite,x-36,y-84)
-      if(night) {
-        ctx.fillStyle='#fff4be'
-        ctx.fillRect(x,y-round(83*size),2,2)
-      }
-    }
-
-    north(ctx,seconds)
-    if(!night && sky!=='rain') south(ctx,seconds)
-    avenue(ctx,seconds)
-    pier(ctx,seconds)
-    ctx.restore()
-  }
 }
