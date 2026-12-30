@@ -99,8 +99,22 @@ function room_shell(plan, level, walking) {
     slab(x, 4, z, length, 8, t + 1.6, '#e1dace', angle);
     slab(x, top + 0.25, z, length, 0.5, t, walking ? '#f4f0e8' : '#655f56', angle);
   }
-  for (const z of [-5, d + 5]) wall(w / 2, z, w + 20, 10, 0);
-  for (const x of [-5, w + 5]) wall(x, d / 2, d, 10, Math.PI / 2);
+  for (const edge of ['top', 'bottom', 'left', 'right']) {
+    const horizontal = edge === 'top' || edge === 'bottom';
+    const side = { top: -5, bottom: d + 5, left: -5, right: w + 5 }[edge];
+    const openings = (plan.entries || []).filter((o) => o.edge === edge).sort((a, b) => a.offset - b.offset);
+    let at = horizontal ? -10 : 0;
+    function segment(end) {
+      const mid = (at + end) / 2;
+      if (horizontal) wall(mid, side, end - at, 10, 0);
+      else wall(side, mid, end - at, 10, Math.PI / 2);
+    }
+    for (const entry of openings) {
+      segment(entry.offset);
+      at = entry.offset + entry.width;
+    }
+    segment(horizontal ? w + 10 : d);
+  }
   for (const win of plan.windows) {
     const horizontal = ['top', 'bottom'].includes(win.edge);
     const x = horizontal ? win.offset + win.width / 2 : win.edge === 'right' ? w : 0;
@@ -408,7 +422,15 @@ export function create_view(canvas, api) {
     const needs_fit = changed || next_size !== size;
     size = next_size;
     const level = walking() ? 'full' : walls;
-    const shell_id = JSON.stringify([size, level, walking(), api.walkPlan().walls, plan.windows, plan.floor]);
+    const shell_id = JSON.stringify([
+      size,
+      level,
+      walking(),
+      api.walkPlan().walls,
+      plan.windows,
+      plan.entries,
+      plan.floor,
+    ]);
     if (shell_id !== signature) {
       signature = shell_id;
       discard(shell);

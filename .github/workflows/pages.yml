@@ -1,0 +1,40 @@
+name: Publish Automate Berlin
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - projects/apartment-layout-planner/index.html
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Collect public pages
+        run: |
+          mkdir -p _site/projects/apartment-layout-planner
+          cp index.html _site/
+          cp projects/apartment-layout-planner/index.html _site/projects/apartment-layout-planner/
+      - uses: actions/upload-pages-artifact@v5.0.1
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v5.0.1

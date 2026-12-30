@@ -4,6 +4,12 @@ A civic-tech monorepo for everyday life in Berlin.
 
 What changed in your neighborhood, where did that information come from, and what can you do next? Each project starts with a question a resident actually needs to answer.
 
+## Live tools
+
+[Automate Berlin](https://dkim949.github.io/automate-berlin/) · [Apartment Layout Planner](https://dkim949.github.io/automate-berlin/projects/apartment-layout-planner/) · [Check fit](https://dkim949.github.io/automate-berlin/projects/apartment-layout-planner/#fit) · [Sample plans](https://dkim949.github.io/automate-berlin/projects/apartment-layout-planner/#examples)
+
+GitHub Pages publishes only the homepage and the standalone planner. After changing planner source, run `npm run check` inside [the project](projects/apartment-layout-planner/) and commit its rebuilt HTML. Changes to either HTML file or the Pages workflow on main trigger deployment.
+
 ## Projects
 
 - [Berlin Crime Map](projects/crime-map/) — explore the former standalone map locally with synthetic records. Follow the [official publications](https://www.berlin.de/polizei/polizeimeldungen/) for actual reports. Counts on this map do not measure personal safety.

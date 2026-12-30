@@ -55,13 +55,17 @@ function create_plan(svg, api) {
           : ''
       }</g>`;
   }
+  function scaleFor(w, h) {
+    const reserve = h < 315 ? Math.min(115, h * 0.46) : 189;
+    return zoom * Math.max(0.015, Math.min((w - 92) / s.plan.w, (h - reserve) / s.plan.d));
+  }
   function sync() {
     if (s.mode !== 'flat' || !svg.clientWidth) return;
     const { w, d, items, floor } = s.plan;
     const { doors, solid: walls, physical } = structure(s.plan);
     const sw = svg.clientWidth,
       sh = svg.clientHeight;
-    scale = zoom * Math.max(0.015, Math.min((sw - 92) / w, (sh - 189) / d));
+    scale = scaleFor(sw, sh);
     ox = sw / 2 - (w / 2 - px) * scale;
     oy = (sh - 8) / 2 - (d / 2 - py) * scale;
     const unit = 1 / scale,
@@ -147,7 +151,7 @@ function create_plan(svg, api) {
     zoom = limit(zoom * factor, 0.45, 10);
     if (pt) {
       const r = svg.getBoundingClientRect();
-      const next = zoom * Math.max(0.015, Math.min((r.width - 92) / s.plan.w, (r.height - 189) / s.plan.d));
+      const next = scaleFor(r.width, r.height);
       px += (pt[0] - s.plan.w / 2 + px) * (old / next - 1);
       py += (pt[1] - s.plan.d / 2 + py) * (old / next - 1);
     }
@@ -175,7 +179,74 @@ function create_plan(svg, api) {
     api.segment(s.tool, from, pt);
     sync();
   }
+  // Defer touch taps until release. A second finger can take over a drag or
+  // a half-drawn tool without placing a point or committing a furniture edit.
+  const fingers = new Map();
+  let pinch = null,
+    pending = null;
+  function pair() {
+    const [a, b] = [...fingers.values()];
+    return {
+      clientX: (a.clientX + b.clientX) / 2,
+      clientY: (a.clientY + b.clientY) / 2,
+      length: Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)),
+    };
+  }
+  function touchStart(e) {
+    fingers.set(e.pointerId, e);
+    svg.setPointerCapture(e.pointerId);
+    if (fingers.size > 1 || pinch) {
+      pending = null;
+      if (drag?.started) api.finish_edit(true);
+      drag = null;
+      if (fingers.size === 2) {
+        const middle = pair();
+        pinch = { zoom, origin: pos(middle), length: middle.length };
+      }
+      return true;
+    }
+    if (s.tool !== 'select' && s.tool !== 'pan') {
+      pending = e.pointerId;
+      return true;
+    }
+    return false;
+  }
+  function touchMove(e) {
+    if (!fingers.has(e.pointerId)) return false;
+    fingers.set(e.pointerId, e);
+    if (!pinch) return false;
+    if (fingers.size !== 2) return true;
+    const middle = pair();
+    const rect = svg.getBoundingClientRect();
+    zoom = limit((pinch.zoom * middle.length) / pinch.length, 0.45, 10);
+    const next = scaleFor(rect.width, rect.height);
+    px = s.plan.w / 2 - pinch.origin[0] + (middle.clientX - rect.left - rect.width / 2) / next;
+    py = s.plan.d / 2 - pinch.origin[1] + (middle.clientY - rect.top - (rect.height - 8) / 2) / next;
+    sync();
+    return true;
+  }
+  function release(e, cancel) {
+    if (fingers.delete(e.pointerId)) {
+      if (pinch) {
+        if (!fingers.size) pinch = null;
+        return;
+      }
+      if (pending === e.pointerId) {
+        pending = null;
+        if (!cancel) {
+          if (s.tool === 'walk') api.walk_at(...pos(e));
+          else commit_line(e);
+        }
+        return;
+      }
+    }
+    if (drag?.ptr === e.pointerId) finish(cancel);
+  }
   svg.onpointerdown = (e) => {
+    if (e.pointerType === 'touch') {
+      e.preventDefault();
+      if (touchStart(e)) return;
+    }
     if (drag || e.button === 2) return;
     e.preventDefault();
     if (s.tool === 'walk' && e.button === 0) {
@@ -197,6 +268,7 @@ function create_plan(svg, api) {
     svg.setPointerCapture(e.pointerId);
   };
   svg.onpointermove = (e) => {
+    if (e.pointerType === 'touch' && touchMove(e)) return;
     if (!drag) {
       if (anchor) {
         end = snapped(e);
@@ -210,7 +282,7 @@ function create_plan(svg, api) {
     const o = drag.obj;
     if (o) {
       if (!drag.started) {
-        if (Math.hypot(dx, dy) * scale < 2) return;
+        if (Math.hypot(dx, dy) * scale < (e.pointerType === 'touch' ? 6 : 2)) return;
         drag.started = true;
         api.start_edit();
       }
@@ -238,8 +310,8 @@ function create_plan(svg, api) {
     if (obj && started) api.finish_edit(cancel);
     sync();
   }
-  svg.onpointerup = () => finish(false);
-  svg.onpointercancel = svg.onlostpointercapture = () => finish(true);
+  svg.onpointerup = (e) => release(e, false);
+  svg.onpointercancel = svg.onlostpointercapture = (e) => release(e, true);
   svg.onwheel = (e) => {
     e.preventDefault();
     if (!drag) zoom_by(Math.exp(limit(-e.deltaY * 0.002, -0.5, 0.5)), e);
@@ -259,6 +331,8 @@ function create_plan(svg, api) {
     zoom: zoom_by,
     clear,
     cancel() {
+      fingers.clear();
+      pending = pinch = null;
       clear();
       finish(true);
       sync();

@@ -1,5 +1,5 @@
 import { epsilon } from './engine/geometry.js';
-import { validDoor } from './engine/structure.js';
+import { validDoor, validEntry } from './engine/structure.js';
 import { catalog } from './furniture.js';
 
 const definitions = new Map(catalog.map((o) => [o.type, o]));
@@ -105,6 +105,7 @@ export function fits(w, d, plan) {
   return (
     plan.walls.every((b) => within([b.x1, b.y1]) && within([b.x2, b.y2])) &&
     plan.windows.every((b) => b.offset + b.width <= (['top', 'bottom'].includes(b.edge) ? w : d) + epsilon) &&
+    (plan.entries || []).every((entry) => validEntry({ ...plan, w, d }, entry)) &&
     (!plan.route || (within(plan.route.start) && within(plan.route.end)))
   );
 }
@@ -173,6 +174,12 @@ function read_plan(input, legacy) {
           number_in(sill, 0, 650)
       );
       p.windows.push({ id: identifier(win), edge, offset, width, sill });
+    }
+    if (input.entries !== undefined) {
+      p.entries = list(input.entries, 24).map((o) => {
+        const { edge, offset, width, hinge } = o;
+        return { id: identifier(o), edge, offset, width, hinge };
+      });
     }
     if (input.route != null) {
       const { start, end, width } = input.route;

@@ -1,7 +1,11 @@
+import { editEntry, edges } from './entry.js';
+import { atGap, travel } from './engine/gaps.js';
+import { study } from './study.js';
+import { withPiece } from './engine/fit.js';
 import { showGallery, trial } from './gallery.js';
 import { message } from './analysis.js';
 import { evaluate } from './engine/evaluate.js';
-import { length, structure, validDoor, walkingPlan } from './engine/structure.js';
+import { length, structure, validDoor, validEntry, walkingPlan } from './engine/structure.js';
 import { exportPlan } from './export.js';
 import { panels } from './panels.js';
 import { catalog, art } from './furniture.js';
@@ -67,6 +71,14 @@ const template = (type) => catalog.find((o) => o.type === type);
 const item_name = (o) => o.name || template(o.type)[lang];
 const current = () => s.plan.items.find((o) => o.id === s.selected);
 const partition = () => s.plan.walls.find((o) => o.id === s.selected);
+const entryMark = () => s.plan.entries?.find((o) => o.id === s.selected);
+const entryTitle = () => t('출입문', 'Room door', 'Zimmertür');
+const entryOverlap = () =>
+  t(
+    '출입문과 창문은 겹칠 수 없습니다.',
+    'Doors and windows must not overlap.',
+    'Tür und Fenster dürfen sich nicht überschneiden.'
+  );
 const windowMark = () => s.plan.windows.find((w) => w.id === s.selected);
 let report, physical, walkPlan;
 
@@ -196,7 +208,7 @@ function history(back) {
   if (!from.length) return;
   to.push(snapshot());
   Object.assign(s, from.pop());
-  if (!current() && !partition() && !windowMark()) s.selected = null;
+  if (!current() && !partition() && !windowMark() && !entryMark()) s.selected = null;
   store_plan();
   flat.clear();
   render();
@@ -205,9 +217,60 @@ function select(id) {
   s.selected = id;
   right = 'info';
   sidebars();
+  mobileTools();
   $('inspector').scrollTop = 0;
   if (s.mode === 'flat') flat.sync();
   else view?.sync();
+}
+const gapNames = () => ({
+  left: t('왼쪽', 'Left', 'Links'),
+  right: t('오른쪽', 'Right', 'Rechts'),
+  top: t('위', 'Top', 'Oben'),
+  bottom: t('아래', 'Bottom', 'Unten'),
+});
+const arrows = { left: '←', right: '→', top: '↑', bottom: '↓' };
+const travelHeading = () => t('이동 여유', 'Sliding room', 'Spielraum');
+function gapMeter(o, gaps) {
+  if (!gaps) return '';
+  const cells = Object.entries(gapNames())
+    .map(
+      ([key, label]) =>
+        `<button type="button" data-action="gap" data-key="${key}" ${o.locked ? 'disabled' : ''} title="${label}" aria-label="${label} · ${tenth(gaps[key])} cm"><span>${arrows[key]}</span>${tenth(gaps[key])}</button>`
+    )
+    .join('');
+  return `<div class="gap-head"><b>${travelHeading()} · cm</b>${o.locked ? '' : `<span>${t('눌러서 조정', 'Tap to set', 'Antippen')}</span>`}</div><div class="gap-values">${cells}</div>`;
+}
+function changeGap(o, edge) {
+  const gap = travel(physical, o);
+  if (!gap || o.locked || !Object.hasOwn(gap, edge)) return;
+  const span = ['left', 'right'].includes(edge) ? gap.left + gap.right : gap.top + gap.bottom;
+  const max = Math.floor((span + 1e-7) * 10) / 10;
+  popup(
+    travelHeading() + ' · ' + gapNames()[edge],
+    field(
+      'gap',
+      t('원하는 간격', 'Desired gap', 'Gewünschter Abstand') + ' (cm)',
+      Math.min(max, tenth(gap[edge])),
+      0,
+      max
+    ) +
+      note(
+        t(
+          '같은 방향으로 밀었을 때 벽이나 가구에 닿기까지의 거리입니다. 문 열림과 통행은 옮긴 뒤 다시 검사합니다.',
+          'Distance you can slide the piece before touching a wall or item. Door swings and paths are rechecked after moving.',
+          'Abstand beim Verschieben bis zur Wand oder zum nächsten Möbel. Türen und Wege werden nach der Änderung geprüft.'
+        ) +
+          ' · 0–' +
+          max +
+          ' cm'
+      ),
+    t('간격 맞추기', 'Set gap', 'Abstand setzen'),
+    (data) => {
+      const delta = atGap(physical, o, edge, Number(data.get('gap')));
+      if (!delta) return false;
+      edit(() => Object.assign(o, delta));
+    }
+  );
 }
 function apply_drag(id, delta) {
   const obj = s.plan.items.find((o) => o.id === id);
@@ -217,6 +280,14 @@ function apply_drag(id, delta) {
       const field = $('inspector').querySelector(`input[name=${name}]`);
       if (field) field.value = tenth(n);
     }
+    const gap = travel(physical, obj);
+    if ($('travel')) $('travel').innerHTML = gapMeter(obj, gap);
+    if (innerWidth <= 940)
+      $('summary').textContent = gap
+        ? Object.keys(arrows)
+            .map((k) => arrows[k] + ' ' + tenth(gap[k]))
+            .join('  ·  ') + ' cm'
+        : t('위치 확인', 'Check position', 'Position prüfen');
     $('position').textContent = `X ${tenth(obj.x)} · Y ${tenth(obj.y)} · ${obj.a}°`;
   }
 }
@@ -240,14 +311,7 @@ function place(type, point, source) {
   if (point) [o.x, o.y] = point;
   else {
     const found = find_spot(physical, o, o.x, o.y);
-    if (!found)
-      return toast(
-        t(
-          '빈자리가 부족합니다. 도면에 직접 끌어 놓으세요.',
-          'No free space. Drag onto the plan to place manually.',
-          'Kein freier Platz. Direkt auf den Plan ziehen.'
-        )
-      );
+    if (!found) return openStudy(null, o);
     Object.assign(o, found);
   }
   edit(() => {
@@ -260,12 +324,80 @@ function place(type, point, source) {
   drawer();
   $('inspector').scrollTop = 0;
 }
+function openStudy(current, seed) {
+  if (current?.locked || current?.hidden) return;
+  drawer();
+  study($('study'), {
+    t,
+    h,
+    icon,
+    lang,
+    plan: s.plan,
+    versions: s.versions,
+    fresh: introduction && !s.underlay && !s.photos.length,
+    trial: !!sample,
+    current,
+    seed,
+    hasImages: !!s.underlay || s.photos.length > 0,
+    apply(item, room) {
+      if (s.mode !== 'flat') set_mode('flat');
+      edit(() => {
+        if (room) {
+          s.underlay = null;
+          s.photos = [];
+          s.plan = room;
+          photo_index = 0;
+        }
+        s.plan = withPiece(s.plan, item);
+        left = 'catalog';
+        group = 'all';
+        $('query').value = '';
+        s.selected = item.id;
+        right = 'info';
+        s.tool = 'select';
+      });
+      flat.fit();
+      $('inspector').scrollTop = 0;
+      toast(
+        t(
+          '배치했습니다. 드래그해서 조정하세요.',
+          'Placed. Drag to fine-tune.',
+          'Platziert. Zum Anpassen ziehen.'
+        )
+      );
+    },
+  });
+}
+const fitLabel = () => t('가구 맞춰보기', 'Check fit', 'Passt es?');
+const findLabel = () => t('다른 자리 찾기', 'Find another spot', 'Anderen Platz finden');
+const checkLabel = () => t('점검', 'Check', 'Prüfen');
+function mobileTools() {
+  const o = current();
+  const total = report.violations.length + report.warnings.length;
+  const label = t('가구', 'Furniture', 'Möbel');
+  $('mobile').innerHTML =
+    btn('check-fit', fitLabel(), 'fit', o ? '' : 'solid') +
+    btn('left', label, 'plus') +
+    btn('mobile-edit', t('편집', 'Edit', 'Details'), 'edit', o ? 'active' : '') +
+    btn('mobile-check', checkLabel() + (total ? ' ' + total : ''), 'route', total ? 'has-problem' : '');
+  $('selection').innerHTML =
+    o && s.mode === 'flat' && s.tool === 'select'
+      ? `<button type="button" data-action="mobile-edit"><b>${h(item_name(o))}</b><small>${tenth(o.w)} × ${tenth(o.d)} cm</small></button>` +
+        (o.locked
+          ? mini('lock', t('잠금 해제', 'Unlock', 'Entsperren'), 'lock', o.id)
+          : mini('rotate', '+90°', 'turn') +
+            btn('solve', t('자리 찾기', 'Find spot', 'Platz finden'), 'fit', 'active')) +
+        mini('deselect', close_label(), 'close')
+      : '';
+  $('selection').hidden = !$('selection').innerHTML;
+}
 function toolbar() {
   $('modes').innerHTML =
     tab('mode', 'flat', t('평면도', 'Plan', 'Grundriss'), s.mode, 'flat') +
     tab('mode', 'orbit', t('3D 조감도', '3D view', '3D-Ansicht'), s.mode, 'orbit') +
     tab('mode', 'walk', t('1인칭', 'Walk', 'Rundgang'), s.mode, 'walk');
   $('actions').innerHTML =
+    btn('check-fit', fitLabel(), 'fit', 'solid') +
     btn('gallery', galleryTitle(), 'grid') +
     btn('new', t('새 공간', 'New room', 'Neuer Raum'), 'plus') +
     mini('undo', t('실행 취소', 'Undo', 'Zurück'), 'undo') +
@@ -274,12 +406,10 @@ function toolbar() {
   document.querySelector('[data-action=redo]').disabled = !redo.length;
   $('commands').innerHTML =
     btn('files', t('파일', 'File', 'Datei'), 'file', 'out') +
-    btn('save', t('배치 저장', 'Save layout', 'Speichern'), 'save', 'solid');
+    btn('save', t('배치 저장', 'Save layout', 'Speichern'), 'save', 'active');
   $('lang').value = lang;
   document.documentElement.lang = lang;
-  $('mobile').innerHTML =
-    btn('left', t('가구', 'Library', 'Möbel'), 'plus', 'solid') +
-    btn('right', t('속성', 'Edit', 'Bearbeiten'), 'edit', 'out');
+  mobileTools();
   const tool = (name, title) => tab('tool', name, title, s.tool, name);
   const orbit = s.mode === 'orbit';
   if (s.mode === 'flat') {
@@ -287,6 +417,7 @@ function toolbar() {
       tool('select', t('선택', 'Select', 'Auswahl')) +
       tool('pan', t('이동', 'Pan', 'Schieben')) +
       tool('wall', t('벽', 'Wall', 'Wand')) +
+      btn('entry', t('문', 'Door', 'Tür'), 'door', 'entry-control') +
       tool('window', t('창문', 'Window', 'Fenster')) +
       tool('route', t('통행', 'Route', 'Weg')) +
       tool('measure', t('측정', 'Measure', 'Messen')) +
@@ -359,6 +490,17 @@ function toolbar() {
           )) +
       t(' · Shift 드래그로 가구 회전', ' · Shift-drag to rotate items', ' · Umschalt + Ziehen für Möbel');
   }
+  if (
+    s.mode === 'flat' &&
+    ['pan', 'select'].includes(s.tool) &&
+    (navigator.maxTouchPoints || innerWidth <= 940)
+  ) {
+    $('hint').textContent = t(
+      '가구 드래그 · 두 손가락 확대',
+      'Drag to move · Pinch to zoom',
+      'Ziehen · Mit zwei Fingern zoomen'
+    );
+  }
   $('zoom').innerHTML =
     (s.mode === 'flat'
       ? ''
@@ -369,6 +511,7 @@ function toolbar() {
     mini('in', t('확대 / 앞으로', 'Zoom in or advance', 'Vorwärts'), 'plus') +
     mini('fit', t('시점 초기화', 'Reset view', 'Ansicht zurücksetzen'), 'fit');
   $('summary').textContent =
+    (introduction ? t('예제', 'Example', 'Beispiel') + ' · ' : '') +
     `${s.plan.w} × ${s.plan.d} cm  ·  ${tenth((s.plan.w * s.plan.d) / 10000)} m²  ·  ${s.plan.items.length} ${t('개', 'items', 'Möbel')}`;
   $('offline').textContent = sample
     ? temporary()
@@ -493,16 +636,17 @@ function inspector() {
           heading(t('내 가구가 들어갈까요?', 'Will my furniture fit?', 'Passen meine Möbel?')) +
             note(
               t(
-                '지금은 가상 예제입니다. 가구를 움직여 보거나 새 공간에서 치수나 평면도를 입력하세요.',
-                'Try moving a piece in this sample, or start with your dimensions or floor plan.',
-                'Im Beispiel Möbel verschieben oder mit eigenen Maßen oder Grundriss beginnen.'
+                '지금은 예제입니다. 도면 없이도 방과 가구 치수만으로 시작할 수 있어요.',
+                'This is an example. Check one piece with just a tape measure. No floor plan needed.',
+                'Das ist ein Beispiel. Zum Start reichen die Maße von Zimmer und Möbelstück.'
               )
             ) +
+            btn('check-fit', fitLabel(), 'fit', 'solid') +
             btn(
               'gallery',
               t('1~4룸 예제 둘러보기', 'Browse 1–4 room plans', '1–4 Zimmer entdecken'),
               'grid',
-              'solid'
+              'out'
             ) +
             btn('new', t('내 공간 만들기', 'Start my plan', 'Eigenen Plan erstellen'), 'plus', 'out')
         )
@@ -535,7 +679,10 @@ function inspector() {
     target.innerHTML =
       `<div class="block listing"><h3>${t('가구', 'Furniture', 'Möbel')} · ${p.items.length}</h3>${layers}</div>` +
       block(
-        `${p.windows.map((w, i) => btn('select', panel.windowName() + ' ' + (i + 1), 'window', 'out', w.id)).join('')}<h3>${wall_label()} · ${p.walls.length}</h3>` +
+        (p.entries || [])
+          .map((w, i) => btn('select', entryTitle() + ' ' + (i + 1), 'door', 'out', w.id))
+          .join('') +
+          `${p.windows.map((w, i) => btn('select', panel.windowName() + ' ' + (i + 1), 'window', 'out', w.id)).join('')}<h3>${wall_label()} · ${p.walls.length}</h3>` +
           p.walls
             .map((v, i) =>
               btn(
@@ -576,9 +723,12 @@ function inspector() {
     target.innerHTML =
       block(
         row(heading(t('선택한 가구', 'Selected item', 'Auswahl')) + clear) +
-          `<div class="thumb">${preview(o)}</div>` +
+          `<div class="piece-title"><div class="thumb">${preview(o)}</div>${text_field('name', name_label(), item_name(o))}</div>` +
+          `<div id="travel">${gapMeter(o, travel(physical, o))}</div>` +
           attention +
-          text_field('name', name_label(), item_name(o)) +
+          (!o.locked && !o.hidden
+            ? btn('solve', findLabel(), 'fit', issues.length ? 'solid' : 'active')
+            : '') +
           row(
             btn(
               'lock',
@@ -626,6 +776,24 @@ function inspector() {
               )
           ));
     if (o.locked) target.querySelector('[name=name]').disabled = true;
+  } else if (entryMark()) {
+    const entry = entryMark();
+    target.innerHTML = block(
+      row(heading(entryTitle()) + clear) +
+        attention +
+        note(
+          edges(t)[entry.edge] +
+            ' · ' +
+            entry.width +
+            ' cm · ' +
+            t('시작점부터', 'Offset', 'Abstand') +
+            ' ' +
+            entry.offset +
+            ' cm'
+        ) +
+        btn('edit-entry', t('출입문 편집', 'Edit door', 'Tür bearbeiten'), 'edit', 'solid') +
+        btn('delete', del_label(), 'trash', 'danger out')
+    );
   } else if (windowMark()) {
     target.innerHTML = attention + panel.windowPanel(windowMark(), p, clear);
   } else if (wall) {
@@ -749,8 +917,10 @@ function segment(tool, [x1, y1], [x2, y2]) {
           'Mindestens 10 cm, maximal 80 Fenster.'
         )
       );
+    const win = { id: id(), edge, offset, width, sill: 90 };
+    if (p.entries?.some((o) => !validEntry({ ...p, windows: [...p.windows, win] }, o)))
+      return toast(entryOverlap());
     edit(() => {
-      const win = { id: id(), edge, offset, width, sill: 90 };
       p.windows.push(win);
       s.selected = win.id;
       right = 'info';
@@ -936,6 +1106,46 @@ function action(a, k) {
   const target = p.items.find((item) => item.id === k) || o;
   const active = s.mode === 'flat' ? flat : view;
   switch (a) {
+    case 'gap':
+      if (o) changeGap(o, k);
+      break;
+    case 'entry':
+    case 'edit-entry':
+      if (a === 'entry' && p.entries?.length >= 24)
+        return toast(t('출입문은 최대 24개입니다.', 'Limit of 24 room doors.', 'Maximal 24 Zimmertüren.'));
+      editEntry($('dialog'), p, a === 'edit-entry' ? entryMark() : null, {
+        t,
+        popup,
+        field,
+        list,
+        fields,
+        note,
+        apply(entries, id) {
+          flat.clear();
+          edit(() => {
+            p.entries = entries;
+            s.selected = id;
+            s.tool = 'select';
+            right = 'info';
+          });
+          drawer();
+          $('inspector').scrollTop = 0;
+        },
+      });
+      break;
+    case 'check-fit':
+      openStudy();
+      break;
+    case 'solve':
+      if (o) openStudy(o);
+      break;
+    case 'mobile-edit':
+    case 'mobile-check':
+      right = a === 'mobile-edit' ? 'info' : 'check';
+      sidebars();
+      $('inspector').scrollTop = 0;
+      drawer('right');
+      break;
     case 'add-door':
       if (wall && !wall.door && length(wall) >= 20)
         edit(() => {
@@ -1098,9 +1308,10 @@ function action(a, k) {
       if (o && !o.locked) place(o.type, null, o);
       break;
     case 'delete':
-      if ((!o && !wall && !windowMark()) || o?.locked) return;
+      if ((!o && !wall && !windowMark() && !entryMark()) || o?.locked) return;
       edit(() => {
         p.items = p.items.filter((v) => v !== o);
+        if (p.entries) p.entries = p.entries.filter((v) => v.id !== s.selected);
         p.windows = p.windows.filter((v) => v.id !== s.selected);
         p.walls = p.walls.filter((v) => v !== wall);
         s.selected = null;
@@ -1195,10 +1406,15 @@ function set_property(e) {
   if (windowMark()) {
     const win = windowMark();
     const span = ['top', 'bottom'].includes(win.edge) ? p.w : p.d;
-    edit(() => {
-      win[name] = value;
-      win.offset = Math.min(win.offset, tenth(span - win.width));
-    });
+    const next = { ...win, [name]: value };
+    next.offset = Math.min(next.offset, tenth(span - next.width));
+    const windows = p.windows.map((w) => (w === win ? next : w));
+    if (p.entries?.some((o) => !validEntry({ ...p, windows }, o))) {
+      toast(entryOverlap());
+      inspector();
+      return;
+    }
+    edit(() => Object.assign(win, next));
     return;
   }
   if (o?.locked || !Object.hasOwn(target, name)) return;
@@ -1220,9 +1436,9 @@ function set_property(e) {
     if (!fits(name === 'w' ? value : p.w, name === 'd' ? value : p.d, p)) {
       toast(
         t(
-          '벽, 창문, 경로를 먼저 안으로 옮기세요.',
-          'Move walls, windows and route inside first.',
-          'Zuerst Wände, Fenster und Weg verschieben.'
+          '벽, 문, 창문, 경로를 먼저 안으로 옮기세요.',
+          'Move walls, doors, windows and route inside first.',
+          'Zuerst Wände, Türen, Fenster und Weg verschieben.'
         )
       );
       inspector();
@@ -1363,3 +1579,4 @@ window.addEventListener('keydown', (e) => {
 });
 render();
 if (location.hash === '#examples') showGallery($('gallery'), t);
+if (location.hash === '#fit') openStudy();

@@ -6,7 +6,7 @@ const points = (poly) => poly.map((p) => p.join(',')).join(' ');
 const green = '#086652',
   red = '#b43820',
   orange = '#af5715';
-export function overlay(plan, doors, { violations, warnings, passage }) {
+export function overlay(plan, doors, { violations, warnings, passage }, id = 'analysis') {
   const has = (issues, id) => issues.some((i) => i.id === id);
   const marker = (p, label, color) => `<g transform="translate(${p})">
     <circle r="13" fill="${color}" stroke="#fff" stroke-width="2"/>
@@ -27,7 +27,7 @@ export function overlay(plan, doors, { violations, warnings, passage }) {
     html +=
       zone(d.swing, color) +
       `<g data-id="${d.id}" pointer-events="all">
-        <polygon points="${points(d.threshold)}" fill="${color}" fill-opacity=".18"/>
+        <polygon points="${points(d.threshold)}" fill="${d.perimeter ? '#fff9e9' : color}" fill-opacity="${d.perimeter ? 1 : 0.18}"/>
         <polygon points="${points(wall_polygon(d.leaf))}" fill="${color}" stroke="${color}" stroke-width="2"/>
         <circle cx="${d.pivot[0]}" cy="${d.pivot[1]}" r="6" fill="${color}"/>
       </g>`;
@@ -48,7 +48,7 @@ export function overlay(plan, doors, { violations, warnings, passage }) {
     html += `<polyline points="${line}" fill="none" stroke="${color}" stroke-width="3" stroke-dasharray="7 5"/>`;
     html += marker(start, 'A', color) + marker(end, 'B', color);
   }
-  return `<g id="analysis" pointer-events="none">${html}</g>`;
+  return `<g ${id ? 'id="analysis"' : ''} pointer-events="none">${html}</g>`;
 }
 
 export function message({ code, cm }, t) {

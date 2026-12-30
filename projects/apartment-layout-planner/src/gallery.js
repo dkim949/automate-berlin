@@ -1,6 +1,6 @@
 import { examples } from './examples.js';
 import { berlin, sketch } from './wbs70.js';
-import { evaluate } from './engine/evaluate.js';
+import { evaluate, front } from './engine/evaluate.js';
 import { structure } from './engine/structure.js';
 import { wall_polygon, footprint } from './engine/geometry.js';
 import { message, overlay } from './analysis.js';
@@ -25,21 +25,40 @@ export function makePlan(entry, empty, width) {
   return plan;
 }
 
-function drawing(plan, report) {
+export function drawing(plan, report, focus, previous) {
   const { w, d, items } = plan;
   const { solid, doors } = structure(plan);
   const pts = (p) => p.map((v) => v.join(',')).join(' ');
   const walls = solid.map((wall) => `<polygon points="${pts(wall_polygon(wall))}"/>`).join('');
   const furniture = [...items]
+    .filter((o) => !o.hidden)
     .sort((a, b) => (b.type === 'rug') - (a.type === 'rug'))
     .map(
       (o) =>
-        `<g transform="translate(${o.x} ${o.y}) rotate(${o.a}) scale(${o.flip ? -1 : 1} 1) translate(${-o.w / 2} ${-o.d / 2})">${art(o)}</g>`
+        `<g ${focus && o.id !== focus.id ? 'opacity=".58"' : ''} transform="translate(${o.x} ${o.y}) rotate(${o.a}) scale(${o.flip ? -1 : 1} 1) translate(${-o.w / 2} ${-o.d / 2})">${art(o)}</g>`
     )
     .join('');
-  return `<svg aria-hidden="true" viewBox="-16 -16 ${w + 32} ${d + 32}">
-    <rect width="${w}" height="${d}" fill="#f3e7d6" stroke="#324744" stroke-width="14"/>
-    <g fill="#324744">${walls}</g>${furniture}${overlay(plan, doors, report)}</svg>`;
+  const outline = (o, color, dash = '') =>
+    !o
+      ? ''
+      : footprint(o)
+          .map(
+            (poly) =>
+              `<polygon points="${pts(poly)}" stroke="${color}" fill="${color}" fill-opacity=".09" vector-effect="non-scaling-stroke" stroke-width="2.5" stroke-dasharray="${dash || 'none'}"/>`
+          )
+          .join('');
+  const extent = focus ? footprint(focus).flat() : [];
+  if (focus?.clearance) extent.push(...front(focus));
+  const xs = extent.map((p) => p[0]),
+    ys = extent.map((p) => p[1]);
+  const l = Math.min(0, ...xs),
+    top = Math.min(0, ...ys);
+  const width = Math.max(w, ...xs) - l,
+    depth = Math.max(d, ...ys) - top;
+  const color = focus && report.violations.some((i) => i.id === focus.id) ? '#b33723' : '#056751';
+  return `<svg aria-hidden="true" viewBox="${l - 16} ${top - 16} ${width + 32} ${depth + 32}">
+    <rect width="${w}" height="${d}" fill="#f3e7d6" stroke="#324744" stroke-width="${focus ? Math.max(3, Math.min(w, d) * 0.017) : 14}"/>
+    <g fill="#324744">${walls}</g>${furniture}${overlay(plan, doors, report, '')}${outline(previous, '#8b4a1f', '5 4')}${outline(focus, color)}</svg>`;
 }
 
 function thumb(p) {

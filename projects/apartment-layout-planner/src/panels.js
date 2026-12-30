@@ -30,6 +30,7 @@ export function panels({ t, field, btn, block, heading, note, row, item_name }) 
     const name = (key) => {
       const o = plan.items.find((o) => o.id === key);
       if (o) return item_name(o);
+      if (plan.entries?.some((o) => o.id === key)) return t('출입문', 'Room door', 'Zimmertür');
       const wall = plan.walls.find((w) => w.id === key);
       return wall ? (wall.door ? doorName() : t('벽', 'Wall', 'Wand')) : windowName();
     };
@@ -41,7 +42,7 @@ export function panels({ t, field, btn, block, heading, note, row, item_name }) 
         name(i.id) + ' · ' + label + (i.blocker ? ' / ' + name(i.blocker) : ''),
         '',
         'issue',
-        i.id
+        i.blocker && plan.items.some((o) => o.id === i.blocker && !o.locked) ? i.blocker : i.id
       );
     };
     return (

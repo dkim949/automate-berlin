@@ -161,13 +161,13 @@ export function blocked(plan, x, y, radius) {
   return false;
 }
 
-function bounds(p) {
+export function bounds(p) {
   const xs = p.map((v) => v[0]),
     ys = p.map((v) => v[1]);
   return { x1: Math.min(...xs), x2: Math.max(...xs), y1: Math.min(...ys), y2: Math.max(...ys) };
 }
 
-function prepare(plan, o) {
+export function placementProbe(plan, o) {
   const shape = footprint({ ...o, x: 0, y: 0 });
   const rect = bounds(shape.flat());
   const obstacles = [];
@@ -219,7 +219,7 @@ function prepare(plan, o) {
 
 /** @param {Plan} plan @param {Item} o @returns {'edge'|'wall'|'item'|''} First reason for a conflict. */
 export function conflict(plan, o) {
-  const probe = prepare(plan, o);
+  const probe = placementProbe(plan, o);
   if (
     o.x < probe.x1 - epsilon ||
     o.x > probe.x2 + epsilon ||
@@ -237,7 +237,7 @@ export function conflict(plan, o) {
  * @returns {{x:number,y:number}|null} Collision-free position or null.
  */
 export function find_spot(plan, o, x, y) {
-  const probe = prepare(plan, o);
+  const probe = placementProbe(plan, o);
   if (probe.x1 > probe.x2 + epsilon || probe.y1 > probe.y2 + epsilon) return null;
   const cx = Math.max(probe.x1, Math.min(x, probe.x2));
   const cy = Math.max(probe.y1, Math.min(y, probe.y2));

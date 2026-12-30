@@ -54,11 +54,49 @@ export function opening(wall) {
   return { id, pivot, parts, swing, leaf, closed, threshold };
 }
 
+// Place a virtual 10 cm perimeter wall outside the room so its inner face
+// is exactly at 0, w or d. Offsets always run from the left or top.
+export function entryWall(plan, entry) {
+  const { edge, width, offset, hinge, id } = entry;
+  const horizontal = edge === 'top' || edge === 'bottom';
+  const x1 = horizontal ? 0 : edge === 'left' ? -5 : plan.w + 5;
+  const y1 = horizontal ? (edge === 'top' ? -5 : plan.d + 5) : 0;
+  return {
+    id,
+    x1,
+    y1,
+    x2: horizontal ? plan.w : x1,
+    y2: horizontal ? y1 : plan.d,
+    thickness: 10,
+    door: { width, offset, hinge, side: edge === 'top' || edge === 'right' ? 1 : -1 },
+  };
+}
+
+export function validEntry(plan, entry) {
+  if (
+    !entry ||
+    !['left', 'right', 'bottom', 'top'].includes(entry.edge) ||
+    !validDoor(entryWall(plan, entry))
+  )
+    return false;
+  return [...(plan.entries || []), ...plan.windows].every(
+    (other) =>
+      other.id === entry.id ||
+      other.edge !== entry.edge ||
+      entry.offset + entry.width <= other.offset + epsilon ||
+      other.offset + other.width <= entry.offset + epsilon
+  );
+}
+
 // Rendering, walking, validation and future candidate generation use the same cuts.
 // Hidden is solely a display property. A piece has to be removed to free its space.
 export function structure(plan) {
   const doors = plan.walls.filter((w) => w.door).map(opening);
   const solid = plan.walls.filter((w) => !w.door).concat(doors.flatMap((d) => d.parts));
+  for (const entry of plan.entries || []) {
+    const door = opening(entryWall(plan, entry));
+    doors.push({ ...door, perimeter: true, parts: [] });
+  }
   const walls = solid.concat(doors.map((d) => d.leaf));
   return { doors, solid, physical: { ...plan, walls } };
 }

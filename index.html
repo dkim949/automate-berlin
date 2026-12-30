@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automate Berlin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:0 5vw;max-width:1320px;background:#faf9f2;color:#123e35;font:17px/1.5 system-ui,sans-serif;word-break:keep-all}
+header,footer,nav,.links{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header,footer{padding:24px 0}
+header{border-bottom:1px solid #bec9ba;font-size:21px;letter-spacing:-.7px}
+footer{border-top:1px solid #bec9ba;font-size:14px}
+a{color:inherit;text-underline-offset:4px}
+button{color:inherit;background:none;border:0;border-radius:8px;cursor:pointer;font:bold 14px system-ui;padding:8px}
+button[aria-pressed=true]{background:#dae6d8}
+main{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5%;padding:clamp(44px,9vw,132px) 0}
+h1{font-size:clamp(42px,5vw,74px);line-height:1.04;letter-spacing:-.055em;margin:20px 0;text-wrap:balance}
+p{max-width:46ch}
+small{font-size:13px;font-weight:bold;letter-spacing:1px;text-transform:uppercase}
+.links{justify-content:flex-start;gap:22px;margin:32px 0 18px;font-weight:bold}
+.links a:first-child{background:#123e35;color:white;text-decoration:none;padding:14px 22px;border-radius:12px}
+.links a:hover{opacity:.78}
+aside{font-size:14px;color:#466458}
+figure{margin:0;background:#e1eadc;border-radius:24px;padding:6%;background-image:linear-gradient(#123e3509 1px,transparent 1px),linear-gradient(90deg,#123e3509 1px,transparent 1px);background-size:22px 22px}
+svg{display:block;width:100%}
+@media(max-width:820px){main{grid-template-columns:1fr;gap:32px}figure{max-width:540px}header{font-size:18px}nav{gap:2px}.links{gap:17px;font-size:16px}}
+</style>
+<header><strong>Automate Berlin</strong><nav aria-label="Language"><button lang="de">DE</button><button lang="en">EN</button><button lang="ko">한국어</button></nav></header>
+<main>
+<section>
+<small>Apartment Layout Planner</small>
+<h1>Will the sofa fit?</h1>
+<p>Enter the dimensions of your room and furniture. Try a layout and check whether doors can open and walkways stay clear.</p>
+<div class="links">
+<a href="./projects/apartment-layout-planner/#fit">Check fit →</a>
+<a href="./projects/apartment-layout-planner/#examples">Try a sample plan</a>
+<a href="./projects/apartment-layout-planner/">Open planner</a>
+</div>
+<aside>No account needed. Your plans stay in this browser.</aside>
+</section>
+<figure aria-hidden="true">
+<svg viewBox="0 0 450 370" fill="none" stroke="#15463d" stroke-width="2">
+<path d="M25 35H425V340H25Z" fill="#fffdf5" stroke-width="8"/>
+<path d="M266 35V170m0 64v106M266 262h159" stroke-width="7"/>
+<path d="M67 35H181M304 35h77M61 340h67" stroke="#fffdf5" stroke-width="10"/>
+<path d="M67 35H181M304 35h77M61 340h67M266 170h-64a64 64 0 0064 64M61 340v-67a67 67 0 0167 67"/>
+<rect x="67" y="71" width="147" height="141" rx="8" fill="#ecedda" stroke="none"/>
+<g fill="#f3a570">
+<rect x="48" y="62" width="74" height="164" rx="12"/>
+<rect x="65" y="77" width="57" height="67" rx="7"/>
+<rect x="65" y="144" width="57" height="67" rx="7"/>
+</g>
+<rect x="151" y="105" width="39" height="81" rx="19" fill="#fffdf5"/>
+<g fill="#b9d1c1"><rect x="302" y="60" width="102" height="147" rx="4"/>
+<rect x="311" y="69" width="39" height="24" rx="5" fill="#fffdf5"/><rect x="356" y="69" width="39" height="24" rx="5" fill="#fffdf5"/>
+<path d="M302 102h102M302 111h102"/>
+<circle cx="209" cy="275" r="31"/><rect x="164" y="261" width="12" height="28" rx="4"/><rect x="195" y="308" width="28" height="12" rx="4"/>
+<rect x="333" y="281" width="74" height="41" rx="15"/></g>
+<path d="M132 320q9-89 84-89" stroke="#508e70" stroke-width="4" stroke-dasharray="6 6"/>
+<path d="M25 9v14m400-14v14M25 16h155m90 0h155"/>
+<text x="225" y="21" fill="#15463d" stroke="none" text-anchor="middle" font-size="16">5.60 m</text>
+</svg></figure>
+</main>
+<footer><span>Automate Berlin</span><a href="https://github.com/dkim949/automate-berlin">GitHub ↗</a></footer>
+<script>
+const key='automate-berlin:apartment-layout-planner:2:lang';
+const fields=document.querySelectorAll('h1,p,.links a,aside');
+const copy={
+ en:Array.from(fields,node=>node.textContent),
+ de:['Passt das Sofa ins Zimmer?','Gib die Maße von Zimmer und Möbeln ein. Probiere eine Anordnung aus und prüfe, ob sich Türen öffnen lassen und Wege frei bleiben.','Maße prüfen →','Beispiel ausprobieren','Planer öffnen','Ohne Anmeldung. Deine Pläne bleiben in diesem Browser.'],
+ ko:['이 소파, 우리 집에 들어갈까?','방과 가구 치수를 입력해 보세요. 가구를 옮겨 보면서 문이 잘 열리는지, 지나다닐 공간이 충분한지 확인할 수 있어요.','가구 맞춰보기 →','예시 도면 써보기','플래너 열기','로그인 없이 사용할 수 있어요. 도면은 이 브라우저에만 저장됩니다.']
+};
+function show(lang){
+ if(!Object.hasOwn(copy,lang))lang='en';
+ document.documentElement.lang=lang;
+ fields.forEach((node,i)=>node.textContent=copy[lang][i]);
+ document.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',button.lang===lang));
+}
+function sync(){
+ let lang=navigator.language.slice(0,2);
+ try{lang=localStorage.getItem(key)||lang}catch{}
+ show(lang);
+}
+document.querySelectorAll('button').forEach(button=>button.onclick=()=>{
+ show(button.lang);
+ try{localStorage.setItem(key,button.lang)}catch{}
+});
+addEventListener('pageshow',sync);
+sync();
+</script>
+</html>
